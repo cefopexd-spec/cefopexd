@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import AppInstall from "@/components/AppInstall";
+import AppelsEntrants from "@/components/AppelsEntrants";
 
 /* Polices Google : Plus Jakarta Sans (titres) + Inter (texte) */
 const inter = Inter({
@@ -83,6 +84,7 @@ export default function RootLayout({
       <body className={inter.className}>
         {children}
         <AppInstall />
+        <AppelsEntrants />
       </body>
     </html>
   );

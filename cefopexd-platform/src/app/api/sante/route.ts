@@ -1,5 +1,8 @@
 import { NextResponse } from "next/server";
 import { adminClient } from "@/lib/supabase/admin";
+import { livekitConfig, salleService } from "@/lib/livekit";
+import { r2Config } from "@/lib/stockage";
+import { S3Client, HeadBucketCommand } from "@aws-sdk/client-s3";
 
 export const dynamic = "force-dynamic";
 
@@ -34,6 +37,29 @@ export async function GET() {
       }
     } catch {
       etat.resend = "injoignable";
+    }
+  }
+
+  const lk = livekitConfig();
+  if (!lk) etat.livekit = "absente";
+  else {
+    try {
+      await salleService()!.listRooms();
+      etat.livekit = "ok";
+    } catch (e) {
+      etat.livekit = `invalide (${e instanceof Error ? e.message.slice(0, 80) : "erreur"})`;
+    }
+  }
+
+  const r2 = r2Config();
+  if (!r2) etat.r2 = "absente (repli sur Supabase Storage)";
+  else {
+    try {
+      const client = new S3Client({ region: "auto", endpoint: r2.endpoint, credentials: { accessKeyId: r2.accessKeyId, secretAccessKey: r2.secretAccessKey } });
+      await client.send(new HeadBucketCommand({ Bucket: r2.bucket }));
+      etat.r2 = "ok";
+    } catch (e) {
+      etat.r2 = `invalide (${e instanceof Error ? e.name : "erreur"})`;
     }
   }
 

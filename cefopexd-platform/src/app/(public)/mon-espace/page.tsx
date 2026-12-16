@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, CalendarCheck, CalendarClock, FileText, FolderOpen, KeyRound, LayoutDashboard, LogOut, Mail, MessageSquare, MessagesSquare, Users } from "lucide-react";
+import { ArrowRight, CalendarCheck, CalendarClock, FileText, FolderOpen, KeyRound, LayoutDashboard, LogOut, Mail, MessageSquare, MessagesSquare, QrCode, Users, Video } from "lucide-react";
 import FileUpload from "@/components/forms/FileUpload";
 import ListeDocuments, { type DocumentDb } from "@/components/ListeDocuments";
 import { TextAreaField } from "@/components/forms/SupabaseForm";
@@ -274,7 +274,17 @@ export default async function MonEspacePage() {
             <span className="profile-badge">{role ? roleLabel(role) : "En attente de validation"}</span>
             {role && (
               <Link href="/messagerie" className="btn-hero-primary" style={{ width: "100%" }}>
-                <MessagesSquare size={16} /> Messagerie
+                <MessagesSquare size={16} /> Messagerie & appels
+              </Link>
+            )}
+            {role && (
+              <Link href="/classe" className="btn-hero-red" style={{ width: "100%" }}>
+                <Video size={16} /> Cours en ligne & directs
+              </Link>
+            )}
+            {role && (
+              <Link href="/pointage" className="btn-hero-ghost" style={{ width: "100%" }}>
+                <QrCode size={16} /> Pointage & permissions
               </Link>
             )}
             <Link href="/mon-espace/messages" className="btn-hero-ghost" style={{ width: "100%" }}>

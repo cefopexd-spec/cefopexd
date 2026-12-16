@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { getSession, roleActif } from "@/lib/session";
 import { ROLES_PERSONNEL } from "@/lib/roles";
+import PresenceProvider from "./Presence";
 
 export const metadata: Metadata = {
   title: { default: "Messagerie", template: "%s | Messagerie CeFoPExD" },
@@ -29,7 +30,7 @@ export default async function MessagerieLayout({ children }: { children: React.R
         <span className="chat-app-logo"><Image src="/logo-mark.png" alt="" fill sizes="32px" style={{ objectFit: "contain" }} /></span>
         <strong>Messagerie CeFoPExD</strong>
       </header>
-      {children}
+      <PresenceProvider moi={user.id}>{children}</PresenceProvider>
     </div>
   );
 }

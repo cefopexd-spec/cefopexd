@@ -4,6 +4,7 @@ import Notifications, { type Notification } from "@/components/Notifications";
 import { requireGestion } from "@/lib/session";
 import { STATUTS_INSCRIPTION } from "@/lib/roles";
 import StatsDG, { type Periode } from "./StatsDG";
+import VueGlobale from "./VueGlobale";
 
 type Props = { searchParams: Promise<{ acces?: string; periode?: string }> };
 
@@ -66,6 +67,10 @@ export default async function TableauDeBord({ searchParams }: Props) {
 
       {acces === "refuse" && (
         <div className="form-error" role="alert"><AlertTriangle size={18} /><span>Cette rubrique ne vous est pas attribuée. Contactez le Directeur Général.</span></div>
+      )}
+
+      {(autorisees.includes("pointage") || autorisees.includes("classes")) && (
+        <VueGlobale supabase={supabase} pointage={autorisees.includes("pointage")} classes={autorisees.includes("classes")} />
       )}
 
       {role === "dg" && <StatsDG supabase={supabase} periode={(["day", "week", "month", "year"].includes(periode ?? "") ? periode : "day") as Periode} />}

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   BarChart3, BookOpen, CalendarCheck, ClipboardList, FileText, GraduationCap,
-  CalendarClock, FolderOpen, History, LayoutDashboard, Megaphone, Menu, MessageSquare, MessagesSquare, Search, ShieldCheck, Users, X,
+  CalendarClock, FolderOpen, MonitorPlay, QrCode, ScanLine, Video, History, LayoutDashboard, Megaphone, Menu, MessageSquare, MessagesSquare, Search, ShieldCheck, Users, X,
 } from "lucide-react";
 
 const ICONES: Record<string, typeof LayoutDashboard> = {
@@ -24,6 +24,10 @@ const ICONES: Record<string, typeof LayoutDashboard> = {
   messages: MessageSquare,
   rapports: FileText,
   journal: History,
+  pointage: QrCode,
+  classes: MonitorPlay,
+  monpointage: ScanLine,
+  classe: Video,
 };
 
 /* Menu latéral de l'espace de gestion (repliable sur mobile) */

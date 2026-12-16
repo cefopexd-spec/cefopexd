@@ -4,7 +4,7 @@
    - pages : toujours le réseau d'abord (données à jour), copie de secours hors ligne
    - jamais de cache pour les données privées (API, authentification, fichiers)
    ============================================= */
-const VERSION = "cefopexd-v1";
+const VERSION = "cefopexd-v2";
 const HORS_LIGNE = "/hors-ligne";
 
 self.addEventListener("install", (event) => {
@@ -19,7 +19,7 @@ self.addEventListener("activate", (event) => {
   self.clients.claim();
 });
 
-const PRIVE = ["/api/", "/auth/", "/fichier/", "/gestion", "/mon-espace", "/mon-compte", "/messagerie", "/connexion"];
+const PRIVE = ["/api/", "/auth/", "/fichier/", "/gestion", "/mon-espace", "/mon-compte", "/messagerie", "/connexion", "/pointage", "/classe"];
 
 self.addEventListener("fetch", (event) => {
   const req = event.request;

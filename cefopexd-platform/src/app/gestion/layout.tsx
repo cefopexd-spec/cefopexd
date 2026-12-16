@@ -25,7 +25,9 @@ export default async function GestionLayout({ children }: { children: React.Reac
   const autorisees = sectionsAutorisees(role, profil.sections);
   const liens = [
     ...SECTIONS_GESTION.filter((s) => autorisees.includes(s.key)).map(({ key, label, href }) => ({ key, label, href })),
-    { key: "messagerie", label: "Messagerie interne", href: "/messagerie" },
+    { key: "messagerie", label: "Messagerie & appels", href: "/messagerie" },
+    { key: "classe", label: "Cours en ligne & directs", href: "/classe" },
+    { key: "monpointage", label: "Mon pointage", href: "/pointage" },
   ];
   const { count } = await supabase
     .from("notifications")

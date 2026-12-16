@@ -61,7 +61,7 @@ export async function deposerDemande(_: EtatFormulaire, fd: FormData): Promise<E
   const type = texte(fd, "type");
   const motif = texte(fd, "motif");
   const debut = texte(fd, "date_debut");
-  if (!["permission", "absence", "retard", "autre"].includes(type)) return { erreur: "Choisissez le type de demande." };
+  if (!["permission", "absence", "retard", "conge", "mission", "autre"].includes(type)) return { erreur: "Choisissez le type de demande." };
   if (!debut || !motif) return { erreur: "Indiquez la date et le motif." };
   const fin = texte(fd, "date_fin");
   if (fin && fin < debut) return { erreur: "La date de fin doit être après la date de début." };
@@ -76,5 +76,6 @@ export async function deposerDemande(_: EtatFormulaire, fd: FormData): Promise<E
   });
   if (error) return { erreur: error.message };
   revalidatePath("/mon-espace");
+  revalidatePath("/pointage");
   return { ok: "Demande envoyée au secrétariat. Vous serez notifié(e) de la réponse." };
 }
