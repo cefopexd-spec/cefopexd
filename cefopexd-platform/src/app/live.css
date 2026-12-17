@@ -1009,3 +1009,129 @@
 .lv-discussions{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px;max-height:220px;overflow:auto}
 .pt-borne-hl{display:flex;align-items:center;gap:.6rem;margin:0 auto 12px;max-width:1200px;padding:.7rem 1rem;border-radius:12px;background:#FFF4DB;color:#6B4500;font-weight:600}
 .pt-borne-hl svg{flex:none;color:#C27C00}
+
+/* =============================================
+   CEFOPEXD LIVE — THÈME CLAIR (fond blanc, sobre et professionnel)
+   Les vidéos restent sur une vignette sombre pour bien se lire.
+   ============================================= */
+.vz-page, .vz-room, .vz-etat, .vz-prejoin, .vz-scene, .vz-attente {
+  background: #F4F6FA; color: #0F1535;
+  --lk-bg: #FFFFFF; --lk-bg2: #F1F3F8; --lk-bg3: #E6E9F2; --lk-bg4: #DADFEC; --lk-bg5: #CBD1E1;
+  --lk-fg: #0F1535; --lk-fg2: #1F2648; --lk-fg3: #3A4166; --lk-fg4: #5A6185; --lk-fg5: #7A80A0;
+  --lk-border-color: #DDE1EC; --lk-accent-bg: #0B22D6; --lk-accent2: #1A31E0; --lk-accent3: #2A40E8; --lk-accent4: #3B50EC;
+  --lk-control-bg: #FFFFFF; --lk-control-hover-bg: #EEF1FF; --lk-control-fg: #0F1535;
+  --lk-control-active-bg: #E6E9F2; --lk-control-active-hover-bg: #DADFEC;
+  --lk-danger: #D01B00; --lk-danger2: #DC2E14; --lk-danger3: #E54128; --lk-drop-shadow: rgba(15, 21, 53, 0.12) 0 0 24px;
+  --lk-box-shadow: 0 6px 18px rgba(15, 21, 53, 0.08);
+}
+/* Écrans d'état, d'attente, d'erreur */
+.vz-etat p, .vz-attente-box p { opacity: 1; color: #4A5175; }
+.vz-etat h1, .vz-etat h2, .vz-attente-box h1, .vz-attente-box h2 { color: #050B47; }
+.vz-etat > svg { color: #0B22D6; }
+.vz-etat.is-error > svg { color: #D01B00; }
+.vz-etat .btn-hero-ghost, .vz-attente .btn-hero-ghost { color: #0F1535 !important; background: #FFFFFF !important; border: 1px solid #CDD3E3 !important; }
+.vz-etat .btn-hero-ghost:hover, .vz-attente .btn-hero-ghost:hover { background: #EEF1FF !important; border-color: #0B22D6 !important; color: #0B22D6 !important; }
+.vz-attente-box { padding: 32px 28px; border-radius: 20px; background: #FFFFFF; border: 1px solid #E3E7F1; box-shadow: 0 18px 50px rgba(15, 21, 53, 0.08); }
+
+/* Préparation (caméra / micro avant d'entrer) */
+.vz-prejoin-head span { opacity: 1; color: #0B22D6; font-weight: 700; }
+.vz-prejoin-head h1 { color: #050B47; }
+.vz-prejoin-head p { opacity: 1; color: #4A5175; }
+.vz-prejoin .lk-prejoin { padding: 18px; border-radius: 20px; background: #FFFFFF; border: 1px solid #E3E7F1; box-shadow: 0 18px 50px rgba(15, 21, 53, 0.08); }
+.vz-prejoin .lk-prejoin .lk-video-container { background: #1B2140; border-radius: 14px; }
+.vz-prejoin .lk-button, .vz-prejoin .lk-button-group > .lk-button { border: 1px solid #DDE1EC; }
+.vz-prejoin .lk-form-control { background: #FFFFFF; color: #0F1535; border: 1px solid #CDD3E3; }
+.vz-prejoin .lk-join-button { background: #0B22D6 !important; color: #FFFFFF !important; font-weight: 700; }
+
+/* Barre du haut */
+.vz-top { background: #FFFFFF; border-bottom: 1px solid #E3E7F1; }
+.vz-top-title strong { color: #050B47; }
+.vz-top-title span { opacity: 1; color: #5A6185; }
+.vz-host { background: #E7F6E3; color: #137000; }
+.vz-rec { background: #D01B00; color: #FFFFFF; }
+.vz-chip { border: 1px solid #DDE1EC; background: #FFFFFF; color: #1F2648; font-weight: 600; }
+.vz-chip:hover { border-color: #0B22D6; color: #0B22D6; }
+.lv-badge-mode { background: #EEF1FF; color: #0B22D6; }
+
+/* Scène : vidéos */
+.vz-stage { padding: 12px; }
+.vz-stage .lk-participant-tile { background: #1B2140; border: 1px solid #E3E7F1; box-shadow: 0 4px 14px rgba(15, 21, 53, 0.08); }
+.vz-stage .lk-participant-tile .lk-participant-placeholder { background: #E9ECF5; }
+.vz-stage .lk-participant-tile .lk-participant-placeholder svg path { fill: #B5BCD3; }
+.vz-stage .lk-participant-metadata-item { background: rgba(255, 255, 255, 0.92); color: #0F1535; }
+.vz-floor-note { background: #FFFFFF; color: #1F2648; border: 1px solid #E3E7F1; box-shadow: 0 6px 18px rgba(15, 21, 53, 0.1); }
+.vz-bulles small { background: #FFFFFF; color: #0F1535; }
+.vz-toast { border: 1px solid #E3E7F1; box-shadow: 0 10px 30px rgba(15, 21, 53, 0.12); }
+
+/* Barre des commandes : boutons blancs, icônes nettes, libellés lisibles */
+.vz-bar { background: #FFFFFF; border-top: 1px solid #E3E7F1; }
+.vz-btn { min-width: 68px; height: 60px; border-radius: 12px; border: 1px solid #E1E5EF; background: #FFFFFF; color: #1F2648; font-size: 0.72rem; font-weight: 600; transition: background 0.15s, border-color 0.15s, color 0.15s; }
+.vz-btn svg { width: 21px; height: 21px; stroke-width: 1.85; }
+.vz-btn:hover { background: #EEF1FF; border-color: #C4CCF7; color: #0B22D6; }
+.vz-btn.is-on { background: #0B22D6; border-color: #0B22D6; color: #FFFFFF; }
+.vz-btn.is-on:hover { background: #1A31E0; color: #FFFFFF; }
+.vz-btn[data-lk-enabled="false"] { background: #FDECEA; border-color: #F5C2BA; color: #B31700; }
+.vz-btn[data-lk-enabled="false"]:hover { background: #FBDAD5; color: #B31700; }
+.vz-btn.is-end { background: #D01B00; border-color: #D01B00; color: #FFFFFF; }
+.vz-btn.is-end:hover { background: #B31700; color: #FFFFFF; }
+.vz-btn:focus-visible, .vz-chip:focus-visible { outline: 2px solid #0B22D6; outline-offset: 2px; }
+.vz-pop-menu { border: 1px solid #E3E7F1; box-shadow: 0 18px 48px rgba(15, 21, 53, 0.16); }
+.vz-pop-menu button svg { color: #5A6185; }
+.vz-pop-menu button:hover { background: #EEF1FF; color: #0B22D6; }
+.vz-pop-menu button:hover svg { color: #0B22D6; }
+.vz-start-audio { background: #0B22D6; color: #FFFFFF; box-shadow: 0 10px 30px rgba(11, 34, 214, 0.3); }
+
+/* Panneaux (discussion, participants, documents, caméras, paramètres) */
+.vz-panel { background: #FFFFFF; color: #0F1535; border: 1px solid #E3E7F1; box-shadow: 0 6px 22px rgba(15, 21, 53, 0.06); }
+.vz-panel > header { border-bottom: 1px solid #ECEEF5; font-weight: 700; color: #050B47; }
+.vz-panel > header button { color: #5A6185; }
+.vz-panel > header button:hover { color: #0B22D6; }
+.vz-msg { background: #F1F3F8; color: #0F1535; }
+.vz-msg.is-mine { background: #0B22D6; color: #FFFFFF; }
+.vz-msg strong { opacity: 1; color: #5A6185; }
+.vz-msg.is-mine strong { color: rgba(255, 255, 255, 0.85); }
+.vz-msg.is-prive { background: #FFF6E0; border-color: #F6D78F; }
+.vz-chat-form { border-top: 1px solid #ECEEF5; }
+.vz-chat-form input { border: 1px solid #CDD3E3; background: #FFFFFF; color: #0F1535; }
+.vz-chat-form input:focus { outline: 2px solid #0B22D6; border-color: transparent; }
+.vz-chat-form button { background: #0B22D6; }
+.vz-empty { opacity: 1; color: #6B7194; }
+.vz-people h3 { opacity: 1; color: #5A6185; }
+.vz-person:hover { background: #F4F6FA; }
+.vz-person-name small { opacity: 1; color: #7A80A0; }
+.vz-avatar { background: #E4E8FF; color: #0B22D6; }
+.vz-rank { background: #FFF1D6; color: #8A5A00; }
+.vz-hand { color: #D98A00; }
+.vz-off { color: #D01B00; }
+.vz-mini { background: #F1F3F8; color: #1F2648; border: 1px solid #E1E5EF; }
+.vz-mini:hover { background: #EEF1FF; color: #0B22D6; }
+.vz-mini.is-ok { background: #138800; border-color: #138800; color: #FFFFFF; }
+.vz-mini.is-ko { background: #D01B00; border-color: #D01B00; color: #FFFFFF; }
+.vz-link { color: #0B22D6; font-weight: 600; }
+.lv-mini-btn { border: 1px solid #DDE1EC; background: #FFFFFF; color: #1F2648; }
+.lv-mini-btn:hover { background: #EEF1FF; border-color: #C4CCF7; color: #0B22D6; }
+.lv-mini-btn.is-principal { background: #0B22D6; border-color: #0B22D6; color: #FFFFFF; }
+.lv-chat-dest select, .lv-param select { border: 1px solid #CDD3E3; background: #FFFFFF; color: #0F1535; }
+.lv-docs-liste li { background: #F4F6FA; border: 1px solid #ECEEF5; }
+.lv-docs-liste a, .lv-docs-liste button { color: #1F2648; background: #FFFFFF; border: 1px solid #E1E5EF; }
+.lv-docs-liste a:hover, .lv-docs-liste button:hover { color: #0B22D6; border-color: #C4CCF7; }
+.lv-docs-depot small, .lv-docs-tete button, .lv-cams-aide, .lv-param-aide { color: #6B7194; }
+.lv-cam, .lv-studio-entree { background: #F4F6FA; border: 1px solid #ECEEF5; }
+.lv-studio { border-top: 1px solid #ECEEF5; }
+.lv-studio-entree code { color: #0F1535; background: #FFFFFF; border: 1px solid #E1E5EF; }
+.lv-param > span, .lv-params .g-check, .lv-infos ul { color: #3A4166; }
+.lv-param-niveau { background: #E6E9F2; }
+.lv-segment { background: #F1F3F8; }
+.lv-segment button { color: #3A4166; }
+.lv-segment button.is-on { background: #0B22D6; color: #FFFFFF; }
+.lv-recherche { background: #F4F6FA; border: 1px solid #E1E5EF; }
+.lv-recherche input { color: #0F1535; }
+.lv-infos-code strong { color: #0B22D6; }
+.lv-entree { background: #F4F6FA; }
+.lv-entree-carte { border: 1px solid #E3E7F1; box-shadow: 0 24px 60px rgba(15, 21, 53, 0.1); }
+@media (max-width: 640px) {
+  .vz-btn { min-width: 54px; height: 54px; font-size: 0.66rem; }
+}
+.vz-btn.lk-button { gap: 3px; padding: 6px 10px; font-size: 0.72rem; font-weight: 600; line-height: 1.2; }
+.vz-btn.lk-button span { font-size: inherit; }
+@media (max-width: 640px) { .vz-btn.lk-button { font-size: 0.66rem; } }

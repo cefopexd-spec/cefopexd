@@ -2,11 +2,20 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  CarouselLayout, ConnectionStateToast, GridLayout, LayoutContextProvider, RoomAudioRenderer, StartAudio, TrackToggle,
+  CarouselLayout, GridLayout, useConnectionState, LayoutContextProvider, RoomAudioRenderer, StartAudio, TrackToggle,
   useDataChannel, useIsRecording, useLocalParticipant, useLocalParticipantPermissions, useParticipants, useRoomContext,
   useRoomInfo, useSpeakingParticipants, useTracks,
 } from "@livekit/components-react";
-import { RoomEvent, Track, type Participant } from "livekit-client";
+import { ConnectionState, RoomEvent, Track, type Participant } from "livekit-client";
+
+/* État de la connexion, en français */
+function EtatConnexion() {
+  const etat = useConnectionState();
+  const texte = etat === ConnectionState.Connecting ? "Connexion à la salle…"
+    : etat === ConnectionState.Reconnecting || etat === ConnectionState.SignalReconnecting ? "Connexion instable : reconnexion en cours…"
+    : etat === ConnectionState.Disconnected ? "Déconnecté de la salle" : "";
+  return texte ? <div className="lk-toast lk-toast-connection-state" role="status">{texte}</div> : null;
+}
 import {
   Camera, Circle, Copy, FileText, Hand, Hourglass, Info, LayoutGrid, LogOut, Maximize, Megaphone, MessageSquare, MessageSquareOff,
   Mic, MicOff, MonitorUp, MoreVertical, PhoneOff, Presentation, Settings, ShieldCheck, Smile, Square, Users, VideoOff, X,
@@ -412,10 +421,10 @@ export default function Scene({ infos, role, chatActif, options }: {
 
           <footer className="vz-bar">
             <div className="vz-bar-group">
-              <TrackToggle source={Track.Source.Microphone} showIcon disabled={!peutPublier} className="vz-btn">{""}</TrackToggle>
-              <TrackToggle source={Track.Source.Camera} showIcon disabled={!peutPublier} className="vz-btn">{""}</TrackToggle>
+              <TrackToggle source={Track.Source.Microphone} showIcon disabled={!peutPublier} className="vz-btn" title="Micro"><span>Micro</span></TrackToggle>
+              <TrackToggle source={Track.Source.Camera} showIcon disabled={!peutPublier} className="vz-btn" title="Caméra"><span>Caméra</span></TrackToggle>
               {peutPartager && peutPublier ? (
-                <TrackToggle source={Track.Source.ScreenShare} showIcon captureOptions={{ audio: true, selfBrowserSurface: "include" }} className="vz-btn vz-hide-sm">{""}</TrackToggle>
+                <TrackToggle source={Track.Source.ScreenShare} showIcon captureOptions={{ audio: true, selfBrowserSurface: "include" }} className="vz-btn vz-hide-sm" title="Partager l'écran"><span>Écran</span></TrackToggle>
               ) : session && (
                 <button type="button" className={`vz-btn vz-hide-sm ${jaiDemande ? "is-on" : ""}`} onClick={demanderEcran} title="Demander à partager son écran">
                   <MonitorUp size={20} /><span>{jaiDemande ? "Demandé" : "Écran"}</span>
@@ -495,7 +504,7 @@ export default function Scene({ infos, role, chatActif, options }: {
 
           <RoomAudioRenderer />
           <StartAudio label="Cliquez pour activer le son" className="vz-start-audio" />
-          <ConnectionStateToast />
+          <EtatConnexion />
         </div>
       </LayoutContextProvider>
     </Contexte.Provider>

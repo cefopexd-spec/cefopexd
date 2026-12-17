@@ -104,7 +104,7 @@ export default function AppInstall() {
   };
 
   // Jamais pendant une réunion ni sur une caméra de salle
-  if (!visible || chemin.startsWith("/live-camera") || /^\/classe\/[^/]+\/salle/.test(chemin)) return null;
+  if (!visible || chemin.startsWith("/live-camera") || /^\/classe\/[^/]+\/salle/.test(chemin) || chemin.startsWith("/messagerie/appel/")) return null;
 
   // iPhone / iPad : guide pas à pas en panneau
   if (nav === "ios" && !dejaInstallee) {
