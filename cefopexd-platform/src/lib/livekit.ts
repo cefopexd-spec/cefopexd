@@ -57,7 +57,8 @@ export async function creerJetonCamera(salle: string, emplacement: number, propr
   });
   at.addGrant({
     room: salle, roomJoin: true, canSubscribe: false, canPublish: true, canPublishData: false,
-    canPublishSources: [TrackSource.CAMERA, TrackSource.MICROPHONE], canUpdateOwnMetadata: false,
+    // La caméra publie son état (son, zoom, batterie…) pour que l'animateur la pilote
+    canPublishSources: [TrackSource.CAMERA, TrackSource.MICROPHONE], canUpdateOwnMetadata: true,
   });
   return { jeton: await at.toJwt(), url: c.wss };
 }

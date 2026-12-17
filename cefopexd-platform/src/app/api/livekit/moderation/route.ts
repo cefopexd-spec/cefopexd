@@ -12,7 +12,7 @@ type Action =
   | "baisser_main" | "baisser_toutes" | "promouvoir" | "terminer"
   | "projecteur" | "retirer_ecran" | "refuser_demande" | "mettre_attente" | "retirer_coanimateur" | "renommer"
   | "mode" | "chat" | "attente" | "ecran_tous" | "couper_cameras"
-  | "autoriser_enregistrement" | "retirer_enregistrement" | "affichage";
+  | "autoriser_enregistrement" | "retirer_enregistrement" | "affichage" | "reglage_camera";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -159,6 +159,22 @@ export async function POST(req: NextRequest) {
           taille: ["petite", "moyenne", "grande"].includes(a.taille ?? "") ? a.taille : "moyenne",
         };
         await majMeta({ affichage: propre });
+        break;
+      }
+      // Pilotage à distance d'une caméra téléphone : son, volume, rotation, objectif, zoom, lampe, pause, qualité
+      case "reglage_camera": {
+        if (!/^camera-[1-8]$/.test(cible!.identity)) return NextResponse.json({ erreur: "Ce participant n'est pas une caméra." }, { status: 400 });
+        let r: Record<string, unknown> = {};
+        try { r = JSON.parse(valeur || "{}"); } catch { r = {}; }
+        const PERMIS: Record<string, RegExp> = {
+          son: /^[01]$/, gain: /^\d{1,3}$/, rotation: /^(0|90|180|270)$/, face: /^(user|environment)$/, zoom: /^\d{1,2}(\.\d)?$/,
+          lampe: /^[01]$/, pause: /^[01]$/, miroir: /^[01]$/, bruit: /^[01]$/, qualite: /^(540p|720p|1080p)$/, ips: /^(30|60)$/,
+        };
+        const attributs: Record<string, string> = {};
+        for (const [k, v] of Object.entries(r)) if (PERMIS[k]?.test(String(v))) attributs[k] = String(v);
+        if (!Object.keys(attributs).length) return NextResponse.json({ erreur: "Réglage invalide." }, { status: 400 });
+        // Un seul attribut, horodaté : le même ordre envoyé deux fois est bien appliqué deux fois
+        await salles.updateParticipant(s.salle, cible!.identity, { attributes: { r_ordre: JSON.stringify({ ...attributs, t: Date.now() }) } });
         break;
       }
       case "refuser_demande":

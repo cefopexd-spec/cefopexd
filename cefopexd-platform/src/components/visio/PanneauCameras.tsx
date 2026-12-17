@@ -5,6 +5,7 @@ import QRCode from "qrcode";
 import type { Participant } from "livekit-client";
 import { Check, Copy, Laptop, Loader2, Plus, Presentation, QrCode, Radio, Smartphone, Trash2, Unplug } from "lucide-react";
 import { estCamera, estStudio, useSalle } from "./contexte";
+import RegieCamera from "./RegieCamera";
 
 const EMPLACEMENTS = [1, 2, 3, 4, 5, 6, 7, 8];
 type Entree = { id: string; nom: string; type: "rtmp" | "whip"; url: string; cle: string; etat: number };
@@ -88,10 +89,13 @@ export default function PanneauCameras({ participants }: { participants: Partici
             <div key={n} className={`lv-cam ${p ? "is-connectee" : ""}`}>
               <header><strong>Caméra {n}</strong><span>{p ? "● Connectée" : "Libre"}</span></header>
               {p ? (
-                <div className="lv-cam-actions">
-                  <button type="button" className="lv-mini-btn" onClick={() => c.moderer("projecteur", p.identity)}><Presentation size={13} /> En grand pour tous</button>
-                  <button type="button" className="lv-mini-btn is-danger" onClick={() => c.moderer("refuser", p.identity)}><Unplug size={13} /> Déconnecter</button>
-                </div>
+                <>
+                  <RegieCamera p={p} />
+                  <div className="lv-cam-actions">
+                    <button type="button" className="lv-mini-btn" onClick={() => c.moderer("projecteur", p.identity)}><Presentation size={13} /> En grand pour tous</button>
+                    <button type="button" className="lv-mini-btn is-danger" onClick={() => c.moderer("refuser", p.identity)}><Unplug size={13} /> Déconnecter</button>
+                  </div>
+                </>
               ) : code ? (
                 <>
                   {/* eslint-disable-next-line @next/next/no-img-element */}

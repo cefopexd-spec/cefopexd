@@ -1197,3 +1197,39 @@
 .lv-actions-rapides button.is-coupe { color: #B31700; background: #FDECEA; }
 .lv-actions-rapides button.is-actif { color: #FFFFFF; background: #0B22D6; }
 .lv-bande .lv-actions-rapides button { width: 28px; height: 28px; }
+/* Régie d'une caméra téléphone (salle) */
+.lv-cam.is-connectee { grid-column: 1 / -1; }
+.lv-regie { display: flex; flex-direction: column; gap: 8px; }
+.lv-regie-batterie { align-self: flex-start; display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; background: #E7F6E3; color: #137000; font-size: 0.72rem; font-weight: 700; }
+.lv-regie-batterie.is-faible { background: #FDECEA; color: #B31700; }
+.lv-regie-boutons { display: grid; grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); gap: 5px; }
+.lv-regie-boutons button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 7px 4px; border-radius: 10px; border: 1px solid #E1E5EF; background: #FFFFFF; color: #1F2648; font: inherit; font-size: 0.68rem; font-weight: 600; cursor: pointer; }
+.lv-regie-boutons button:hover { border-color: #C4CCF7; color: #0B22D6; background: #EEF1FF; }
+.lv-regie-boutons button.is-on { background: #0B22D6; border-color: #0B22D6; color: #FFFFFF; }
+.lv-regie-boutons button.is-off { background: #FDECEA; border-color: #F5C2BA; color: #B31700; }
+.lv-regie-curseur { display: flex; flex-direction: column; gap: 3px; font-size: 0.74rem; color: #3A4166; }
+.lv-regie-curseur span { display: inline-flex; align-items: center; gap: 4px; }
+.lv-regie-curseur input { width: 100%; accent-color: #0B22D6; }
+.lv-regie-selects { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.lv-regie-selects select { padding: 5px 6px; border-radius: 8px; border: 1px solid #CDD3E3; background: #FFFFFF; color: #0F1535; font: inherit; font-size: 0.76rem; }
+.lv-regie-selects .g-check { font-size: 0.76rem; }
+
+/* Page caméra du téléphone */
+.lc-batterie { display: inline-flex; align-items: center; gap: 3px; font-size: 0.74rem; font-weight: 700; color: #8BF07A; }
+.lc-batterie.is-faible { color: #FF8A73; }
+.lc-ordre { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); padding: 6px 12px; border-radius: 999px; background: rgba(11, 34, 214, 0.92); color: #fff; font-size: 0.78rem; font-weight: 700; white-space: nowrap; }
+.lc-vumetre { position: absolute; left: 12px; right: 12px; bottom: 12px; height: 6px; border-radius: 999px; background: rgba(255, 255, 255, 0.2); overflow: hidden; }
+.lc-vumetre span { display: block; height: 100%; background: linear-gradient(90deg, #22C003, #FDA603 75%, #F82303); transition: width 0.1s linear; }
+.lc-video video { object-fit: contain; background: #000; }
+.lc-commandes { display: grid; grid-template-columns: repeat(auto-fit, minmax(76px, 1fr)); gap: 6px; }
+.lc-cmd { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 4px; border-radius: 13px; border: 1px solid rgba(255, 255, 255, 0.16); background: rgba(255, 255, 255, 0.06); color: #fff; font: inherit; font-size: 0.7rem; font-weight: 600; cursor: pointer; }
+.lc-cmd.is-on { background: rgba(34, 192, 3, 0.22); border-color: rgba(34, 192, 3, 0.6); }
+.lc-cmd.is-off { background: rgba(224, 38, 47, 0.22); border-color: rgba(224, 38, 47, 0.55); }
+.lc-curseurs { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+.lc-curseurs label { display: flex; flex-direction: column; gap: 4px; font-size: 0.76rem; color: #A9B2DB; }
+.lc-curseurs span { display: inline-flex; align-items: center; gap: 5px; }
+.lc-curseurs input { width: 100%; accent-color: #22C003; height: 28px; }
+.lc-plus { align-self: center; display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.16); background: none; color: #DCE2FF; font: inherit; font-size: 0.78rem; cursor: pointer; }
+.lc-case { flex-direction: row !important; align-items: center; gap: 8px !important; font-size: 0.82rem !important; color: #DCE2FF !important; }
+.lc-video { max-height: 56dvh; flex: 0 1 auto; aspect-ratio: auto; }
+.lc-video video { max-height: 56dvh; display: block; margin: 0 auto; }
