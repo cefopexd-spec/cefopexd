@@ -17,10 +17,11 @@ function EtatConnexion() {
   return texte ? <div className="lk-toast lk-toast-connection-state" role="status">{texte}</div> : null;
 }
 import {
-  Camera, ChevronLeft, ChevronRight, Circle, Copy, Download, ImageUp, Type, FileText, Hand, Hourglass, Info, LayoutGrid, LogOut, Maximize, Megaphone, MessageSquare, MessageSquareOff,
+  Camera, ChevronLeft, Globe2, ChevronRight, Circle, Copy, Download, ImageUp, Type, FileText, Hand, Hourglass, Info, LayoutGrid, LogOut, Maximize, Megaphone, MessageSquare, MessageSquareOff,
   Mic, MicOff, MonitorUp, MoreVertical, PhoneOff, Presentation, Settings, ShieldCheck, Smile, Square, Users, VideoOff, X,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import { ouvrirAuxInvites } from "@/app/visio/actions";
 import { FORMATS_PRESENTABLES, lireFichier, presentationPossible, Presentateur, type EtatPresentation } from "./presentation";
 import { demarrerEnregistrementLocal, enregistrementLocalPossible, partagerVideo, telechargerVideo, type EnregistreurLocal, type VideoPrete } from "./enregistrementLocal";
 import PanneauParticipants from "./PanneauParticipants";
@@ -312,6 +313,7 @@ export default function Scene({ infos, role, chatActif, options }: {
   }, [animateur, session]);
   const plusTard = () => { setRappelEnreg(false); prochainRappel.current = Date.now() + 10 * 60_000; };
   const [videoPrete, setVideoPrete] = useState<VideoPrete | null>(null);
+  const [ouverteInvites, setOuverteInvites] = useState(false);
   const basculerEnregistrementLocal = () => {
     if (enregLocal.current) { enregLocal.current.arreter(); return; }
     if (!peutEnregistrer) return notifier("Demandez à l'organisateur l'autorisation d'enregistrer.");
@@ -584,6 +586,13 @@ export default function Scene({ infos, role, chatActif, options }: {
                     {animateur && session && (
                       <>
                         <span className="lv-menu-titre">Animation</span>
+                        {!infos.publique && !ouverteInvites && (
+                          <button type="button" onClick={async () => {
+                            const r = await ouvrirAuxInvites(infos.id, false);
+                            if (r.ok) setOuverteInvites(true);
+                            notifier(r.ok ? "Réunion ouverte : toute personne ayant le lien entre avec son nom." : r.erreur ?? "Modification impossible.");
+                          }}><Globe2 size={15} /> Ouvrir aux invités sans compte</button>
+                        )}
                         <button type="button" onClick={() => setPanneau("cameras")}><Camera size={15} /> Caméras (8) et studio OBS / HDMI</button>
                         <button type="button" onClick={basculerEnregistrement}>{enregistrement ? <><Square size={15} /> Arrêter l&#39;enregistrement</> : <><Circle size={15} /> Enregistrer sur le serveur (replay)</>}</button>
                         {meta.mode === "conference"

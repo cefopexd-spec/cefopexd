@@ -1,4 +1,5 @@
 import Link from "next/link";
+import OuvrirInvites from "@/components/live/OuvrirInvites";
 import { notFound } from "next/navigation";
 import { CalendarClock, Mail, MapPin, Phone, Repeat, Download, FileText, KeyRound, Pencil, PlayCircle, Radio, Trash2, Users, Video } from "lucide-react";
 import ActionForm from "@/components/forms/ActionForm";
@@ -127,6 +128,7 @@ export default async function SessionPage({ params, searchParams }: Props) {
                 <small>À saisir dans « Rejoindre avec un code », sur le site ou dans l&#39;application.</small>
               </p>
             )}
+            {animateur && s.acces !== "public" && <OuvrirInvites id={s.id} />}
             <PartagerLien chemin={s.code ? `/visio/rejoindre?code=${s.code}` : `/classe/${id}`} titre={s.titre} code={s.code ?? undefined} />
           </div>
         </section>

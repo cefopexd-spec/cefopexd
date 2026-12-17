@@ -1348,3 +1348,8 @@
   .lv-tab-bulle { background: #0B22D6; border-color: #FFFFFF; box-shadow: 0 6px 16px rgba(11, 34, 214, 0.3); }
 }
 @media (max-width: 1023px) { .lv-app { grid-template-rows: auto minmax(0, 1fr); align-content: start; } }
+.lv-ouvrir-invites { display: flex; flex-direction: column; gap: 10px; align-items: stretch; padding: 14px 16px; border-radius: 14px; border: 1px solid #F6D78F; background: #FFF8E6; text-align: left; }
+.lv-ouvrir-invites p { margin: 0; font-size: 0.88rem; color: #5A4300; line-height: 1.5; }
+.lv-ouvrir-invites .g-check { font-size: 0.86rem; color: #3A3000; }
+.lv-ouvrir-invites.is-compact { padding: 10px; background: #FFFFFF; border-color: #E3E7F0; }
+.vz-etat .g-actions { justify-content: center; flex-wrap: wrap; }

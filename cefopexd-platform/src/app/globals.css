@@ -118,7 +118,9 @@ body {
   background: var(--bg);
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
+  /* clip (et non hidden) : coupe ce qui dépasse sans transformer la page en zone de défilement,
+     sinon le doigt reste bloqué sur iPhone et sur certains Android */
+  overflow-x: clip;
 }
 
 h1, h2, h3, h4, h5, h6 {
@@ -2032,7 +2034,8 @@ h1, h2, h3, h4, h5, h6 {
 .footer-route { padding: 8px 0; }
 
 /* Aucun élément ne doit élargir la page sur mobile */
-html, body { max-width: 100%; overflow-x: hidden; }
+html, body { max-width: 100%; }
+@supports not (overflow-x: clip) { body { overflow-x: hidden; } }
 img, video, iframe { max-width: 100%; }
 .about-grid > *, .director-grid > *, .form-layout > *, .auth-layout > *, .page-layout > * { min-width: 0; }
 
@@ -3044,4 +3047,13 @@ a.g-stat:hover { border-color: #DCE2FB; box-shadow: var(--shadow-md); }
   .plat-texte strong { font-size: .74rem; }
   .plat-long { display: none; }
   .plat-court { display: inline; }
+}
+
+/* Bannière d'installation compacte sur téléphone : une seule ligne, ne cache pas la page */
+@media (max-width: 600px) {
+  .install-banner { padding: 8px 10px; gap: 10px; border-radius: 14px; }
+  .install-banner .install-icon { width: 34px; height: 34px; border-radius: 9px; }
+  .install-banner .install-text strong { font-size: 0.84rem; line-height: 1.25; }
+  .install-banner .install-text span { display: none; }
+  .install-banner .install-close { width: 34px; height: 34px; }
 }

@@ -102,3 +102,21 @@ export async function diffuserInvitation(_: Etat, fd: FormData): Promise<Etat> {
   revalidatePath(`/visio/prete/${s.id}`);
   return { ok: `Invitation envoyée — ${bilan.join(" · ")}.` };
 }
+
+/* =============================================
+   OUVRIR LA RÉUNION AUX INVITÉS SANS COMPTE (organisateur)
+   Toute personne ayant le lien entre avec son nom : indispensable pour une conférence ouverte au public.
+   ============================================= */
+export async function ouvrirAuxInvites(id: string, salleAttente: boolean): Promise<Etat> {
+  const { supabase, user } = await getSession();
+  if (!user) return { erreur: "Connectez-vous." };
+  const { data: acces } = await supabase.rpc("acces_session", { p_session: id });
+  if (acces !== "animateur") return { erreur: "Seul l'organisateur peut ouvrir la réunion aux invités." };
+  const { data, error } = await supabase.from("sessions_live").update({ acces: "public", salle_attente: salleAttente }).eq("id", id).select("id");
+  if (error || !data?.length) return { erreur: "Modification impossible." };
+  revalidatePath(`/visio/prete/${id}`);
+  revalidatePath(`/classe/${id}`);
+  return { ok: salleAttente
+    ? "Réunion ouverte aux invités : ils entrent avec leur nom et vous les admettez depuis la salle d'attente."
+    : "Réunion ouverte aux invités : toute personne ayant le lien entre directement avec son nom." };
+}
