@@ -2765,7 +2765,8 @@ a.g-stat:hover { border-color: #DCE2FB; box-shadow: var(--shadow-md); }
 .vz-etat h1, .vz-etat h2 { font-family: var(--font-display); font-size: 1.4rem; }
 .vz-etat p { opacity: 0.8; max-width: 440px; }
 .vz-etat.is-error svg { color: #FF8A73; }
-.vz-etat .btn-hero-ghost { color: white; border-color: rgba(255, 255, 255, 0.4); }
+.vz-etat .btn-hero-ghost { color: white !important; background: transparent !important; border: 1px solid rgba(255, 255, 255, 0.45) !important; }
+.vz-etat .btn-hero-ghost:hover { background: rgba(255, 255, 255, 0.12) !important; }
 .vz-prejoin { min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 24px 16px; background: #0B0F24; color: white; }
 .vz-prejoin-head { text-align: center; }
 .vz-prejoin-head span { font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.7; }

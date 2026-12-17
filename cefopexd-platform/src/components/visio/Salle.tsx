@@ -45,6 +45,15 @@ type Reponse = {
   erreur?: string; cle?: boolean; nom?: boolean; motDePasse?: boolean;
 };
 
+/* Message en français, compréhensible par tous */
+function messageConnexion(e: unknown) {
+  const m = e instanceof Error ? e.message : String(e ?? "");
+  if (/invalid token|unauthorized|401/i.test(m)) return "La salle n'a pas pu s'ouvrir : le serveur de visioconférence refuse les clés du site. L'administrateur doit vérifier les clés LiveKit (clé et secret du même projet), puis redéployer.";
+  if (/permission|NotAllowed/i.test(m)) return "Accès à la caméra ou au micro refusé : autorisez-les dans le navigateur, puis réessayez.";
+  if (/network|fetch|signal connection|timeout/i.test(m)) return "Connexion impossible : vérifiez Internet, puis réessayez.";
+  return m || "Connexion impossible.";
+}
+
 export default function Salle({ infos, directement = false, onFin }: { infos: InfosSalle; directement?: boolean; onFin?: () => void }) {
   const formulaire = infos.mode === "session" && !infos.animateur && (!infos.membre || !!infos.protege);
   const [phase, setPhase] = useState<"identite" | "preparation" | "connexion" | "salle" | "fin" | "erreur">(directement ? "connexion" : formulaire ? "identite" : "preparation");
@@ -74,7 +83,7 @@ export default function Salle({ infos, directement = false, onFin }: { infos: In
       setAcces(r);
       setPhase("salle");
     } catch (e) {
-      setErreur(e instanceof Error ? e.message : "Connexion impossible.");
+      setErreur(messageConnexion(e));
       setPhase("erreur");
     }
   }, [infos.id, infos.mode, ident, formulaire]);
@@ -192,7 +201,7 @@ export default function Salle({ infos, directement = false, onFin }: { infos: In
         onFin?.();
       }}
       onError={(e) => {
-        setErreur(e.message);
+        setErreur(messageConnexion(e));
         setPhase("erreur");
       }}
       data-lk-theme="default"
