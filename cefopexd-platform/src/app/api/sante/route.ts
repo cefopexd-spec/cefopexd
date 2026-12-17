@@ -49,6 +49,17 @@ export async function GET() {
     } catch (e) {
       etat.livekit = `invalide (${e instanceof Error ? e.message.slice(0, 80) : "erreur"})`;
     }
+    // Forme des clés (jamais leur valeur) pour trouver l'erreur de copie
+    let hote = "?";
+    try { hote = new URL(lk.https).host; } catch { hote = "adresse illisible"; }
+    const defauts: string[] = [];
+    if (!/\.livekit\.cloud$/.test(hote)) defauts.push("l'adresse ne finit pas par .livekit.cloud");
+    if (!lk.cle.startsWith("API")) defauts.push("la clé (LIVEKIT_API_KEY) ne commence pas par API : clé et secret inversés ?");
+    if (/\s/.test(lk.cle) || /\s/.test(lk.secret)) defauts.push("espace ou retour à la ligne dans la clé ou le secret");
+    if (lk.secret.length < 30) defauts.push("secret trop court : copie incomplète ?");
+    if (lk.cle === lk.secret) defauts.push("clé et secret identiques");
+    etat.livekit_adresse = hote;
+    etat.livekit_forme = defauts.length ? defauts.join(" ; ") : `clé de ${lk.cle.length} caractères, secret de ${lk.secret.length} caractères : forme correcte`;
   }
 
   const r2 = r2Config();
