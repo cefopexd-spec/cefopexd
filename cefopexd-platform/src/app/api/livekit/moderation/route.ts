@@ -11,7 +11,8 @@ type Action =
   | "donner_parole" | "retirer_parole" | "autoriser_ecran" | "admettre" | "admettre_tous" | "refuser"
   | "baisser_main" | "baisser_toutes" | "promouvoir" | "terminer"
   | "projecteur" | "retirer_ecran" | "refuser_demande" | "mettre_attente" | "retirer_coanimateur" | "renommer"
-  | "mode" | "chat" | "attente" | "ecran_tous" | "couper_cameras";
+  | "mode" | "chat" | "attente" | "ecran_tous" | "couper_cameras"
+  | "autoriser_enregistrement" | "retirer_enregistrement";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -136,6 +137,18 @@ export async function POST(req: NextRequest) {
           permission: { ...permission(cible!.attributes.parole === "1"), canPublishSources: SOURCES.parole },
         });
         break;
+      // L'organisateur décide qui peut enregistrer la réunion (liste gardée dans l'état de la salle, non modifiable par les participants)
+      case "autoriser_enregistrement":
+      case "retirer_enregistrement": {
+        const [salle] = await salles.listRooms([s.salle]);
+        let meta: { enregistreurs?: string[] } = {};
+        try { meta = JSON.parse(salle?.metadata || "{}"); } catch { /* vide */ }
+        const liste = new Set(meta.enregistreurs ?? []);
+        if (action === "autoriser_enregistrement") liste.add(cible!.identity); else liste.delete(cible!.identity);
+        await majMeta({ enregistreurs: [...liste].slice(0, 50) });
+        if (cible!.attributes.demande === "enregistrer") await salles.updateParticipant(s.salle, cible!.identity, { attributes: { demande: "" } });
+        break;
+      }
       case "refuser_demande":
         await salles.updateParticipant(s.salle, cible!.identity, { attributes: { demande: "" } });
         break;

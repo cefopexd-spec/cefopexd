@@ -88,6 +88,8 @@ export default function Scene({ infos, role, chatActif, options }: {
   const sources = permissions?.canPublishSources ?? [];
   const peutPartager = infos.mode === "appel" || animateur || sources.length === 0 || sources.includes(3 as never);
   const jaiDemande = attr(moi, "demande") === "ecran";
+  const jaiDemandeEnreg = attr(moi, "demande") === "enregistrer";
+  const peutEnregRef = useRef(false);
 
   /* État de la salle diffusé par le serveur */
   const meta: MetaSalle = useMemo(() => {
@@ -187,12 +189,16 @@ export default function Scene({ infos, role, chatActif, options }: {
         if (changes.parole === "0" && avant.parole === "1") notifier("La parole vous a été retirée.");
         if (changes.ecran === "1" && avant.ecran !== "1") notifier("Vous pouvez partager votre écran.");
         if ("demande" in changes && !changes.demande && avant.demande === "ecran" && changes.ecran !== "1") notifier("Votre demande de partage d'écran n'a pas été acceptée.");
+        if ("demande" in changes && !changes.demande && avant.demande === "enregistrer") window.setTimeout(() => { if (!peutEnregRef.current) notifier("Votre demande d'enregistrement n'a pas été acceptée."); }, 800);
         if (changes.role === "animateur" && avant.role !== "animateur") notifier("Vous êtes désormais co-animateur.");
         if (changes.role === "participant" && avant.role === "animateur") notifier("Vous n'êtes plus co-animateur.");
         if ("main" in changes && !changes.main && avant.main) notifier("Votre main a été baissée.");
       } else if (animateur) {
         if (changes.main && !avant.main) notifier(`✋ ${p.name || "Un participant"} lève la main`);
         if (changes.demande === "ecran" && avant.demande !== "ecran") notifier(`🖥️ ${p.name || "Un participant"} demande à partager son écran`);
+        if (changes.demande === "enregistrer" && avant.demande !== "enregistrer") notifier(`⏺ ${p.name || "Un participant"} demande à enregistrer la réunion`);
+        if (changes.enregistre === "1" && avant.enregistre !== "1") notifier(`🔴 ${p.name || "Un participant"} enregistre la réunion sur son appareil`);
+        if ("enregistre" in changes && !changes.enregistre && avant.enregistre === "1") notifier(`${p.name || "Un participant"} a arrêté son enregistrement`);
         if (changes.attente === "1" && avant.attente !== "1") notifier(`${p.name || "Quelqu'un"} attend en salle d'attente`);
       }
     };
@@ -257,6 +263,7 @@ export default function Scene({ infos, role, chatActif, options }: {
   const attente = participants.filter((p) => attr(p, "attente") === "1");
   const mains = participants.filter((p) => attr(p, "main"));
   const demandesEcran = participants.filter((p) => attr(p, "demande") === "ecran");
+  const demandesEnreg = participants.filter((p) => attr(p, "demande") === "enregistrer");
   const humains = participants.filter((p) => !estCamera(p) && !estStudio(p));
 
   const leverMain = async () => {
@@ -270,9 +277,36 @@ export default function Scene({ infos, role, chatActif, options }: {
   const enregLocal = useRef<EnregistreurLocal | null>(null);
   const [enregLocalActif, setEnregLocalActif] = useState(false);
   const enregistrementVisible = enregistrement || participants.some((p) => p.attributes?.enregistre === "1");
+  // Seul l'organisateur (et les co-animateurs) décide qui enregistre ; en appel, chacun peut enregistrer
+  const peutEnregistrer = animateur || infos.mode === "appel" || !!meta.enregistreurs?.includes(moi.identity);
+  const autoriseAvant = useRef(peutEnregistrer);
+  useEffect(() => {
+    peutEnregRef.current = peutEnregistrer;
+    if (peutEnregistrer && !autoriseAvant.current && !animateur) notifier("L'organisateur vous autorise à enregistrer la réunion (Plus → Enregistrer sur cet appareil).");
+    if (!peutEnregistrer && autoriseAvant.current && enregLocal.current) { enregLocal.current.arreter(); notifier("L'organisateur a retiré l'autorisation d'enregistrer : votre vidéo est enregistrée jusqu'ici."); }
+    autoriseAvant.current = peutEnregistrer;
+  }, [peutEnregistrer, animateur, notifier]);
+  const demanderEnregistrement = async () => {
+    await moi.setAttributes({ demande: jaiDemandeEnreg ? "" : "enregistrer" }).catch(() => notifier("Demande impossible."));
+    if (!jaiDemandeEnreg) notifier("Demande envoyée à l'organisateur.");
+  };
+
+  // Rappel à l'organisateur tant que la réunion n'est pas enregistrée : 1 min après l'entrée, puis toutes les 10 min
+  const [rappelEnreg, setRappelEnreg] = useState(false);
+  const prochainRappel = useRef(0);
+  useEffect(() => {
+    if (!animateur || !session) return;
+    if (!prochainRappel.current) prochainRappel.current = Date.now() + 60_000;
+    const t = window.setInterval(() => {
+      if (Date.now() >= prochainRappel.current) { setRappelEnreg(true); prochainRappel.current = Date.now() + 10 * 60_000; }
+    }, 5000);
+    return () => window.clearInterval(t);
+  }, [animateur, session]);
+  const plusTard = () => { setRappelEnreg(false); prochainRappel.current = Date.now() + 10 * 60_000; };
   const [videoPrete, setVideoPrete] = useState<VideoPrete | null>(null);
   const basculerEnregistrementLocal = () => {
     if (enregLocal.current) { enregLocal.current.arreter(); return; }
+    if (!peutEnregistrer) return notifier("Demandez à l'organisateur l'autorisation d'enregistrer.");
     if (!enregistrementLocalPossible()) return notifier("Cet appareil ne permet pas l'enregistrement : mettez à jour le navigateur (Chrome, Safari, Edge ou Firefox).");
     try {
       enregLocal.current = demarrerEnregistrementLocal({
@@ -515,7 +549,7 @@ export default function Scene({ infos, role, chatActif, options }: {
               </button>
               <button type="button" className={`vz-btn ${panneau === "participants" ? "is-on" : ""}`} onClick={() => basculer("participants")} title="Participants">
                 <Users size={20} /><span>{humains.length}</span>
-                {animateur && attente.length + mains.length + demandesEcran.length > 0 && <i className="vz-dot">{attente.length + mains.length + demandesEcran.length}</i>}
+                {animateur && attente.length + mains.length + demandesEcran.length + demandesEnreg.length > 0 && <i className="vz-dot">{attente.length + mains.length + demandesEcran.length + demandesEnreg.length}</i>}
               </button>
               {session && (
                 <button type="button" className={`vz-btn vz-hide-sm ${panneau === "documents" ? "is-on" : ""}`} onClick={() => basculer("documents")} title="Documents">
@@ -533,7 +567,10 @@ export default function Scene({ infos, role, chatActif, options }: {
                     {peutPresenter && <button type="button" onClick={() => setSaisieTexte("")}><Type size={15} /> Présenter un texte</button>}
                     {!peutPartager && session && <button type="button" onClick={demanderEcran}><MonitorUp size={15} /> {jaiDemande ? "Annuler ma demande pour présenter" : "Demander à présenter (écran, image, document)"}</button>}
                     {infos.code && <button type="button" onClick={copierInvitation}><Copy size={15} /> Copier l&#39;invitation</button>}
-                    {(animateur || infos.mode === "appel") && (
+                    {!peutEnregistrer && session && (
+                      <button type="button" onClick={demanderEnregistrement}><Circle size={15} /> {jaiDemandeEnreg ? "Annuler ma demande d'enregistrement" : "Demander à enregistrer la réunion"}</button>
+                    )}
+                    {peutEnregistrer && (
                       <button type="button" onClick={basculerEnregistrementLocal}>{enregLocalActif ? <><Square size={15} /> Arrêter et enregistrer la vidéo</> : <><Download size={15} /> Enregistrer sur cet appareil</>}</button>
                     )}
                     {animateur && session && (
@@ -580,6 +617,17 @@ export default function Scene({ infos, role, chatActif, options }: {
           <RoomAudioRenderer />
           <StartAudio label="Cliquez pour activer le son" className="vz-start-audio" />
           <EtatConnexion />
+          {rappelEnreg && animateur && !enregistrementVisible && !enregLocalActif && (
+            <div className="lv-rappel-enreg" role="alertdialog" aria-label="Enregistrement de la réunion">
+              <span className="lv-rappel-point" aria-hidden />
+              <p><b>Cette réunion n&#39;est pas encore enregistrée.</b> Voulez-vous l&#39;enregistrer ?</p>
+              <div>
+                <button type="button" className="lv-mini-btn is-stop" onClick={() => { setRappelEnreg(false); basculerEnregistrementLocal(); }}><Circle size={12} fill="currentColor" /> Enregistrer sur cet appareil</button>
+                <button type="button" className="lv-mini-btn" onClick={() => { setRappelEnreg(false); void basculerEnregistrement(); }}>Sur le serveur (replay)</button>
+                <button type="button" className="lv-mini-btn" onClick={plusTard}>Plus tard</button>
+              </div>
+            </div>
+          )}
           <input ref={choixFichier} type="file" accept={FORMATS_PRESENTABLES} hidden
             onChange={(e) => { const f = e.target.files?.[0]; if (f) void presenterFichier(f, f.name); e.target.value = ""; }} />
           {(presentation || preparation) && (

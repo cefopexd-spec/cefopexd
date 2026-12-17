@@ -3,8 +3,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { RemoteParticipant, Track, type Participant } from "livekit-client";
 import {
-  Check, Crown, Hand, Hourglass, MessageSquare, Mic, MicOff, MonitorOff, MonitorUp, Pencil, Pin, PinOff,
-  Presentation, UserMinus, Video, VideoOff, Volume2, X,
+  Check, Circle, Crown, Hand, Hourglass, MessageSquare, Mic, MicOff, MonitorOff, MonitorUp, Pencil, Pin, PinOff,
+  Presentation, Square, UserMinus, Video, VideoOff, Volume2, X,
 } from "lucide-react";
 import { UUID, attr, estAnimateur, estCamera, estStudio, useSalle } from "./contexte";
 
@@ -116,6 +116,16 @@ export default function MenuParticipant({ participant: p, x, y, fermer }: { part
                 {!anim && (ecranAutorise
                   ? <B icone={<MonitorOff size={15} />} onClick={agir(() => c.moderer("retirer_ecran", p.identity))}>Retirer l&#39;autorisation de partager</B>
                   : demande !== "ecran" && <B icone={<MonitorUp size={15} />} onClick={agir(() => c.moderer("autoriser_ecran", p.identity))}>Autoriser à partager son écran</B>)}
+              </div>
+            )}
+
+            {!camera && !studio && !anim && (
+              <div className="lv-menu-groupe">
+                <span className="lv-menu-titre">Enregistrement</span>
+                {demande === "enregistrer" && <B icone={<X size={15} />} onClick={agir(() => c.moderer("refuser_demande", p.identity))}>Refuser sa demande d&#39;enregistrer</B>}
+                {c.meta.enregistreurs?.includes(p.identity)
+                  ? <B icone={<Square size={15} />} onClick={agir(() => c.moderer("retirer_enregistrement", p.identity))}>Retirer l&#39;autorisation d&#39;enregistrer</B>
+                  : <B icone={<Circle size={15} />} onClick={agir(() => c.moderer("autoriser_enregistrement", p.identity))}>{demande === "enregistrer" ? "Accepter : autoriser à enregistrer" : "Autoriser à enregistrer la réunion"}</B>}
               </div>
             )}
 

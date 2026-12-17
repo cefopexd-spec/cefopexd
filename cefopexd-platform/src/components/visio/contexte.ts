@@ -13,7 +13,7 @@ export const estAnimateur = (p?: Participant) => attr(p, "role") === "animateur"
 export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /* État de la salle diffusé par le serveur (métadonnées de la salle) */
-export type MetaSalle = { projecteur?: string | null; mode?: "reunion" | "conference"; chat?: boolean; attente?: boolean; ecranTous?: boolean };
+export type MetaSalle = { enregistreurs?: string[]; projecteur?: string | null; mode?: "reunion" | "conference"; chat?: boolean; attente?: boolean; ecranTous?: boolean };
 
 /* Messages échangés sur le canal « cefolive » */
 export type Paquet =

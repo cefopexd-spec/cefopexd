@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Track, type Participant } from "livekit-client";
-import { Camera, Check, Crown, Hand, Mic, MicOff, MonitorUp, MoreHorizontal, Search, Video, VideoOff, X } from "lucide-react";
+import { Camera, Check, Circle, Crown, Hand, Mic, MicOff, MonitorUp, MoreHorizontal, Search, Video, VideoOff, X } from "lucide-react";
 import { attr, estAnimateur, estCamera, estStudio, useSalle } from "./contexte";
 
 /* =============================================
@@ -14,6 +14,7 @@ export default function PanneauParticipants({ participants }: { participants: Pa
   const [filtre, setFiltre] = useState("");
   const attente = participants.filter((p) => attr(p, "attente") === "1");
   const demandes = participants.filter((p) => attr(p, "demande") === "ecran");
+  const demandesEnreg = participants.filter((p) => attr(p, "demande") === "enregistrer");
   const mains = participants.filter((p) => attr(p, "main")).sort((a, b) => Number(attr(a, "main")) - Number(attr(b, "main")));
   const sources = participants.filter((p) => estCamera(p) || estStudio(p));
   const presents = participants
@@ -55,6 +56,19 @@ export default function PanneauParticipants({ participants }: { participants: Pa
               <span className="vz-person-name">{p.name || "Invité"}<small>{attr(p, "role") === "invite" ? "Invité sans compte" : "Membre"}</small></span>
               <button type="button" className="vz-mini is-ok" onClick={() => c.moderer("admettre", p.identity)} title="Admettre"><Check size={15} /></button>
               <button type="button" className="vz-mini is-ko" onClick={() => c.moderer("refuser", p.identity)} title="Refuser"><X size={15} /></button>
+            </div>
+          ))}
+        </section>
+      )}
+
+      {c.animateur && demandesEnreg.length > 0 && (
+        <section>
+          <h3><Circle size={14} /> Demandes d&#39;enregistrement ({demandesEnreg.length})</h3>
+          {demandesEnreg.map((p) => (
+            <div key={p.identity} className="vz-person">
+              <span className="vz-person-name">{p.name || p.identity}</span>
+              <button type="button" className="vz-mini is-ok" onClick={() => c.moderer("autoriser_enregistrement", p.identity)} title="Autoriser à enregistrer"><Check size={15} /></button>
+              <button type="button" className="vz-mini is-ko" onClick={() => c.moderer("refuser_demande", p.identity)} title="Refuser"><X size={15} /></button>
             </div>
           ))}
         </section>
