@@ -27,7 +27,11 @@ export type Affichage = { disposition: Disposition; bande: Bande; taille: Taille
    PARAMÈTRES : caméra (webcam, HDMI, OBS Virtual Camera), micro, haut-parleur,
    test du son, réduction du bruit, disposition de l'affichage
    ============================================= */
-export default function PanneauParametres({ affichage, setAffichage }: { affichage: Affichage; setAffichage: (a: Affichage) => void }) {
+export default function PanneauParametres({ affichage, setAffichage, animateur = false, impose = false, imposer }: {
+  affichage: Affichage; setAffichage: (a: Affichage) => void;
+  animateur?: boolean; impose?: boolean; imposer?: (a: Affichage | null) => Promise<boolean>;
+}) {
+  const verrou = impose && !animateur;
   const { localParticipant, microphoneTrack, cameraTrack } = useLocalParticipant();
   const niveau = useTrackVolume(microphoneTrack ? ({ participant: localParticipant, publication: microphoneTrack, source: Track.Source.Microphone } as TrackReference) : undefined);
   const [bruit, setBruit] = useState(true);
@@ -80,11 +84,21 @@ export default function PanneauParametres({ affichage, setAffichage }: { afficha
 
       <section>
         <h3>Affichage</h3>
+        {animateur && imposer && (
+          <div className={`lv-impose ${impose ? "is-on" : ""}`}>
+            <label className="g-check">
+              <input type="checkbox" checked={impose} onChange={(e) => imposer(e.target.checked ? affichage : null)} />
+              <span><b>Appliquer mon affichage à tous les participants</b><small>{impose ? "Tout le monde voit la même disposition que vous ; chaque changement est appliqué à tous." : "Sinon, chacun choisit son affichage."}</small></span>
+            </label>
+          </div>
+        )}
+        {verrou && <p className="lv-param-aide">L&#39;organisateur a choisi l&#39;affichage pour tous les participants.</p>}
+        <fieldset disabled={verrou} className="lv-affichage">
         <div className="lv-segment" role="group" aria-label="Disposition">
-          <button type="button" className={affichage.disposition === "galerie" ? "is-on" : ""} onClick={() => maj({ disposition: "galerie" })}><LayoutGrid size={14} /> Galerie</button>
+          <button type="button" className={affichage.disposition === "galerie" ? "is-on" : ""} onClick={() => maj({ disposition: "galerie" })}><LayoutGrid size={14} /> Tous en mosaïque</button>
           <button type="button" className={affichage.disposition === "intervenant" ? "is-on" : ""} onClick={() => maj({ disposition: "intervenant" })}><Presentation size={14} /> Intervenant en grand</button>
         </div>
-        <label className="lv-param"><span>Position des vignettes</span>
+        <label className="lv-param"><span>Position des autres (intervenant en grand)</span>
           <select value={affichage.bande} onChange={(e) => maj({ bande: e.target.value as Bande })}>
             <option value="bas">En bas</option><option value="haut">En haut</option><option value="gauche">À gauche</option><option value="droite">À droite</option>
           </select>
@@ -94,6 +108,7 @@ export default function PanneauParametres({ affichage, setAffichage }: { afficha
             <option value="petite">Miniatures</option><option value="moyenne">Moyennes</option><option value="grande">Grandes</option>
           </select>
         </label>
+        </fieldset>
         <label className="g-check"><input type="checkbox" checked={affichage.sansVideo} onChange={(e) => maj({ sansVideo: e.target.checked })} /> Masquer les participants sans vidéo</label>
       </section>
     </div>

@@ -12,7 +12,7 @@ type Action =
   | "baisser_main" | "baisser_toutes" | "promouvoir" | "terminer"
   | "projecteur" | "retirer_ecran" | "refuser_demande" | "mettre_attente" | "retirer_coanimateur" | "renommer"
   | "mode" | "chat" | "attente" | "ecran_tous" | "couper_cameras"
-  | "autoriser_enregistrement" | "retirer_enregistrement";
+  | "autoriser_enregistrement" | "retirer_enregistrement" | "affichage";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -59,7 +59,7 @@ export async function POST(req: NextRequest) {
   try {
     const participants = await salles.listParticipants(s.salle);
     const cible = identite ? participants.find((p) => p.identity === identite) : undefined;
-    const exigeCible = !["couper_tous", "admettre_tous", "baisser_toutes", "terminer", "projecteur", "mode", "chat", "attente", "ecran_tous", "couper_cameras"].includes(action)
+    const exigeCible = !["affichage", "couper_tous", "admettre_tous", "baisser_toutes", "terminer", "projecteur", "mode", "chat", "attente", "ecran_tous", "couper_cameras"].includes(action)
       || (action === "projecteur" && !!identite);
     if (exigeCible && !cible) return NextResponse.json({ erreur: "Participant introuvable dans la salle." }, { status: 404 });
 
@@ -147,6 +147,18 @@ export async function POST(req: NextRequest) {
         if (action === "autoriser_enregistrement") liste.add(cible!.identity); else liste.delete(cible!.identity);
         await majMeta({ enregistreurs: [...liste].slice(0, 50) });
         if (cible!.attributes.demande === "enregistrer") await salles.updateParticipant(s.salle, cible!.identity, { attributes: { demande: "" } });
+        break;
+      }
+      // L'organisateur impose la disposition à tous (galerie, intervenant en grand, position et taille des vignettes) ; vide = chacun choisit
+      case "affichage": {
+        let a: { disposition?: string; bande?: string; taille?: string } | null = null;
+        try { a = valeur ? JSON.parse(valeur) : null; } catch { a = null; }
+        const propre = a && {
+          disposition: a.disposition === "intervenant" ? "intervenant" : "galerie",
+          bande: ["bas", "haut", "gauche", "droite"].includes(a.bande ?? "") ? a.bande : "bas",
+          taille: ["petite", "moyenne", "grande"].includes(a.taille ?? "") ? a.taille : "moyenne",
+        };
+        await majMeta({ affichage: propre });
         break;
       }
       case "refuser_demande":

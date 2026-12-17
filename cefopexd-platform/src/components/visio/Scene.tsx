@@ -244,6 +244,14 @@ export default function Scene({ infos, role, chatActif, options }: {
     [{ source: Track.Source.Camera, withPlaceholder: true }, { source: Track.Source.ScreenShare, withPlaceholder: false }],
     { updateOnlyOn: [RoomEvent.ActiveSpeakersChanged], onlySubscribed: false },
   );
+  // Affichage imposé par l'organisateur à tous (sinon, le choix de chacun)
+  const vue: Affichage = meta.affichage ? { ...affichage, ...meta.affichage } : affichage;
+  const imposerAffichage = (a: Affichage | null) =>
+    moderer("affichage", undefined, { valeur: a ? JSON.stringify({ disposition: a.disposition, bande: a.bande, taille: a.taille }) : "" });
+  const changerAffichage = (a: Affichage) => {
+    setAffichage(a);
+    if (animateur && meta.affichage) void imposerAffichage(a);
+  };
   const visibles = tracks.filter((t) => attr(t.participant, "attente") !== "1" || t.participant.identity === moi.identity)
     // une caméra ou le studio sans image n'occupe pas de place
     .filter((t) => !(estCamera(t.participant) || estStudio(t.participant)) || !!t.publication)
@@ -256,9 +264,9 @@ export default function Scene({ infos, role, chatActif, options }: {
     : undefined;
   const orateur = cameras.find((t) => t.participant.identity === parlants[0]?.identity && t.participant.identity !== moi.identity)
     ?? cameras.find((t) => estAnimateur(t.participant)) ?? cameras[0];
-  const focus = focusCible ?? partage ?? (affichage.disposition === "intervenant" && cameras.length > 1 ? orateur : undefined);
+  const focus = focusCible ?? partage ?? (vue.disposition === "intervenant" && cameras.length > 1 ? orateur : undefined);
   const autres = visibles.filter((t) => t !== focus);
-  const vertical = affichage.bande === "gauche" || affichage.bande === "droite";
+  const vertical = vue.bande === "gauche" || vue.bande === "droite";
 
   const attente = participants.filter((p) => attr(p, "attente") === "1");
   const mains = participants.filter((p) => attr(p, "main"));
@@ -454,8 +462,8 @@ export default function Scene({ infos, role, chatActif, options }: {
               {session && <span className="lv-badge-mode">{meta.mode === "conference" ? "Mode conférence" : "Mode réunion"}</span>}
               {session && meta.attente && animateur && <span className="lv-badge-mode vz-hide-sm"><Hourglass size={12} /> Salle d&#39;attente</span>}
               {animateur && session && <span className="vz-host vz-hide-sm">Animateur</span>}
-              <button type="button" className="vz-chip" onClick={() => setAffichage({ ...affichage, disposition: affichage.disposition === "galerie" ? "intervenant" : "galerie" })}>
-                {affichage.disposition === "galerie" ? <><Presentation size={14} /> Intervenant</> : <><LayoutGrid size={14} /> Galerie</>}
+              <button type="button" className="vz-chip" disabled={!!meta.affichage && !animateur} title={meta.affichage && !animateur ? "Affichage choisi par l'organisateur" : undefined} onClick={() => changerAffichage({ ...vue, disposition: vue.disposition === "galerie" ? "intervenant" : "galerie" })}>
+                {vue.disposition === "galerie" ? <><Presentation size={14} /> Intervenant</> : <><LayoutGrid size={14} /> Galerie</>}
               </button>
               <button type="button" className="vz-chip vz-hide-sm" onClick={pleinEcran} aria-label="Plein écran"><Maximize size={14} /></button>
               <button type="button" className="vz-chip" onClick={() => basculer("infos")} aria-label="Informations"><Info size={14} /></button>
@@ -471,7 +479,7 @@ export default function Scene({ infos, role, chatActif, options }: {
 
           <div className="vz-stage">
             {focus ? (
-              <div className={`lv-focus-zone bande-${affichage.bande} taille-${affichage.taille}`}>
+              <div className={`lv-focus-zone bande-${vue.bande} taille-${vue.taille}`}>
                 {autres.length > 0 && (
                   <div className="lv-bande">
                     <CarouselLayout tracks={autres} orientation={vertical ? "vertical" : "horizontal"}><Vignette /></CarouselLayout>
@@ -480,7 +488,7 @@ export default function Scene({ infos, role, chatActif, options }: {
                 <div className="lv-focus"><Vignette trackRef={focus} grand /></div>
               </div>
             ) : (
-              <GridLayout tracks={visibles} className={`lv-grille taille-${affichage.taille}`}><Vignette /></GridLayout>
+              <GridLayout tracks={visibles} className={`lv-grille taille-${vue.taille}`}><Vignette /></GridLayout>
             )}
             <div className="vz-bulles" aria-hidden>
               {bulles.map((b) => <span key={b.id} style={{ left: `${b.x}%` }}>{b.emoji}<small>{b.nom}</small></span>)}
@@ -505,7 +513,7 @@ export default function Scene({ infos, role, chatActif, options }: {
               {panneau === "participants" && <PanneauParticipants participants={participants} />}
               {panneau === "documents" && <PanneauDocuments membre={infos.membre} version={versionDocs} />}
               {panneau === "cameras" && animateur && <PanneauCameras participants={participants} />}
-              {panneau === "parametres" && <PanneauParametres affichage={affichage} setAffichage={setAffichage} />}
+              {panneau === "parametres" && <PanneauParametres affichage={vue} setAffichage={changerAffichage} animateur={animateur && session} impose={!!meta.affichage} imposer={imposerAffichage} />}
               {panneau === "infos" && (
                 <div className="lv-infos">
                   <h3>{infos.titre}</h3>

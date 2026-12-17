@@ -1180,3 +1180,20 @@
 .lv-rappel-enreg p { margin: 0; font-size: 0.88rem; }
 .lv-rappel-enreg > div { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
 .lv-rappel-point { width: 14px; height: 14px; border-radius: 50%; background: #D01B00; box-shadow: 0 0 0 4px rgba(208, 27, 0, 0.18); animation: pulseDot 1.2s ease-in-out infinite; }
+.lv-impose { padding: 10px 12px; border-radius: 12px; border: 1px solid #DDE1EC; background: #F7F8FC; }
+.lv-impose.is-on { border-color: #0B22D6; background: #EEF1FF; }
+.lv-impose .g-check { align-items: flex-start; color: #0F1535; }
+.lv-impose span { display: flex; flex-direction: column; gap: 2px; }
+.lv-impose small { color: #5A6185; font-size: 0.74rem; }
+.lv-affichage { border: none; margin: 0; padding: 0; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.lv-affichage:disabled { opacity: 0.55; }
+/* Actions rapides au survol d'une vignette */
+.lv-actions-rapides { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 3; display: flex; gap: 4px; padding: 4px; border-radius: 12px;
+  background: rgba(255, 255, 255, 0.95); box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25); opacity: 0; pointer-events: none; transition: opacity 0.15s; }
+.lv-vignette:hover .lv-actions-rapides, .lv-vignette:focus-within .lv-actions-rapides { opacity: 1; pointer-events: auto; }
+@media (hover: none) { .lv-vignette.is-grand .lv-actions-rapides { opacity: 1; pointer-events: auto; } }
+.lv-actions-rapides button { width: 34px; height: 34px; border-radius: 9px; border: none; background: transparent; color: #0F1535; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.lv-actions-rapides button:hover { background: #EEF1FF; color: #0B22D6; }
+.lv-actions-rapides button.is-coupe { color: #B31700; background: #FDECEA; }
+.lv-actions-rapides button.is-actif { color: #FFFFFF; background: #0B22D6; }
+.lv-bande .lv-actions-rapides button { width: 28px; height: 28px; }
