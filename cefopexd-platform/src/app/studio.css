@@ -257,3 +257,55 @@
 .doc-montant strong { font-family: var(--font-display); font-size: 20pt; color: var(--doc-couleur, #0B1C94); }
 .doc-montant em { font-size: 10pt; color: #333; }
 .doc-annule { margin: 8px 0 12px; padding: 8px; border: 2px dashed #B3261E; color: #B3261E; font-weight: 800; text-align: center; letter-spacing: 1px; }
+
+/* =============================================
+   STUDIO TV : PRÉPARATION DE LA VIDÉO (modèles, thème, son, contacts)
+   ============================================= */
+.st-hab { display: flex; flex-direction: column; gap: 16px; }
+.st-hab .form-section-title { display: flex; align-items: center; gap: 8px; }
+.st-hab-bloc { display: flex; flex-direction: column; gap: 8px; padding-top: 14px; border-top: 1px solid #EEF0F6; }
+.st-hab-bloc:first-of-type { border-top: none; padding-top: 0; }
+.st-hab-titre { display: inline-flex; align-items: center; gap: 6px; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: #5A6185; }
+.st-hab-prets { display: flex; flex-wrap: wrap; gap: 8px; }
+.st-hab-prets button { display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 999px; border: 1px solid #DCE2F5; background: #F5F7FE; color: #0B1C94; font: inherit; font-size: 0.86rem; font-weight: 600; cursor: pointer; }
+.st-hab-prets button:hover { border-color: #0B22D6; background: #EEF1FF; }
+.st-hab-prets b { font-size: 1.1rem; }
+.st-hab-modeles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.st-hab-modeles button { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 10px; border-radius: 14px; border: 1px solid #E3E7F0; background: #FFFFFF; font: inherit; text-align: left; cursor: pointer; }
+.st-hab-modeles button:hover { border-color: #AFBCF5; }
+.st-hab-modeles button.is-on { border-color: #0B22D6; box-shadow: 0 0 0 2px #0B22D6 inset; background: #F5F7FF; }
+.st-hab-modeles strong { font-size: 0.88rem; color: #0F1535; }
+.st-hab-modeles small { font-size: 0.74rem; color: #5A6185; }
+/* Petit schéma de chaque type de présentation */
+.st-hab-schema { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 8px; overflow: hidden; margin-bottom: 4px;
+  background: linear-gradient(135deg, #8FA3E8, #3B4FC9); }
+.st-hab-schema span { position: absolute; display: block; border-radius: 3px; background: #FFFFFF; }
+.st-hab-schema.s-classique span:nth-child(1) { left: 10%; top: 34%; width: 45%; height: 12%; }
+.st-hab-schema.s-classique span:nth-child(2) { left: 10%; top: 52%; width: 35%; height: 7%; opacity: 0.8; }
+.st-hab-schema.s-classique span:nth-child(3) { left: 6%; top: 32%; width: 2%; height: 30%; background: #F82303; }
+.st-hab-schema.s-centre span:nth-child(1) { left: 22%; top: 36%; width: 56%; height: 13%; }
+.st-hab-schema.s-centre span:nth-child(2) { left: 30%; top: 56%; width: 40%; height: 7%; opacity: 0.8; }
+.st-hab-schema.s-centre span:nth-child(3) { left: 44%; top: 18%; width: 12%; height: 12%; border-radius: 50%; background: #FDA603; }
+.st-hab-schema.s-journal span:nth-child(1) { left: 6%; bottom: 10%; width: 88%; height: 22%; background: #050B47; }
+.st-hab-schema.s-journal span:nth-child(2) { left: 6%; bottom: 32%; width: 26%; height: 9%; background: #F82303; }
+.st-hab-schema.s-journal span:nth-child(3) { left: 10%; bottom: 18%; width: 50%; height: 6%; }
+.st-hab-schema.s-partage span:nth-child(1) { left: 0; top: 0; width: 42%; height: 100%; background: #050B47; border-radius: 0; }
+.st-hab-schema.s-partage span:nth-child(2) { left: 6%; top: 38%; width: 28%; height: 10%; }
+.st-hab-schema.s-partage span:nth-child(3) { left: 6%; top: 54%; width: 22%; height: 6%; opacity: 0.8; }
+.st-hab-schema.s-affiche span:nth-child(1) { left: 14%; top: 26%; width: 72%; height: 18%; }
+.st-hab-schema.s-affiche span:nth-child(2) { left: 28%; top: 54%; width: 44%; height: 14%; border-radius: 999px; background: #F82303; }
+.st-hab-schema.s-affiche span:nth-child(3) { display: none; }
+.st-hab-themes { display: flex; flex-wrap: wrap; gap: 8px; }
+.st-hab-themes button { display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px 7px 7px; border-radius: 12px; border: 1px solid #E3E7F0; background: #FFFFFF; font: inherit; font-size: 0.84rem; font-weight: 600; color: #0F1535; cursor: pointer; }
+.st-hab-themes button.is-on { border-color: #0B22D6; box-shadow: 0 0 0 2px #0B22D6 inset; }
+.st-hab-themes i { position: relative; display: block; width: 34px; height: 24px; border-radius: 6px; border: 2px solid; }
+.st-hab-themes i span { position: absolute; left: 4px; bottom: 4px; width: 14px; height: 4px; border-radius: 2px; }
+.st-hab-son { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.st-hab-son select { min-width: 260px; padding: 9px 10px; border-radius: 10px; border: 1px solid #DCE0EC; font: inherit; background: #FFFFFF; }
+.st-hab-volume { display: inline-flex; align-items: center; gap: 8px; font-size: 0.84rem; color: #3B4266; }
+.st-hab-volume input { width: 130px; accent-color: #0B22D6; }
+.st-hab-cases { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+.st-hab-defilant { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid #DCE0EC; font: inherit; }
+.st-tv-icones { display: flex; flex-wrap: wrap; gap: 4px; }
+.st-tv-icones button { width: 34px; height: 34px; border-radius: 9px; border: 1px solid #E3E7F0; background: #FFFFFF; font-size: 1.05rem; cursor: pointer; }
+.st-tv-icones button.is-actif { border-color: #0B22D6; background: #EEF1FF; box-shadow: 0 0 0 1px #0B22D6 inset; }

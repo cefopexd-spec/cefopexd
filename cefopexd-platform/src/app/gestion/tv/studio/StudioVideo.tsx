@@ -4,7 +4,9 @@ import { useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowDown, ArrowUp, Clapperboard, Download, Film, ImagePlus, Loader2, Plus, RefreshCw, Save, Send, Trash2, Upload } from "lucide-react";
 import { envoyerFichier, tailleFichier } from "@/lib/envoi-fichier";
-import { CATEGORIES_TV, COULEURS_SCENE, ETIQUETTES, lienMediaTV, type ContenuTV, type Scene } from "@/lib/tv";
+import { CATEGORIES_TV, COULEURS_SCENE, ETIQUETTES, ICONES_VIDEO, MUSIQUE_DEFAUT, lienMediaTV, scenesAJouer, type ContenuTV, type Scene } from "@/lib/tv";
+import { CONTACT } from "@/lib/site-content";
+import Habillage, { MODELES_PRETS, type ReglagesHabillage } from "./Habillage";
 import LecteurComposition from "@/components/tv/LecteurComposition";
 import { dureeTotale, exporterComposition } from "@/components/tv/moteur";
 import { enregistrerProduction } from "../actions";
@@ -40,7 +42,23 @@ export default function StudioVideo({ contenu, modeImport, publieur }: { contenu
   const [occupe, setOccupe] = useState(false);
   const entree = useRef<HTMLInputElement>(null);
   const cible = useRef<number>(-1);
-  const total = useMemo(() => dureeTotale(scenes), [scenes]);
+  const c0 = contenu?.composition;
+  const [habillage, setHabillage] = useState<ReglagesHabillage>({
+    modele: c0?.modele ?? "classique", theme: c0?.theme ?? "cefopexd", musique: c0?.musique ?? MUSIQUE_DEFAUT, defilant: c0?.defilant ?? "",
+    contacts: c0?.contacts ?? { finale: true, bandeau: false, telephone: CONTACT.telephones[0], whatsapp: CONTACT.telephones[0], email: CONTACT.email, site: "www.cefopexd.com", adresse: CONTACT.adresse },
+  });
+  const aJouer = useMemo(() => scenesAJouer({ scenes, contacts: habillage.contacts }), [scenes, habillage.contacts]);
+  const apercuJoue = useMemo(() => scenesAJouer({ scenes: apercu, contacts: habillage.contacts }), [apercu, habillage.contacts]);
+  const total = useMemo(() => dureeTotale(aJouer), [aJouer]);
+  const appliquerModele = (cle: string) => {
+    const m = MODELES_PRETS.find((x) => x.cle === cle);
+    if (!m) return;
+    if (!window.confirm(`Appliquer le modèle « ${m.nom} » ? Les scènes actuelles seront remplacées (vous pourrez tout modifier ensuite).`)) return;
+    setHabillage((h) => ({ ...h, ...m.reglages }));
+    setScenes(m.scenes.map((x) => ({ ...x })));
+    setApercu(m.scenes.map((x) => ({ ...x })));
+    if (!titre) setTitre(m.nom);
+  };
 
   const maj = (i: number, champ: Partial<Scene>) => setScenes((l) => l.map((s, j) => (j === i ? { ...s, ...champ } : s)));
   const deplacer = (i: number, d: number) => setScenes((l) => {
@@ -81,6 +99,7 @@ export default function StudioVideo({ contenu, modeImport, publieur }: { contenu
       id: contenu?.id, titre, description, categorie, etiquette: etiquette || null, publier,
       type: mode === "composition" ? "composition" : fichier?.mime.startsWith("image/") ? "image" : "video",
       scenes: mode === "composition" ? scenes : undefined,
+      habillage: mode === "composition" ? habillage : undefined,
       fichier: mode === "import" ? fichier : null,
     });
     setOccupe(false);
@@ -93,7 +112,7 @@ export default function StudioVideo({ contenu, modeImport, publieur }: { contenu
     setMessage({});
     try {
       setExportPct(0);
-      const blob = await exporterComposition(scenes, setExportPct);
+      const blob = await exporterComposition(aJouer, setExportPct, habillage);
       const ext = blob.type.includes("mp4") ? "mp4" : "webm";
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
@@ -129,6 +148,8 @@ export default function StudioVideo({ contenu, modeImport, publieur }: { contenu
         </div>
       </section>
 
+      {mode === "composition" && <Habillage valeur={habillage} onChange={setHabillage} appliquerModele={appliquerModele} duree={total} />}
+
       {mode === "composition" ? (
         <div className="st-tv-grille">
           <section className="st-tv-scenes">
@@ -163,6 +184,12 @@ export default function StudioVideo({ contenu, modeImport, publieur }: { contenu
                     </button>
                   </div>
                 </div>
+                <div className="field"><span>Icône</span>
+                  <div className="st-tv-icones">
+                    <button type="button" className={!s.icone ? "is-actif" : ""} onClick={() => maj(i, { icone: null })} aria-label="Sans icône">∅</button>
+                    {ICONES_VIDEO.map((ic) => <button key={ic} type="button" className={s.icone === ic ? "is-actif" : ""} onClick={() => maj(i, { icone: ic })} aria-label={`Icône ${ic}`}>{ic}</button>)}
+                  </div>
+                </div>
                 <label className="field"><span>Titre de la scène</span><input value={s.titre} maxLength={160} onChange={(e) => maj(i, { titre: e.target.value })} /></label>
                 <label className="field"><span>Texte</span><textarea rows={2} value={s.texte ?? ""} maxLength={400} onChange={(e) => maj(i, { texte: e.target.value })} placeholder="Informations, dates, contacts…" /></label>
                 <div className="st-tv-ligne">
@@ -190,7 +217,7 @@ export default function StudioVideo({ contenu, modeImport, publieur }: { contenu
           <aside className="st-tv-apercu">
             <div className="g-card">
               <h2 className="form-section-title">Aperçu · {total} s</h2>
-              <LecteurComposition key={JSON.stringify(apercu)} scenes={apercu} boucle />
+              <LecteurComposition key={JSON.stringify(apercuJoue)} scenes={apercuJoue} habillage={habillage} boucle />
               <button type="button" className="btn-hero-ghost btn-sm" onClick={() => setApercu(scenes)}><RefreshCw size={14} /> Actualiser l&#39;aperçu</button>
               <button type="button" className="btn-hero-ghost btn-sm" onClick={exporter} disabled={exportPct !== null}>
                 {exportPct !== null ? <><Loader2 size={14} className="spin" /> Export… {exportPct} %</> : <><Download size={14} /> Exporter la vidéo (fichier)</>}

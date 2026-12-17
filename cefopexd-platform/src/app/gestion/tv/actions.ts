@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { assertGestion } from "@/lib/session";
-import type { Scene } from "@/lib/tv";
+import type { Composition, MusiqueVideo, Scene } from "@/lib/tv";
 
 type Etat = { erreur?: string; ok?: string; id?: string };
 const t = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
@@ -64,7 +64,7 @@ export async function majContenu(_: Etat, fd: FormData): Promise<Etat> {
 /* Enregistrement d'une production du studio (composition ou vidéo importée) */
 export async function enregistrerProduction(p: {
   id?: string; titre: string; description?: string; categorie: string; etiquette?: string | null; publier: boolean;
-  type: "composition" | "video" | "image"; scenes?: Scene[];
+  type: "composition" | "video" | "image"; scenes?: Scene[]; habillage?: Omit<Composition, "scenes">;
   fichier?: { cle: string; stockage: string; nom: string; mime: string } | null; url_publique?: string | null; duree_s?: number | null;
 }): Promise<Etat> {
   try {
@@ -76,7 +76,25 @@ export async function enregistrerProduction(p: {
       titre: String(s.titre ?? "").slice(0, 160), texte: s.texte ? String(s.texte).slice(0, 400) : null,
       duree: Math.max(2, Math.min(120, Number(s.duree) || 6)), couleur: s.couleur || "#0B22D6",
       animation: ["zoom", "glisse", "fixe"].includes(String(s.animation)) ? s.animation : "zoom",
+      icone: s.icone ? String(s.icone).slice(0, 8) : null,
     }));
+    const h = p.habillage ?? {};
+    const court = (v: unknown, n = 120) => (v ? String(v).trim().slice(0, n) : undefined);
+    const m = h.musique;
+    const musique: MusiqueVideo = !m || m.type === "aucune" ? { type: "aucune" }
+      : m.type === "fichier" && /^(\/|https:\/\/)/.test(String(m.url)) ? { type: "fichier", url: String(m.url).slice(0, 1000), nom: court(m.nom, 160) ?? "Son", volume: Math.max(0, Math.min(100, Number(m.volume) || 50)) }
+      : { type: "auto", style: m.type === "auto" && ["dynamique", "inspirant", "calme", "festif"].includes(m.style) ? m.style : "dynamique", volume: Math.max(0, Math.min(100, Number((m as { volume?: number }).volume) || 45)) };
+    const habillage = {
+      modele: h.modele && ["classique", "centre", "journal", "partage", "affiche"].includes(h.modele) ? h.modele : "classique",
+      theme: h.theme && ["cefopexd", "nuit", "clair", "festif", "elegant"].includes(h.theme) ? h.theme : "cefopexd",
+      musique,
+      contacts: h.contacts ? {
+        bandeau: !!h.contacts.bandeau, finale: !!h.contacts.finale,
+        telephone: court(h.contacts.telephone, 40), whatsapp: court(h.contacts.whatsapp, 40), email: court(h.contacts.email, 80),
+        site: court(h.contacts.site, 80), adresse: court(h.contacts.adresse, 120),
+      } : undefined,
+      defilant: court(h.defilant, 300) ?? null,
+    };
     if (p.type === "composition" && !scenes.length) return { erreur: "Ajoutez au moins une scène." };
     if (p.type !== "composition" && !p.fichier && !p.url_publique) return { erreur: "Importez une vidéo ou une image." };
     const champs = {
@@ -85,9 +103,9 @@ export async function enregistrerProduction(p: {
       type: p.type,
       categorie: ["centre", "filiere", "etudiant", "evenement", "pub"].includes(p.categorie) ? p.categorie : "centre",
       etiquette: p.etiquette && ["une", "actualite", "nouveau"].includes(p.etiquette) ? p.etiquette : null,
-      composition: p.type === "composition" ? { scenes } : null,
+      composition: p.type === "composition" ? { scenes, ...habillage } : null,
       miniature: p.type === "composition" ? scenes.find((s) => s.image)?.image ?? null : p.type === "image" ? p.url_publique ?? null : null,
-      duree_s: p.type === "composition" ? scenes.reduce((s, x) => s + x.duree, 0) : p.duree_s ?? null,
+      duree_s: p.type === "composition" ? scenes.reduce((s, x) => s + x.duree, 0) + (habillage.contacts?.finale ? 7 : 0) : p.duree_s ?? null,
       statut: p.publier ? (publieur ? "publie" : "en_attente") : "brouillon",
       ...(p.fichier ? { fichier_cle: p.fichier.cle, fichier_stockage: p.fichier.stockage, fichier_nom: p.fichier.nom, fichier_mime: p.fichier.mime } : {}),
       ...(p.url_publique !== undefined ? { url_publique: p.url_publique } : {}),

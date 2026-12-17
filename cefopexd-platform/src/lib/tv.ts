@@ -13,8 +13,56 @@ export type Scene = {
   duree: number;             // secondes
   couleur?: string | null;   // couleur d'accent de la scène
   animation?: "zoom" | "glisse" | "fixe";
+  icone?: string | null;     // pictogramme affiché au-dessus du titre
+  contact?: boolean;         // scène finale « Contactez-nous » (ajoutée automatiquement)
 };
-export type Composition = { scenes: Scene[] };
+
+/* Habillage d'une vidéo produite au studio */
+export type ModeleVideo = "classique" | "centre" | "journal" | "partage" | "affiche";
+export type ThemeVideo = "cefopexd" | "nuit" | "clair" | "festif" | "elegant";
+export type StyleMusique = "dynamique" | "inspirant" | "calme" | "festif";
+export type MusiqueVideo =
+  | { type: "auto"; style: StyleMusique; volume: number }
+  | { type: "fichier"; url: string; nom: string; volume: number }
+  | { type: "aucune" };
+export type ContactsVideo = {
+  bandeau: boolean;          // coordonnées en bas de chaque scène
+  finale: boolean;           // scène « Contactez-nous » à la fin
+  telephone?: string; whatsapp?: string; email?: string; site?: string; adresse?: string;
+};
+export type Composition = {
+  scenes: Scene[];
+  modele?: ModeleVideo; theme?: ThemeVideo; musique?: MusiqueVideo; contacts?: ContactsVideo; defilant?: string | null;
+};
+
+export const MODELES_VIDEO: Record<ModeleVideo, { nom: string; aide: string }> = {
+  classique: { nom: "Classique", aide: "Texte à gauche sur l'image" },
+  centre: { nom: "Titre centré", aide: "Grand titre au milieu de l'écran" },
+  journal: { nom: "Journal TV", aide: "Bandeau d'information en bas" },
+  partage: { nom: "Écran partagé", aide: "Texte à gauche, image à droite" },
+  affiche: { nom: "Publicité", aide: "Gros titre, message en badge" },
+};
+export const THEMES_VIDEO: Record<ThemeVideo, { nom: string; fond: string; texte: string; accent: string; police: string; clair?: boolean }> = {
+  cefopexd: { nom: "Bleu CeFoPExD", fond: "5, 11, 71", texte: "#FFFFFF", accent: "#0B22D6", police: "'Plus Jakarta Sans', system-ui, sans-serif" },
+  nuit: { nom: "Nuit et or", fond: "6, 6, 10", texte: "#FFFFFF", accent: "#E0A800", police: "'Plus Jakarta Sans', system-ui, sans-serif" },
+  clair: { nom: "Clair moderne", fond: "255, 255, 255", texte: "#0F1535", accent: "#0B22D6", police: "'Plus Jakarta Sans', system-ui, sans-serif", clair: true },
+  festif: { nom: "Festif", fond: "59, 10, 87", texte: "#FFFFFF", accent: "#FDA603", police: "'Plus Jakarta Sans', system-ui, sans-serif" },
+  elegant: { nom: "Élégant", fond: "16, 20, 24", texte: "#F5EFE6", accent: "#C9A46A", police: "Georgia, 'Times New Roman', serif" },
+};
+export const STYLES_MUSIQUE: Record<StyleMusique, string> = {
+  dynamique: "Dynamique (publicité)", inspirant: "Inspirant", calme: "Calme", festif: "Festif (percussions)",
+};
+export const ICONES_VIDEO = ["🎓", "💻", "⚙️", "🌱", "☀️", "🇩🇪", "📅", "📍", "📞", "✉️", "🏆", "⭐", "🔥", "🎉", "📢", "✅", "🤝", "💡", "🛠️", "📚"];
+export const MUSIQUE_DEFAUT: MusiqueVideo = { type: "auto", style: "dynamique", volume: 45 };
+
+/* Scènes à jouer : celles de l'auteur, puis la scène « Contactez-nous » si elle est demandée */
+export function scenesAJouer(c: Composition | null | undefined): Scene[] {
+  const scenes = c?.scenes ?? [];
+  const k = c?.contacts;
+  if (!k?.finale || !scenes.length) return scenes;
+  const lignes = [k.telephone && `Tél. ${k.telephone}`, k.whatsapp && `WhatsApp ${k.whatsapp}`, k.email, k.site, k.adresse].filter(Boolean).join("  ·  ");
+  return [...scenes, { titre: "Contactez-nous", texte: lignes, duree: 7, image: scenes[0]?.image ?? null, video: null, couleur: scenes[0]?.couleur, animation: "fixe", icone: "📞", contact: true }];
+}
 
 export type ContenuTV = {
   id: string;

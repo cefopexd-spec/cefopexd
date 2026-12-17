@@ -8,7 +8,7 @@ import { createClient } from "@/lib/supabase/client";
 import { PartagerLien } from "@/app/classe/[id]/Outils";
 import {
   CATEGORIES_TV, ETIQUETTES, TV, dureeComposition, sourceContenu, texteDureeTV,
-  type ContenuTV, type DirectTV as Direct, type MessageBandeau,
+  MUSIQUE_DEFAUT, scenesAJouer, type ContenuTV, type DirectTV as Direct, type MessageBandeau,
 } from "@/lib/tv";
 import LecteurComposition from "./LecteurComposition";
 
@@ -109,7 +109,12 @@ export default function EcranTV({
   };
 
   const src = contenu ? sourceContenu(contenu) : null;
-  const scenes = useMemo(() => contenu?.composition?.scenes ?? [], [contenu]);
+  const scenes = useMemo(() => scenesAJouer(contenu?.composition), [contenu]);
+  // Habillage de la vidéo ; sans réglage de son, une musique de pub est ajoutée automatiquement
+  const habillage = useMemo(() => {
+    const c = contenu?.composition;
+    return { modele: c?.modele, theme: c?.theme, contacts: c?.contacts, defilant: c?.defilant, musique: c?.musique ?? MUSIQUE_DEFAUT };
+  }, [contenu]);
 
   return (
     <div className="tv-page">
@@ -131,7 +136,7 @@ export default function EcranTV({
       <section className="tv-scene" aria-label="Écran de CeFoPExD TV">
         <div className="tv-ecran" ref={ecran}>
           {direct ? <DirectTV key={direct.id} direct={direct} />
-            : contenu?.type === "composition" ? <LecteurComposition key={contenu.id} scenes={scenes} onFin={suivant} />
+            : contenu?.type === "composition" ? <LecteurComposition key={contenu.id} scenes={scenes} habillage={habillage} onFin={suivant} />
             : contenu?.type === "video" && src ? <video key={contenu.id} src={src} controls autoPlay playsInline onEnded={suivant} className="tv-video" />
             : contenu?.type === "image" && src ? (
               // eslint-disable-next-line @next/next/no-img-element

@@ -23,7 +23,7 @@ export async function POST(req: NextRequest) {
     // CeFoPExD TV : la gestion importe ses vidéos ; un membre validé propose son œuvre (validée ensuite)
     const { data: gere } = await supabase.rpc("peut_contribuer_tv");
     if (id !== (gere ? "chaine" : "oeuvre")) return NextResponse.json({ erreur: "Envoi refusé." }, { status: 403 });
-    if (!/^(video|image)\//.test(type ?? "")) return NextResponse.json({ erreur: "Seules les vidéos et les images sont acceptées." }, { status: 415 });
+    if (!/^(video|image|audio)\//.test(type ?? "")) return NextResponse.json({ erreur: "Seuls les vidéos, les images et les sons sont acceptés." }, { status: 415 });
   } else if (contexte === "conversation") {
     const { data } = await supabase.from("conversations").select("id").eq("id", id).maybeSingle();
     if (!data) return NextResponse.json({ erreur: "Discussion introuvable." }, { status: 403 });
