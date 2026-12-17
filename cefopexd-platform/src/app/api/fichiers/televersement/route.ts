@@ -21,7 +21,7 @@ export async function POST(req: NextRequest) {
 
   if (contexte === "tv") {
     // CeFoPExD TV : la gestion importe ses vidéos ; un membre validé propose son œuvre (validée ensuite)
-    const { data: gere } = await supabase.rpc("peut_gerer_tv");
+    const { data: gere } = await supabase.rpc("peut_contribuer_tv");
     if (id !== (gere ? "chaine" : "oeuvre")) return NextResponse.json({ erreur: "Envoi refusé." }, { status: 403 });
     if (!/^(video|image)\//.test(type ?? "")) return NextResponse.json({ erreur: "Seules les vidéos et les images sont acceptées." }, { status: 415 });
   } else if (contexte === "conversation") {

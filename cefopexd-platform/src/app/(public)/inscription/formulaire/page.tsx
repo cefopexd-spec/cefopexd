@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { FileText, Info, Lock, Phone } from "lucide-react";
+import { FileText, Info, Lock, Phone, ShieldCheck } from "lucide-react";
 import PageHeader from "@/components/PageHeader";
 import GoogleButton from "@/components/auth/GoogleButton";
 import CreationCompte from "@/components/auth/CreationCompte";
@@ -130,6 +130,18 @@ export default async function PreInscriptionPage() {
                 <TextAreaField label="Message (facultatif)" name="message" placeholder="Une question, une précision sur votre parcours…" />
               </div>
 
+              <div className="circuit-validation">
+                <strong><ShieldCheck size={16} /> Qui valide votre demande ?</strong>
+                <ol>
+                  <li>Le <b>secrétariat</b> vérifie votre dossier et vos pièces.</li>
+                  <li>L&#39;<b>administration</b> prépare l&#39;inscription définitive.</li>
+                  <li>Le <b>Directeur Général</b> valide votre inscription : vous recevez votre matricule et votre espace apprenant.</li>
+                </ol>
+              </div>
+              <label className="consent">
+                <input type="checkbox" required />
+                <span>Je certifie que les informations et les documents fournis sont exacts et complets.</span>
+              </label>
               <label className="consent">
                 <input type="checkbox" name="consentement" required />
                 <span>

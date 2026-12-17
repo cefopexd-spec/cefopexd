@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, BadgeCheck, Briefcase, CalendarDays, ClipboardList, FileCheck2, GraduationCap, Handshake, LogIn, MessagesSquare, Mic, MonitorPlay, Presentation, Users } from "lucide-react";
+import { ArrowRight, BadgeCheck, Briefcase, CalendarDays, ClipboardList, FileCheck2, GraduationCap, Handshake, LogIn, MessagesSquare, Mic, MonitorPlay, Presentation, Users, ShieldCheck } from "lucide-react";
 import PageHeader from "@/components/PageHeader";
 import { getSession } from "@/lib/session";
 
@@ -49,6 +49,7 @@ export default async function RejoindrePage({ searchParams }: Props) {
                 <li><FileCheck2 size={16} /> Étude du dossier et pièces</li>
                 <li><BadgeCheck size={16} /> Inscription définitive et matricule</li>
               </ol>
+              <p className="rj-validation"><ShieldCheck size={15} /> Validation : secrétariat, puis Directeur Général</p>
               <Link href={lienEtudiant} className="btn-hero-red rj-btn">Commencer ma pré-inscription <ArrowRight size={17} /></Link>
             </article>
 
@@ -64,6 +65,7 @@ export default async function RejoindrePage({ searchParams }: Props) {
                 <li><Handshake size={15} /> Partenaires & entreprises</li>
                 <li><CalendarDays size={15} /> Participants aux événements</li>
               </ul>
+              <p className="rj-validation"><ShieldCheck size={15} /> Validation rapide par le secrétariat · personnel et professeurs confirmés par le Directeur Général</p>
               <Link href="/adhesion" className="btn-hero-primary rj-btn">Créer mon espace membre <ArrowRight size={17} /></Link>
             </article>
           </div>

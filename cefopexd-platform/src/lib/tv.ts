@@ -31,6 +31,7 @@ export type ContenuTV = {
   url_publique: string | null;
   miniature: string | null;
   filiere: string | null;
+  auteur_id?: string | null;
   auteur_nom: string | null;
   statut: string;
   ordre: number;
@@ -43,7 +44,7 @@ export type MessageBandeau = { id: string; texte: string; position: "haut" | "ba
 export type DirectTV = { id: string; titre: string; theme: string | null; statut: string; debut: string; code: string };
 
 export const CHAMPS_CONTENU =
-  "id, titre, description, type, categorie, etiquette, composition, fichier_cle, fichier_stockage, fichier_nom, fichier_mime, url_publique, miniature, filiere, auteur_nom, statut, ordre, vues, duree_s, publie_le, created_at";
+  "id, titre, description, type, categorie, etiquette, composition, fichier_cle, fichier_stockage, fichier_nom, fichier_mime, url_publique, miniature, filiere, auteur_id, auteur_nom, statut, ordre, vues, duree_s, publie_le, created_at";
 
 export const ETIQUETTES: Record<string, { label: string; className: string }> = {
   une: { label: "À la une", className: "is-une" },

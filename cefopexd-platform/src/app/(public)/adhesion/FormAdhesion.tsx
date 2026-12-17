@@ -115,9 +115,11 @@ export default function FormAdhesion({ connecte, defauts }: Props) {
             );
           })}
         </div>
-        {accesAConfirmer && (
-          <p className="adh-note"><ShieldCheck size={16} /> Votre espace est ouvert tout de suite. Votre accès « {choisie?.label} » (rubriques de gestion, classes) sera activé après vérification par la Direction.</p>
-        )}
+        {categorie && (accesAConfirmer ? (
+          <p className="adh-note"><ShieldCheck size={16} /> <span><b>Validation par le Directeur Général.</b> Votre espace est ouvert tout de suite ; votre accès « {choisie?.label} » (rubriques de gestion, classes) est activé après vérification par le DG.</span></p>
+        ) : (
+          <p className="adh-note is-rapide"><ShieldCheck size={16} /> <span><b>Validation rapide.</b> Votre espace est ouvert tout de suite ; le secrétariat du centre vérifie votre profil.</span></p>
+        ))}
       </section>
 
       {/* ---------- Étape 2 ---------- */}
@@ -148,6 +150,7 @@ export default function FormAdhesion({ connecte, defauts }: Props) {
         <section className="adh-step">
           <h2 className="adh-step-title"><span>3</span> Votre compte</h2>
           <p className="field-hint">Vous êtes connecté(e){defauts?.email ? ` avec ${defauts.email}` : ""}. Votre espace membre sera activé immédiatement.</p>
+          <label className="g-check adh-cgu"><input type="checkbox" required /><span>Je certifie que les informations fournies sont exactes.</span></label>
           {erreur && <div className="form-error" role="alert"><AlertCircle size={18} /><span>{erreur}</span></div>}
           <button type="submit" className="btn-hero-primary form-submit" disabled={pending}>
             {pending ? "Activation…" : <><CheckCircle size={18} /> Activer mon espace membre</>}
@@ -174,6 +177,7 @@ export default function FormAdhesion({ connecte, defauts }: Props) {
               <input type="text" name="site_web" tabIndex={-1} autoComplete="off" className="adh-piege" aria-hidden />
             </div>
           )}
+          <label className="g-check adh-cgu"><input type="checkbox" required /><span>Je certifie que les informations fournies sont exactes.</span></label>
           <label className="g-check adh-cgu">
             <input type="checkbox" name="cgu" required />
             <span>J&#39;accepte les <Link href="/conditions-utilisation" target="_blank">conditions d&#39;utilisation</Link> et la <Link href="/confidentialite" target="_blank">politique de confidentialité</Link>.</span>

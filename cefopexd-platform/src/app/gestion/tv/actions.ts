@@ -6,24 +6,43 @@ import type { Scene } from "@/lib/tv";
 
 type Etat = { erreur?: string; ok?: string; id?: string };
 const t = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
-const ROLES = ["dg", "admin"] as const; // seule l'administration crée et publie
+/* Direction et administrateur publient ; webmaster et secrétariat produisent, puis soumettent à la validation */
+const PUBLIEURS = ["dg", "admin"];
+const CONTRIBUTEURS = ["dg", "admin", "webmaster", "secretaire"] as const;
 const rafraichir = () => { revalidatePath("/gestion/tv"); revalidatePath("/tv"); };
-const garde = async () => assertGestion("tv", [...ROLES]);
+const garde = async () => {
+  const s = await assertGestion("tv", [...CONTRIBUTEURS]);
+  return { ...s, publieur: PUBLIEURS.includes(s.role) };
+};
+const gardePublieur = async () => {
+  const s = await garde();
+  if (!s.publieur) throw new Error("Action réservée à la Direction et à l'administrateur.");
+  return s;
+};
 const erreurDe = (e: unknown) => ({ erreur: e instanceof Error ? e.message : "Action impossible." });
 
 /* Publier, masquer, supprimer, changer l'étiquette ou l'ordre d'un contenu */
 export async function majContenu(_: Etat, fd: FormData): Promise<Etat> {
   try {
-    const { supabase } = await garde();
+    const { supabase, publieur } = await garde();
     const id = t(fd, "id");
     const action = t(fd, "action");
     if (!id) return { erreur: "Contenu introuvable." };
     if (action === "supprimer") {
-      const { error } = await supabase.from("tv_contenus").delete().eq("id", id);
+      const { data, error } = await supabase.from("tv_contenus").delete().eq("id", id).select("id");
       if (error) return { erreur: error.message };
+      if (!data?.length) return { erreur: "Vous ne pouvez retirer que vos propres vidéos non publiées." };
       rafraichir();
       return { ok: "Contenu supprimé." };
     }
+    if (action === "soumettre") {
+      const { data, error } = await supabase.from("tv_contenus").update({ statut: "en_attente" }).eq("id", id).select("id");
+      if (error) return { erreur: error.message };
+      if (!data?.length) return { erreur: "Vous ne pouvez soumettre que vos propres vidéos." };
+      rafraichir();
+      return { ok: "Envoyé à la Direction pour validation." };
+    }
+    if (!publieur) return { erreur: "La publication est réservée à la Direction et à l'administrateur : soumettez la vidéo à leur validation." };
     const etiquette = t(fd, "etiquette");
     const maj =
       action === "publier" ? { statut: "publie" }
@@ -49,7 +68,7 @@ export async function enregistrerProduction(p: {
   fichier?: { cle: string; stockage: string; nom: string; mime: string } | null; url_publique?: string | null; duree_s?: number | null;
 }): Promise<Etat> {
   try {
-    const { supabase, user, profil } = await garde();
+    const { supabase, user, profil, publieur } = await garde();
     const titre = (p.titre ?? "").trim();
     if (titre.length < 2) return { erreur: "Donnez un titre à la vidéo." };
     const scenes = (p.scenes ?? []).slice(0, 40).map((s) => ({
@@ -69,7 +88,7 @@ export async function enregistrerProduction(p: {
       composition: p.type === "composition" ? { scenes } : null,
       miniature: p.type === "composition" ? scenes.find((s) => s.image)?.image ?? null : p.type === "image" ? p.url_publique ?? null : null,
       duree_s: p.type === "composition" ? scenes.reduce((s, x) => s + x.duree, 0) : p.duree_s ?? null,
-      statut: p.publier ? "publie" : "brouillon",
+      statut: p.publier ? (publieur ? "publie" : "en_attente") : "brouillon",
       ...(p.fichier ? { fichier_cle: p.fichier.cle, fichier_stockage: p.fichier.stockage, fichier_nom: p.fichier.nom, fichier_mime: p.fichier.mime } : {}),
       ...(p.url_publique !== undefined ? { url_publique: p.url_publique } : {}),
     };
@@ -77,16 +96,16 @@ export async function enregistrerProduction(p: {
     const { data, error } = p.id
       ? await supabase.from("tv_contenus").update(champs).eq("id", p.id).select("id").single()
       : await supabase.from("tv_contenus").insert({ ...champs, auteur_id: user!.id, auteur_nom: p.categorie === "etudiant" ? null : nom }).select("id").single();
-    if (error || !data) return { erreur: error?.message ?? "Enregistrement impossible." };
+    if (error || !data) return { erreur: error?.code === "PGRST116" ? "Vous ne pouvez modifier que vos propres vidéos non publiées." : error?.message ?? "Enregistrement impossible." };
     rafraichir();
-    return { ok: p.publier ? "Publié sur CeFoPExD TV." : "Brouillon enregistré.", id: data.id };
+    return { ok: !p.publier ? "Brouillon enregistré." : publieur ? "Publié sur CeFoPExD TV." : "Envoyé à la Direction : la vidéo sera publiée après validation.", id: data.id };
   } catch (e) { return erreurDe(e); }
 }
 
 /* Bandeau de messages défilants */
 export async function majBandeau(_: Etat, fd: FormData): Promise<Etat> {
   try {
-    const { supabase } = await garde();
+    const { supabase } = await gardePublieur();
     const id = t(fd, "id");
     const action = t(fd, "action");
     if (action === "supprimer") {
@@ -122,7 +141,7 @@ export async function majBandeau(_: Etat, fd: FormData): Promise<Etat> {
 /* Diffuser (ou non) un événement public en direct sur CeFoPExD TV */
 export async function basculerDiffusion(_: Etat, fd: FormData): Promise<Etat> {
   try {
-    const { supabase } = await garde();
+    const { supabase } = await gardePublieur();
     const id = t(fd, "id");
     const diffuser = t(fd, "diffuser") === "1";
     const { data: s } = await supabase.from("sessions_live").select("acces").eq("id", id).maybeSingle();

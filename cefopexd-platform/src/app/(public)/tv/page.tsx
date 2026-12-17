@@ -26,7 +26,7 @@ export default async function TVPage({ searchParams }: Props) {
     supabase.rpc("tv_direct"),
   ]);
   const role = roleActif(profil);
-  const admin = !!role && ["dg", "admin"].includes(role);
+  const admin = !!role && ["dg", "admin", "webmaster", "secretaire"].includes(role);
   const peutProposer = !!profil && profil.statut === "valide" && (role === "apprenant" || (!!role && ROLES_PERSONNEL.includes(role)));
   // Les contenus « À la une » passent en premier
   const liste = ((contenus ?? []) as ContenuTV[]).sort((a, b) => Number(b.etiquette === "une") - Number(a.etiquette === "une"));

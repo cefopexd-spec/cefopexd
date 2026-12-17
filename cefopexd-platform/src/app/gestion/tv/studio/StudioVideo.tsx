@@ -23,7 +23,7 @@ const sceneVide = (i: number): Scene => ({
   duree: 6, couleur: COULEURS_SCENE[i % 4].valeur, animation: "zoom",
 });
 
-export default function StudioVideo({ contenu, modeImport }: { contenu: ContenuTV | null; modeImport: boolean }) {
+export default function StudioVideo({ contenu, modeImport, publieur }: { contenu: ContenuTV | null; modeImport: boolean; publieur: boolean }) {
   const router = useRouter();
   const [mode, setMode] = useState<"composition" | "import">(contenu ? (contenu.type === "composition" ? "composition" : "import") : modeImport ? "import" : "composition");
   const [titre, setTitre] = useState(contenu?.titre ?? "");
@@ -219,7 +219,7 @@ export default function StudioVideo({ contenu, modeImport }: { contenu: ContenuT
       {message.ok && <div className="form-ok" role="status">{message.ok}</div>}
       <div className="g-tv-actions st-tv-barre">
         <button type="button" className="btn-hero-ghost" onClick={() => enregistrer(false)} disabled={occupe}><Save size={16} /> Enregistrer le brouillon</button>
-        <button type="button" className="btn-hero-red" onClick={() => enregistrer(true)} disabled={occupe}>{occupe ? <Loader2 size={16} className="spin" /> : <Send size={16} />} Publier sur CeFoPExD TV</button>
+        <button type="button" className="btn-hero-red" onClick={() => enregistrer(true)} disabled={occupe}>{occupe ? <Loader2 size={16} className="spin" /> : <Send size={16} />} {publieur ? "Publier sur CeFoPExD TV" : "Soumettre à la validation du DG"}</button>
       </div>
     </div>
   );

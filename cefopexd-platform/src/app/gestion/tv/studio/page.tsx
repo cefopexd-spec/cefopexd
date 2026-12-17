@@ -11,7 +11,7 @@ type Props = { searchParams: Promise<{ id?: string; mode?: string }> };
 /* Studio de production vidéo de CeFoPExD TV */
 export default async function StudioPage({ searchParams }: Props) {
   const p = await searchParams;
-  const { supabase } = await requireGestion("tv");
+  const { supabase, role } = await requireGestion("tv");
   const { data } = p.id ? await supabase.from("tv_contenus").select(CHAMPS_CONTENU).eq("id", p.id).maybeSingle() : { data: null };
   return (
     <>
@@ -20,7 +20,7 @@ export default async function StudioPage({ searchParams }: Props) {
         <h1>{data ? "Modifier la vidéo" : "Studio vidéo"}</h1>
         <p>Assemblez des scènes (image ou vidéo, titre, texte, couleur du logo), prévisualisez, exportez le fichier et publiez sur la chaîne avec une étiquette À la une, Actualité ou Nouveau.</p>
       </div>
-      <StudioVideo key={data?.id ?? "nouveau"} contenu={(data as ContenuTV | null) ?? null} modeImport={p.mode === "import"} />
+      <StudioVideo key={data?.id ?? "nouveau"} contenu={(data as ContenuTV | null) ?? null} modeImport={p.mode === "import"} publieur={["dg", "admin"].includes(role)} />
     </>
   );
 }

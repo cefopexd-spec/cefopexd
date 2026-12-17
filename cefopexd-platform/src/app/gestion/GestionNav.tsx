@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   BarChart3, BookOpen, CalendarCheck, ClipboardList, FileText, GraduationCap,
-  CalendarClock, FolderOpen, MonitorPlay, QrCode, ScanLine, Video, History, LayoutDashboard, Megaphone, Menu, MessageSquare, MessagesSquare, Palette, Search, Banknote, UserRound, ShieldCheck, Users, X, LineChart, Star, Tv, Download } from "lucide-react";
+  CalendarClock, FolderOpen, MonitorPlay, QrCode, ScanLine, Video, History, LayoutDashboard, Megaphone, Menu, MessageSquare, MessagesSquare, Palette, Search, Banknote, UserRound, ShieldCheck, Users, X, LineChart, Star, Tv, Download, UserCheck } from "lucide-react";
 
 const ICONES: Record<string, typeof LayoutDashboard> = {
   tableau: LayoutDashboard,
@@ -28,6 +28,9 @@ const ICONES: Record<string, typeof LayoutDashboard> = {
   journal: History,
   statistiques: LineChart,
   avis: Star,
+  tv: Tv,
+  logiciels: Download,
+  validations: UserCheck,
   pointage: QrCode,
   classes: MonitorPlay,
   monpointage: ScanLine,
