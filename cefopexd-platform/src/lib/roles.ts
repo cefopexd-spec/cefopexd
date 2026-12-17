@@ -171,7 +171,7 @@ export const SECTIONS_GESTION = [
   { key: "rapports", label: "Rapports", href: "/gestion/rapports", roles: TOUS },
   { key: "statistiques", label: "Statistiques du site & logiciels", href: "/gestion/statistiques", roles: ["dg", "admin", "webmaster"] },
   { key: "avis", label: "Avis & commentaires", href: "/gestion/avis", roles: ["dg", "admin", "webmaster"] },
-  { key: "tv", label: "CeFoPExD TV & vidéos", href: "/gestion/tv", roles: ["dg", "admin", "webmaster", "pedagogique", "secretaire"] },
+  { key: "tv", label: "CeFoPExD TV & vidéos", href: "/gestion/tv", roles: ["dg", "admin"] },
   { key: "logiciels", label: "Logiciels à télécharger", href: "/gestion/logiciels", roles: TOUS },
   { key: "site", label: "Studio du site", href: "/gestion/site", roles: ["dg", "webmaster"] },
   { key: "journal", label: "Journal des actions", href: "/gestion/journal", roles: ["dg"] },

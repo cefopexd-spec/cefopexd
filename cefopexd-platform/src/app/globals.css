@@ -359,7 +359,16 @@ h1, h2, h3, h4, h5, h6 {
   gap: 2px;
   width: 100%;
 }
-@media (max-width: 1360px) { .main-nav .nav-link { padding: 7px 10px; font-size: 0.82rem; } }
+/* Le menu tient sur une ligne quelle que soit la largeur : il se resserre, puis retire les icônes */
+.main-nav { justify-content: safe center; flex-wrap: nowrap; min-width: 0; }
+.main-nav > div { flex-shrink: 0; }
+.main-nav > div:first-child .nav-dropdown { left: 0; transform: none; }
+.main-nav > div:last-child .nav-dropdown,
+.main-nav > div:nth-last-child(2) .nav-dropdown { left: auto; right: 0; transform: none; }
+@media (min-width: 1600px) { .main-nav { gap: 6px; } .main-nav .nav-link { padding: 8px 16px; font-size: 0.9rem; } }
+@media (max-width: 1360px) { .main-nav .nav-link { padding: 7px 10px; font-size: 0.84rem; gap: 6px; } }
+@media (max-width: 1220px) { .main-nav .nav-link { padding: 7px 9px; font-size: 0.82rem; } .main-nav .nav-ico { display: none; } }
+@media (max-width: 1120px) { .main-nav { gap: 0; } .main-nav .nav-link { padding: 6px 7px; font-size: 0.8rem; gap: 3px; } }
 
 .nav-link {
   display: flex;

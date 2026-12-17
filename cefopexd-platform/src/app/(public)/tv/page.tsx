@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getSession, roleActif } from "@/lib/session";
-import { CHAMPS_CONTENU, TV, type ContenuTV, type DirectTV, type MessageBandeau } from "@/lib/tv";
+import { CHAMPS_CONTENU, type ContenuTV, type DirectTV, type MessageBandeau } from "@/lib/tv";
 import { ROLES_PERSONNEL } from "@/lib/roles";
 import EcranTV from "@/components/tv/EcranTV";
 
@@ -26,12 +26,13 @@ export default async function TVPage({ searchParams }: Props) {
     supabase.rpc("tv_direct"),
   ]);
   const role = roleActif(profil);
+  const admin = !!role && ["dg", "admin"].includes(role);
   const peutProposer = !!profil && profil.statut === "valide" && (role === "apprenant" || (!!role && ROLES_PERSONNEL.includes(role)));
   // Les contenus « À la une » passent en premier
   const liste = ((contenus ?? []) as ContenuTV[]).sort((a, b) => Number(b.etiquette === "une") - Number(a.etiquette === "une"));
   return (
     <main className="tv-main">
-      <EcranTV contenus={liste} bandeau={(bandeau ?? []) as MessageBandeau[]} directs={(directs ?? []) as DirectTV[]} initial={v ?? null} peutProposer={peutProposer} />
+      <EcranTV contenus={liste} bandeau={(bandeau ?? []) as MessageBandeau[]} directs={(directs ?? []) as DirectTV[]} initial={v ?? null} peutProposer={peutProposer && !admin} admin={admin} />
     </main>
   );
 }

@@ -37,13 +37,19 @@ export default function Header({ site }: { site: EnteteData }) {
     });
   // Plateformes du centre : toujours présentes dans le menu, même si le Studio ne les contient pas
   const present = (href: string) => menuStudio.some((m) => m.href === href || m.children?.some((c) => c.href === href));
+  // Les plateformes du centre sont regroupées dans un seul menu déroulant (menu court et lisible sur tous les écrans)
+  const plateformes = [
+    { label: "CeFoPExD TV", href: "/tv", icone: "monitor" },
+    { label: "CeFoPExD Live", href: "/visio", icone: "video" },
+    { label: "CeFoPExD Chat", href: "/messagerie", icone: "message-circle" },
+    { label: "Logiciels", href: "/logiciels", icone: "download" },
+  ].filter((p) => !present(p.href));
   const NAV_ITEMS = [
     ...menuStudio,
-    ...(present("/tv") ? [] : [{ label: "CeFoPExD TV", href: "/tv", children: undefined }]),
-    ...(present("/messagerie") ? [] : [{ label: "CeFoPExD Chat", href: "/messagerie", children: undefined }]),
-    ...(present("/visio") ? [] : [{ label: "CeFoPExD Live", href: "/visio", children: undefined }]),
-    ...(present("/logiciels") ? [] : [{ label: "Logiciels", href: "/logiciels", children: undefined }]),
+    ...(plateformes.length ? [{ label: "Plateformes", href: plateformes[0].href, icone: "layers", children: plateformes }] : []),
   ] as typeof menuStudio;
+  // Bande mobile : les plateformes y sont affichées une par une
+  const STRIP_ITEMS = [...menuStudio, ...plateformes.map((p) => ({ ...p, children: undefined }))] as typeof menuStudio;
   const tel = site.telephones[0] ?? "";
   const [scrolled, setScrolled]         = useState(false);
   const [mobileOpen, setMobileOpen]     = useState(false);
@@ -97,7 +103,8 @@ export default function Header({ site }: { site: EnteteData }) {
   };
 
   const isActive = (href: string) =>
-    href === "/" ? pathname === "/" : pathname.startsWith(href);
+    href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(href.endsWith("/") ? href : `${href}/`) || pathname.startsWith(`${href}?`);
+  const itemActif = (item: (typeof NAV_ITEMS)[number]) => isActive(item.href) || !!item.children?.some((c) => isActive(c.href));
 
   return (
     <>
@@ -246,11 +253,12 @@ export default function Header({ site }: { site: EnteteData }) {
                         onClick={() =>
                           setActiveDropdown(activeDropdown === item.label ? null : item.label)
                         }
-                        className={`nav-link ${isActive(item.href) ? "is-active" : ""}`}
+                        className={`nav-link ${itemActif(item) ? "is-active" : ""}`}
                         aria-expanded={activeDropdown === item.label}
+                        aria-haspopup="true"
                       >
                         <Icone nom={item.icone} size={15} className="nav-ico" />
-                        {item.label}
+                        <span className="nav-texte">{item.label}</span>
                         <ChevronDown
                           size={14}
                           style={{
@@ -282,7 +290,7 @@ export default function Header({ site }: { site: EnteteData }) {
                       className={`nav-link ${isActive(item.href) ? "is-active" : ""}`}
                     >
                       <Icone nom={item.icone} size={15} className="nav-ico" />
-                      {item.label}
+                      <span className="nav-texte">{item.label}</span>
                     </Link>
                   )}
                 </div>
@@ -291,7 +299,7 @@ export default function Header({ site }: { site: EnteteData }) {
 
             {/* ---- Menu mobile : liens principaux défilables au doigt ---- */}
             <nav className="nav-strip" aria-label="Menu principal (mobile)">
-              {NAV_ITEMS.map((item) => (
+              {STRIP_ITEMS.map((item) => (
                 <Link
                   key={item.label}
                   href={item.href}

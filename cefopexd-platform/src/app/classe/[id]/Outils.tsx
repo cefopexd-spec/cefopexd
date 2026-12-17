@@ -8,7 +8,7 @@ import { enregistrerSupport } from "../actions";
 
 /* Partager le lien d'une session : réseaux sociaux (feuille de partage du téléphone ou de l'ordinateur),
    e-mail, SMS, texte d'invitation complet à coller, QR code à afficher ou imprimer */
-export function PartagerLien({ chemin, titre, infos, code }: { chemin: string; titre: string; infos?: string; code?: string }) {
+export function PartagerLien({ chemin, titre, infos, code, compact = false }: { chemin: string; titre: string; infos?: string; code?: string; compact?: boolean }) {
   const [copie, setCopie] = useState<"" | "lien" | "texte">("");
   const [qr, setQr] = useState("");
   const url = () => `${window.location.origin}${chemin}`;
@@ -38,7 +38,7 @@ export function PartagerLien({ chemin, titre, infos, code }: { chemin: string; t
         <button type="button" className="btn-hero-ghost btn-sm" onClick={() => copier("texte")}>{copie === "texte" ? <Check size={15} /> : <ClipboardList size={15} />} {copie === "texte" ? "Invitation copiée" : "Copier l'invitation complète"}</button>
         <button type="button" className="btn-hero-ghost btn-sm" onClick={afficherQr}><QrCode size={15} /> {qr ? "Masquer le QR code" : "QR code"}</button>
       </div>
-      <p className="cv-partage-aide">« Réseaux sociaux et applications » ouvre la liste des applications de votre appareil. L&#39;invitation copiée se colle dans CeFoPExD Chat, une publication ou un groupe.</p>
+      {!compact && <p className="cv-partage-aide">« Réseaux sociaux et applications » ouvre la liste des applications de votre appareil. L&#39;invitation copiée se colle dans CeFoPExD Chat, une publication ou un groupe.</p>}
       {qr && (
         <div className="cv-partage-qr">
           {/* eslint-disable-next-line @next/next/no-img-element */}

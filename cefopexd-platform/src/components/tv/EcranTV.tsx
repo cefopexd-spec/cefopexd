@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
-import { Clapperboard, Eye, Maximize2, Play, Radio, Repeat, Upload } from "lucide-react";
+import { CheckSquare, Clapperboard, Eye, Megaphone, Maximize2, Play, Radio, Repeat, Settings2, Upload } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { PartagerLien } from "@/app/classe/[id]/Outils";
 import {
@@ -61,8 +61,8 @@ function Miniature({ c }: { c: ContenuTV }) {
 }
 
 export default function EcranTV({
-  contenus, bandeau, directs, initial, peutProposer,
-}: { contenus: ContenuTV[]; bandeau: MessageBandeau[]; directs: Direct[]; initial?: string | null; peutProposer: boolean }) {
+  contenus, bandeau, directs, initial, peutProposer, admin = false,
+}: { contenus: ContenuTV[]; bandeau: MessageBandeau[]; directs: Direct[]; initial?: string | null; peutProposer: boolean; admin?: boolean }) {
   const enDirect = directs.find((d) => d.statut === "en_direct") ?? null;
   const [courant, setCourant] = useState<string>(() =>
     initial && contenus.some((c) => c.id === initial) ? initial : enDirect ? `direct:${enDirect.id}` : contenus[0]?.id ?? "");
@@ -113,6 +113,19 @@ export default function EcranTV({
 
   return (
     <div className="tv-page">
+      {admin && (
+        <nav className="tv-admin" aria-label="Administration de CeFoPExD TV">
+          <span className="tv-admin-titre"><Settings2 size={16} /> Administration de la chaîne</span>
+          <div className="tv-admin-liens">
+            <Link href="/gestion/tv/studio"><Clapperboard size={15} /> Produire une vidéo</Link>
+            <Link href="/gestion/tv/studio?mode=import"><Upload size={15} /> Importer</Link>
+            <Link href="/gestion/tv?statut=en_attente"><CheckSquare size={15} /> Œuvres à valider</Link>
+            <Link href="/gestion/tv?onglet=directs"><Radio size={15} /> Directs</Link>
+            <Link href="/gestion/tv?onglet=bandeau"><Megaphone size={15} /> Bandeau</Link>
+            <Link href="/gestion/tv" className="is-principal">Gérer la chaîne</Link>
+          </div>
+        </nav>
+      )}
       <Bandeau messages={bandeau} position="haut" />
 
       <section className="tv-scene" aria-label="Écran de CeFoPExD TV">
@@ -138,11 +151,16 @@ export default function EcranTV({
           {direct?.theme && <p>{direct.theme}</p>}
           {contenu?.description && !direct && <p>{contenu.description}</p>}
           {contenu?.auteur_nom && !direct && <p className="tv-auteur">Réalisé par {contenu.auteur_nom}{contenu.filiere ? ` · ${contenu.filiere}` : ""}</p>}
+        </div>
+        <div className="tv-barre">
           <div className="tv-infos-actions">
             <label className="tv-continu"><input type="checkbox" checked={continu} onChange={(e) => setContinu(e.target.checked)} /> <Repeat size={14} /> Lecture continue</label>
             {contenu && !direct && <span className="tv-vues"><Eye size={14} /> {contenu.vues + 1} vues</span>}
           </div>
-          <PartagerLien chemin={direct ? "/tv" : contenu ? `/tv?v=${contenu.id}` : "/tv"} titre={direct ? `${direct.titre} — en direct sur ${TV.nom}` : contenu?.titre ?? TV.nom} />
+          <div className="tv-partage">
+            <span className="tv-partage-titre">Partager</span>
+            <PartagerLien compact chemin={direct ? "/tv" : contenu ? `/tv?v=${contenu.id}` : "/tv"} titre={direct ? `${direct.titre} — en direct sur ${TV.nom}` : contenu?.titre ?? TV.nom} />
+          </div>
         </div>
       </section>
 

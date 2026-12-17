@@ -6,7 +6,7 @@ import type { Scene } from "@/lib/tv";
 
 type Etat = { erreur?: string; ok?: string; id?: string };
 const t = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
-const ROLES = ["dg", "admin", "webmaster", "pedagogique", "secretaire"] as const;
+const ROLES = ["dg", "admin"] as const; // seule l'administration crée et publie
 const rafraichir = () => { revalidatePath("/gestion/tv"); revalidatePath("/tv"); };
 const garde = async () => assertGestion("tv", [...ROLES]);
 const erreurDe = (e: unknown) => ({ erreur: e instanceof Error ? e.message : "Action impossible." });
