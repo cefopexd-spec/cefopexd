@@ -29,12 +29,19 @@ export type EnteteData = {
    ============================================= */
 export default function Header({ site }: { site: EnteteData }) {
   const { entete } = site;
-  const NAV_ITEMS = entete.menu
+  const menuStudio = entete.menu
     .filter((m) => m.visible !== false)
     .map((m) => {
       const enfants = (m.enfants ?? []).filter((c) => c.visible !== false);
       return { ...m, children: enfants.length ? enfants : undefined };
     });
+  // Plateformes du centre : toujours présentes dans le menu, même si le Studio ne les contient pas
+  const present = (href: string) => menuStudio.some((m) => m.href === href || m.children?.some((c) => c.href === href));
+  const NAV_ITEMS = [
+    ...menuStudio,
+    ...(present("/visio") ? [] : [{ label: "CeFoPExD Live", href: "/visio", children: undefined }]),
+    ...(present("/logiciels") ? [] : [{ label: "Logiciels", href: "/logiciels", children: undefined }]),
+  ] as typeof menuStudio;
   const tel = site.telephones[0] ?? "";
   const [scrolled, setScrolled]         = useState(false);
   const [mobileOpen, setMobileOpen]     = useState(false);

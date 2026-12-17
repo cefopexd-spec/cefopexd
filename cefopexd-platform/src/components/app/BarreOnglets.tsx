@@ -9,6 +9,7 @@ import { useCompteApp } from "./CompteApp";
 const SANS_BARRE = [
   /^\/messagerie\/(?!appels$)./,
   /^\/visio/,
+  /^\/live-camera/,
   /^\/classe\/[^/]+\/salle/,
   /^\/pointage\/borne/,
   /^\/gestion\/site/,

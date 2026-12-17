@@ -117,7 +117,10 @@ function menu() {
         { label: "Accueil Live", accelerator: "CmdOrCtrl+H", click: aller("/visio?source=bureau") },
         { label: "Nouvelle réunion", accelerator: "CmdOrCtrl+N", click: aller("/visio/nouvelle") },
         { label: "Rejoindre avec un code", accelerator: "CmdOrCtrl+J", click: aller("/visio/rejoindre") },
-        { label: "Agenda des sessions", click: aller("/visio/agenda") },
+        { label: "Programmer une réunion (lien, date, répétition)", accelerator: "CmdOrCtrl+P", click: aller("/classe/programmer?type=reunion") },
+        { type: "separator" },
+        { label: "Agenda des sessions", accelerator: "CmdOrCtrl+D", click: aller("/visio/agenda") },
+        { label: "Enregistrements (replays)", click: aller("/visio/enregistrements") },
         { label: "Tester caméra et micro", click: aller("/visio/materiel") },
         { type: "separator" },
         { label: "CeFoPExD Chat (messagerie)", click: () => shell.openExternal(`${SITE}/messagerie`) },
@@ -185,6 +188,10 @@ function demarrer() {
 
   // Les autres sites s'ouvrent dans le navigateur
   fenetre.webContents.setWindowOpenHandler(({ url }) => {
+    // Caméra supplémentaire (USB, HDMI, OBS Virtual Camera) : fenêtre séparée, la réunion continue
+    if (estDuCentre(url) && new URL(url).pathname.startsWith("/live-camera")) {
+      return { action: "allow", overrideBrowserWindowOptions: { width: 520, height: 820, title: "Caméra CeFoPExD Live", autoHideMenuBar: true, backgroundColor: "#070B2E" } };
+    }
     if (estDuCentre(url)) { fenetre.loadURL(url); return { action: "deny" }; }
     shell.openExternal(url);
     return { action: "deny" };

@@ -2,13 +2,16 @@ import { NextResponse, type NextRequest } from "next/server";
 import { TrackSource } from "livekit-server-sdk";
 import { getSession } from "@/lib/session";
 import { MESSAGE_LIVEKIT_MANQUANT, SOURCES, salleService } from "@/lib/livekit";
+import { estRepetee, occurrence } from "@/lib/recurrence";
 
 export const dynamic = "force-dynamic";
 
 type Action =
   | "couper_micro" | "couper_camera" | "arreter_ecran" | "couper_tous" | "exclure"
   | "donner_parole" | "retirer_parole" | "autoriser_ecran" | "admettre" | "admettre_tous" | "refuser"
-  | "baisser_main" | "baisser_toutes" | "promouvoir" | "terminer";
+  | "baisser_main" | "baisser_toutes" | "promouvoir" | "terminer"
+  | "projecteur" | "retirer_ecran" | "refuser_demande" | "mettre_attente" | "retirer_coanimateur" | "renommer"
+  | "mode" | "chat" | "attente" | "ecran_tous" | "couper_cameras";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -19,28 +22,44 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export async function POST(req: NextRequest) {
   const salles = salleService();
   if (!salles) return NextResponse.json({ erreur: MESSAGE_LIVEKIT_MANQUANT }, { status: 503 });
-  const { session, action, identite } = (await req.json().catch(() => ({}))) as { session?: string; action?: Action; identite?: string };
+  const { session, action, identite, valeur, nom } = (await req.json().catch(() => ({}))) as {
+    session?: string; action?: Action; identite?: string; valeur?: string; nom?: string;
+  };
   const { supabase, user } = await getSession();
   if (!user || !session || !action) return NextResponse.json({ erreur: "Requête invalide." }, { status: 400 });
 
   const { data: acces } = await supabase.rpc("acces_session", { p_session: session });
   if (acces !== "animateur") return NextResponse.json({ erreur: "Action réservée aux animateurs." }, { status: 403 });
-  const { data: s } = await supabase.from("sessions_live").select("id, salle, exclus, partage_ecran, chat_actif, participants_parlent").eq("id", session).single();
+  const { data: s } = await supabase.from("sessions_live").select("id, salle, exclus, partage_ecran, chat_actif, participants_parlent, salle_attente, debut, duree_min, jours_semaine, repetition_fin").eq("id", session).single();
   if (!s) return NextResponse.json({ erreur: "Session introuvable." }, { status: 404 });
 
-  const sourcesParticipant = s.partage_ecran === "tous" ? SOURCES.tout : SOURCES.parole;
+  let ecranTous = s.partage_ecran === "tous";
+  let chatActif = s.chat_actif;
   const permission = (parle: boolean, ecran = false) => ({
     canSubscribe: true,
     canPublish: parle,
-    canPublishData: s.chat_actif || parle,
-    canPublishSources: ecran ? SOURCES.tout : sourcesParticipant,
+    canPublishData: chatActif || parle,
+    canPublishSources: ecran || ecranTous ? SOURCES.tout : SOURCES.parole,
     canUpdateMetadata: true,
   });
+  // Participants « ordinaires » (ni animateurs, ni caméras, ni en salle d'attente)
+  const ordinaire = (p: { identity: string; attributes: Record<string, string> }) =>
+    p.identity !== user.id && !["animateur", "camera"].includes(p.attributes.role) && p.attributes.attente !== "1";
+
+  // État partagé de la salle (lu par tous les participants)
+  const majMeta = async (patch: Record<string, unknown>) => {
+    const [salle] = await salles.listRooms([s.salle]);
+    let meta: Record<string, unknown> = {};
+    try { meta = JSON.parse(salle?.metadata || "{}"); } catch { /* vide */ }
+    await salles.updateRoomMetadata(s.salle, JSON.stringify({ ...meta, ...patch }));
+  };
+  const oui = valeur === "1" || valeur === "on" || valeur === "reunion";
 
   try {
     const participants = await salles.listParticipants(s.salle);
     const cible = identite ? participants.find((p) => p.identity === identite) : undefined;
-    const exigeCible = !["couper_tous", "admettre_tous", "baisser_toutes", "terminer"].includes(action);
+    const exigeCible = !["couper_tous", "admettre_tous", "baisser_toutes", "terminer", "projecteur", "mode", "chat", "attente", "ecran_tous", "couper_cameras"].includes(action)
+      || (action === "projecteur" && !!identite);
     if (exigeCible && !cible) return NextResponse.json({ erreur: "Participant introuvable dans la salle." }, { status: 404 });
 
     const couper = async (p: (typeof participants)[number], source: TrackSource) => {
@@ -57,7 +76,7 @@ export async function POST(req: NextRequest) {
         await couper(cible!, TrackSource.SCREEN_SHARE_AUDIO);
         break;
       case "couper_tous":
-        for (const p of participants.filter((p) => p.identity !== user.id && p.attributes.role !== "animateur")) {
+        for (const p of participants.filter(ordinaire)) {
           await couper(p, TrackSource.MICROPHONE);
         }
         break;
@@ -75,7 +94,7 @@ export async function POST(req: NextRequest) {
         await salles.updateParticipant(s.salle, cible!.identity, { attributes: { parole: "0" }, permission: permission(false) });
         break;
       case "autoriser_ecran":
-        await salles.updateParticipant(s.salle, cible!.identity, { attributes: { parole: "1", main: "" }, permission: permission(true, true) });
+        await salles.updateParticipant(s.salle, cible!.identity, { attributes: { parole: "1", main: "", demande: "", ecran: "1" }, permission: permission(true, true) });
         break;
       case "admettre":
         await salles.updateParticipant(s.salle, cible!.identity, {
@@ -102,10 +121,77 @@ export async function POST(req: NextRequest) {
           attributes: { role: "animateur", parole: "1", main: "", attente: "0" }, permission: permission(true, true),
         });
         break;
-      case "terminer":
-        await supabase.from("sessions_live").update({ statut: "terminee", fin_reel: new Date().toISOString() }).eq("id", s.id);
+      case "couper_cameras":
+        for (const p of participants.filter(ordinaire)) await couper(p, TrackSource.CAMERA);
+        break;
+      case "projecteur":
+        await majMeta({ projecteur: cible?.identity ?? null });
+        break;
+      case "retirer_ecran":
+        await couper(cible!, TrackSource.SCREEN_SHARE);
+        await couper(cible!, TrackSource.SCREEN_SHARE_AUDIO);
+        await salles.updateParticipant(s.salle, cible!.identity, {
+          attributes: { ecran: "0", demande: "" },
+          permission: { ...permission(cible!.attributes.parole === "1"), canPublishSources: SOURCES.parole },
+        });
+        break;
+      case "refuser_demande":
+        await salles.updateParticipant(s.salle, cible!.identity, { attributes: { demande: "" } });
+        break;
+      case "mettre_attente":
+        await salles.updateParticipant(s.salle, cible!.identity, {
+          attributes: { attente: "1", main: "", demande: "" },
+          permission: { canSubscribe: false, canPublish: false, canPublishData: false, canUpdateMetadata: true },
+        });
+        break;
+      case "retirer_coanimateur":
+        if (cible!.identity === user.id) return NextResponse.json({ erreur: "Vous ne pouvez pas vous retirer vous-même." }, { status: 400 });
+        await supabase.from("session_participants").delete().eq("session_id", s.id).eq("profil_id", cible!.identity).eq("role", "coanimateur");
+        await salles.updateParticipant(s.salle, cible!.identity, {
+          attributes: { role: "participant", parole: s.participants_parlent ? "1" : "0" }, permission: permission(s.participants_parlent),
+        });
+        break;
+      case "renommer": {
+        const propre = String(nom ?? "").replace(/[<>]/g, "").trim().slice(0, 60);
+        if (propre.length < 2) return NextResponse.json({ erreur: "Nom trop court." }, { status: 400 });
+        await salles.updateParticipant(s.salle, cible!.identity, { name: propre });
+        break;
+      }
+      case "mode": {
+        // reunion : tout le monde parle · conference : seuls les animateurs et ceux qui ont la parole
+        await supabase.from("sessions_live").update({ participants_parlent: oui }).eq("id", s.id);
+        for (const p of participants.filter(ordinaire)) {
+          await salles.updateParticipant(s.salle, p.identity, { attributes: { parole: oui ? "1" : "0" }, permission: permission(oui) });
+        }
+        await majMeta({ mode: oui ? "reunion" : "conference" });
+        break;
+      }
+      case "chat":
+        chatActif = oui;
+        await supabase.from("sessions_live").update({ chat_actif: oui }).eq("id", s.id);
+        for (const p of participants.filter(ordinaire)) {
+          await salles.updateParticipant(s.salle, p.identity, { permission: permission(p.attributes.parole === "1") });
+        }
+        await majMeta({ chat: oui });
+        break;
+      case "attente":
+        await supabase.from("sessions_live").update({ salle_attente: oui }).eq("id", s.id);
+        await majMeta({ attente: oui });
+        break;
+      case "ecran_tous":
+        ecranTous = oui;
+        await supabase.from("sessions_live").update({ partage_ecran: oui ? "tous" : "animateurs" }).eq("id", s.id);
+        for (const p of participants.filter(ordinaire)) {
+          await salles.updateParticipant(s.salle, p.identity, { permission: permission(p.attributes.parole === "1") });
+        }
+        await majMeta({ ecranTous: oui });
+        break;
+      case "terminer": {
+        const suite = estRepetee(s) && !!occurrence(s, Date.now() + 60 * 1000);
+        await supabase.from("sessions_live").update({ statut: suite ? "programmee" : "terminee", fin_reel: new Date().toISOString(), ...(suite ? { debut_reel: null } : {}) }).eq("id", s.id);
         await salles.deleteRoom(s.salle).catch(() => {});
         break;
+      }
       default:
         return NextResponse.json({ erreur: "Action inconnue." }, { status: 400 });
     }

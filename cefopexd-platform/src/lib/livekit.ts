@@ -1,4 +1,4 @@
-import { AccessToken, EgressClient, EncodedFileOutput, EncodedFileType, RoomServiceClient, S3Upload, TrackSource, WebhookReceiver } from "livekit-server-sdk";
+import { AccessToken, IngressClient, EgressClient, EncodedFileOutput, EncodedFileType, RoomServiceClient, S3Upload, TrackSource, WebhookReceiver } from "livekit-server-sdk";
 import type { VideoGrant } from "livekit-server-sdk";
 import { r2Config } from "@/lib/stockage";
 
@@ -28,6 +28,30 @@ export function salleService() {
 export function egressService() {
   const c = livekitConfig();
   return c ? new EgressClient(c.https, c.cle, c.secret) : null;
+}
+
+export function ingressService() {
+  const c = livekitConfig();
+  return c ? new IngressClient(c.https, c.cle, c.secret) : null;
+}
+
+/* Caméra supplémentaire (téléphone, iPhone, caméra USB, carte HDMI, OBS Virtual Camera) :
+   publie uniquement de la vidéo (et le son si demandé), ne reçoit rien */
+export const MAX_CAMERAS = 8;
+export async function creerJetonCamera(salle: string, emplacement: number, proprietaire: string, dureeH: number) {
+  const c = livekitConfig();
+  if (!c) throw new Error(MESSAGE_LIVEKIT_MANQUANT);
+  const at = new AccessToken(c.cle, c.secret, {
+    identity: `camera-${emplacement}`,
+    name: `Caméra ${emplacement}`,
+    ttl: `${dureeH}h`,
+    attributes: { role: "camera", attente: "0", parole: "1", emplacement: String(emplacement), proprietaire },
+  });
+  at.addGrant({
+    room: salle, roomJoin: true, canSubscribe: false, canPublish: true, canPublishData: false,
+    canPublishSources: [TrackSource.CAMERA, TrackSource.MICROPHONE], canUpdateOwnMetadata: false,
+  });
+  return { jeton: await at.toJwt(), url: c.wss };
 }
 
 export function recepteurWebhook() {

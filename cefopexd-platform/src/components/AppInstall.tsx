@@ -103,7 +103,8 @@ export default function AppInstall() {
     if (choix.outcome === "accepted") setVisible(false);
   };
 
-  if (!visible) return null;
+  // Jamais pendant une réunion ni sur une caméra de salle
+  if (!visible || chemin.startsWith("/live-camera") || /^\/classe\/[^/]+\/salle/.test(chemin)) return null;
 
   // iPhone / iPad : guide pas à pas en panneau
   if (nav === "ios" && !dejaInstallee) {

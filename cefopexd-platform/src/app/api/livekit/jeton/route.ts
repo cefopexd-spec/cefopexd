@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { getSession, nomComplet, roleActif } from "@/lib/session";
 import { urlsPhotos } from "@/lib/fichiers";
 import { MESSAGE_LIVEKIT_MANQUANT, creerJeton, livekitConfig } from "@/lib/livekit";
+import { occurrence } from "@/lib/recurrence";
 
 export const dynamic = "force-dynamic";
 
@@ -16,7 +17,10 @@ const erreur = (message: string, status: number, extra: Record<string, unknown> 
    ============================================= */
 export async function POST(req: NextRequest) {
   if (!livekitConfig()) return erreur(MESSAGE_LIVEKIT_MANQUANT, 503);
-  const corps = (await req.json().catch(() => ({}))) as { session?: string; appel?: string; nom?: string };
+  const corps = (await req.json().catch(() => ({}))) as {
+    session?: string; appel?: string; nom?: string;
+    prenom?: string; nomFamille?: string; email?: string; telephone?: string; motDePasse?: string;
+  };
   const { supabase, user, profil } = await getSession();
   const membre = !!user && !!profil && !!roleActif(profil);
 
@@ -50,9 +54,19 @@ export async function POST(req: NextRequest) {
   const animateur = acces === "animateur";
   if (s.statut === "annulee") return erreur("Cette session a été annulée.", 410);
   if (s.statut === "terminee" && !animateur) return erreur("Cette session est terminée.", 410);
-  const ouverture = new Date(s.debut).getTime() - 30 * 60 * 1000;
-  if (!animateur && s.statut === "programmee" && Date.now() < ouverture) {
-    return erreur("La salle ouvre 30 minutes avant le début de la session.", 425);
+  // Prochaine séance (répétition sur plusieurs jours) : la salle ouvre 30 minutes avant
+  const seance = occurrence(s);
+  if (!animateur && s.statut !== "en_direct") {
+    if (!seance) return erreur("Toutes les séances de cette réunion sont passées.", 410);
+    if (Date.now() < seance.debut - 30 * 60 * 1000) {
+      const quand = new Date(seance.debut).toLocaleString("fr-FR", { dateStyle: "full", timeStyle: "short", timeZone: "Africa/Lome" });
+      return erreur(`La salle ouvre 30 minutes avant le début : ${quand} (heure de Lomé).`, 425);
+    }
+  }
+  // Mot de passe de la réunion
+  if (!animateur && s.protege) {
+    const { data: ok } = await supabase.rpc("verifier_mot_de_passe_session", { p_session: s.id, p_mot: String(corps.motDePasse ?? "") });
+    if (!ok) return erreur(corps.motDePasse ? "Mot de passe incorrect." : "Cette réunion est protégée : saisissez le mot de passe.", 403, { motDePasse: true });
   }
 
   let identite: string;
@@ -61,9 +75,17 @@ export async function POST(req: NextRequest) {
     identite = user!.id;
     nom = monNom;
   } else {
-    nom = String(corps.nom ?? "").replace(/[<>]/g, "").trim().slice(0, 60);
-    if (nom.length < 2) return erreur("Indiquez votre nom pour rejoindre la session.", 400, { nom: true });
-    identite = `invite-${crypto.randomUUID().slice(0, 12)}`;
+    // Invité sans compte : formulaire prénom, nom, e-mail ou téléphone
+    const propre = (v?: string) => String(v ?? "").replace(/[<>]/g, "").trim().slice(0, 60);
+    const prenom = propre(corps.prenom);
+    const famille = propre(corps.nomFamille);
+    if (!prenom || !famille) return erreur("Indiquez votre prénom et votre nom pour rejoindre la réunion.", 400, { nom: true });
+    const { data: id, error: e } = await supabase.rpc("enregistrer_invite_externe", {
+      p_session: s.id, p_prenom: prenom, p_nom: famille, p_email: String(corps.email ?? ""), p_telephone: String(corps.telephone ?? ""),
+    });
+    if (e || !id) return erreur(e?.message ?? "Entrée impossible.", 400, { nom: true });
+    identite = String(id);
+    nom = `${prenom} ${famille}`;
   }
   if ((s.exclus as string[]).includes(identite)) return erreur("L'animateur vous a retiré(e) de cette session.", 403);
 
@@ -78,7 +100,7 @@ export async function POST(req: NextRequest) {
     chat: s.chat_actif,
     enAttente: !animateur && s.salle_attente,
     photo,
-    dureeH: Math.ceil(s.duree_min / 60) + 3,
+    dureeH: Math.min(30, Math.ceil(s.duree_min / 60) + 3),
   });
 
   if (animateur && s.statut !== "en_direct") {
@@ -89,7 +111,7 @@ export async function POST(req: NextRequest) {
     jeton, url, role, identite,
     options: {
       micro: !s.micro_coupe_entree, camera: !s.camera_coupee_entree, chat: s.chat_actif,
-      attente: !animateur && s.salle_attente, parole: animateur || s.participants_parlent,
+      attente: !animateur && s.salle_attente, parole: animateur || s.participants_parlent, ecranTous: s.partage_ecran === "tous",
     },
   });
 }

@@ -38,7 +38,7 @@ export async function pointerMoi(valeur: string, lat: number | null, lng: number
   const { supabase, user, profil } = await getSession();
   if (!user || !roleActif(profil)) return { erreur: "Connectez-vous avec un compte validé pour pointer." };
   const jeton = await extraireJeton(valeur);
-  if (!/^\d+\.[0-9a-f]+$/.test(jeton)) return { erreur: "Ce QR code n'est pas celui de la borne de pointage du CeFoPExD." };
+  if (!/^\d+\.[0-9a-f]+$/.test(jeton) && !/^AFF\.[PA]\.\d+\.[0-9a-f]+$/.test(jeton)) return { erreur: "Ce QR code n'est pas celui du pointage du CeFoPExD (borne ou affiche)." };
   const { data, error } = await supabase.rpc("pointer", { p_jeton: jeton, p_lat: lat, p_lng: lng, p_appareil: appareil.slice(0, 200) });
   if (error) return { erreur: messageErreur(error) };
   return { ok: data as ResultatPointage };

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CalendarClock, Download, FileText, KeyRound, Pencil, PlayCircle, Radio, Trash2, Users, Video } from "lucide-react";
+import { CalendarClock, Mail, MapPin, Phone, Repeat, Download, FileText, KeyRound, Pencil, PlayCircle, Radio, Trash2, Users, Video } from "lucide-react";
 import ActionForm from "@/components/forms/ActionForm";
 import HeureLocale, { CompteARebours } from "@/components/HeureLocale";
 import { getSession } from "@/lib/session";
@@ -8,6 +8,8 @@ import { ACCES_SESSION, STATUTS_SESSION, TYPES_SESSION } from "@/lib/roles";
 import { lienFichierServeur } from "@/lib/lien-fichier";
 import { tailleLisible } from "@/lib/fichiers";
 import BarreClasse from "../BarreClasse";
+import { instant } from "@/app/visio/CarteLive";
+import { occurrence, texteDuree, texteRepetition } from "@/lib/recurrence";
 import { activerCle, changerStatutSession, supprimerSupport } from "../actions";
 import { DeposerSupport, PartagerLien } from "./Outils";
 
@@ -50,19 +52,27 @@ export default async function SessionPage({ params, searchParams }: Props) {
     participant ? supabase.from("session_enregistrements").select("*").eq("session_id", id).order("debut", { ascending: false }) : Promise.resolve({ data: [] }),
     animateur ? supabase.from("session_presences").select("identite, nom, entree, sortie").eq("session_id", id).order("entree") : Promise.resolve({ data: [] }),
   ]);
+  const { data: externes } = animateur
+    ? await supabase.from("session_invites_externes").select("id, prenom, nom, email, telephone, created_at").eq("session_id", id).order("created_at", { ascending: false }).limit(500)
+    : { data: [] };
+  // Prochaine séance (liens répétés sur plusieurs jours)
+  const t = instant();
+  const seance = occurrence(s, t);
+  const debutSeance = seance ? new Date(seance.debut).toISOString() : s.debut;
+  const repetition = texteRepetition(s);
 
   // Durée de présence cumulée par participant
   const parPersonne = new Map<string, { nom: string; minutes: number; entree: string }>();
   for (const p of presences ?? []) {
-    const fin = p.sortie ? new Date(p.sortie).getTime() : Date.now();
+    const fin = p.sortie ? new Date(p.sortie).getTime() : t;
     const m = Math.max(0, Math.round((fin - new Date(p.entree).getTime()) / 60000));
     const x = parPersonne.get(p.identite);
     parPersonne.set(p.identite, { nom: p.nom ?? "Participant", minutes: (x?.minutes ?? 0) + m, entree: x?.entree ?? p.entree });
   }
 
   const statut = STATUTS_SESSION[s.statut];
-  const fin = new Date(new Date(s.debut).getTime() + s.duree_min * 60000).toISOString();
-  const ouverte = s.statut === "en_direct" || animateur || (s.statut === "programmee" && Date.now() >= new Date(s.debut).getTime() - 30 * 60000);
+  const fin = new Date(new Date(debutSeance).getTime() + s.duree_min * 60000).toISOString();
+  const ouverte = s.statut === "en_direct" || animateur || (s.statut === "programmee" && !!seance && t >= seance.debut - 30 * 60000);
 
   return (
     <>
@@ -76,15 +86,18 @@ export default async function SessionPage({ params, searchParams }: Props) {
           </div>
           <h1>{s.titre}</h1>
           <p className="cv-session-when">
-            <CalendarClock size={16} /> <HeureLocale iso={s.debut} format="complet" avecLome /> → <HeureLocale iso={fin} format="heure" /> ({s.duree_min} min)
+            <CalendarClock size={16} /> <HeureLocale iso={debutSeance} format="complet" avecLome /> → <HeureLocale iso={fin} format="heure" /> ({texteDuree(s.duree_min)})
           </p>
+          {repetition && <p className="cv-session-meta"><Repeat size={15} /> Même lien {repetition}</p>}
+          {s.theme && <p className="cv-session-meta"><strong>Thème :</strong> {s.theme}</p>}
+          {s.lieu && <p className="cv-session-meta"><MapPin size={15} /> {s.lieu}</p>}
           <p className="cv-session-meta">
             <Users size={15} /> {s.animateur_nom ?? "Animateur"}
             {s.filieres?.nom && <> · {s.filieres.nom}{s.matieres?.nom ? ` — ${s.matieres.nom}` : ""}</>}
             {" "}· {ACCES_SESSION[s.acces]}
           </p>
           {s.description && <p className="g-message-text">{s.description}</p>}
-          {s.statut === "programmee" && <CompteARebours iso={s.debut} />}
+          {s.statut === "programmee" && seance && <CompteARebours iso={debutSeance} />}
 
           <div className="cv-session-actions">
             {acces === "cle" ? (
@@ -104,7 +117,7 @@ export default async function SessionPage({ params, searchParams }: Props) {
                 {s.statut === "en_direct" ? <Radio size={18} /> : <Video size={18} />} {animateur ? (s.statut === "en_direct" ? "Rejoindre en animateur" : "Démarrer la session") : "Rejoindre la session"}
               </Link>
             ) : (
-              <p className="g-empty">La salle ouvrira 30 minutes avant le début.</p>
+              <p className="g-empty">{seance ? "La salle ouvrira 30 minutes avant le début." : "Toutes les séances sont passées."}</p>
             )}
             {s.code && (
               <p className="cv-code">
@@ -113,9 +126,25 @@ export default async function SessionPage({ params, searchParams }: Props) {
                 <small>À saisir dans « Rejoindre avec un code », sur le site ou dans l&#39;application.</small>
               </p>
             )}
-            <PartagerLien chemin={s.code ? `/visio/rejoindre?code=${s.code}` : `/classe/${id}`} titre={s.titre} />
+            <PartagerLien chemin={s.code ? `/visio/rejoindre?code=${s.code}` : `/classe/${id}`} titre={s.titre} code={s.code ?? undefined} />
           </div>
         </section>
+
+        {animateur && (externes ?? []).length > 0 && (
+          <section className="g-card">
+            <div className="g-card-head"><h2><Users size={18} /> Invités sans compte ({(externes ?? []).length})</h2></div>
+            <ul className="cv-externes">
+              {(externes ?? []).map((x) => (
+                <li key={x.id}>
+                  <strong>{x.prenom} {x.nom}</strong>
+                  {x.email && <a href={`mailto:${x.email}`}><Mail size={13} /> {x.email}</a>}
+                  {x.telephone && <a href={`tel:${x.telephone}`}><Phone size={13} /> {x.telephone}</a>}
+                  <small><HeureLocale iso={x.created_at} format="complet" /></small>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         {animateur && (
           <section className="g-card">

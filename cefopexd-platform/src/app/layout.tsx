@@ -5,6 +5,7 @@ import "./studio.css";
 import "./app-mobile.css";
 import "./live.css";
 import AppInstall from "@/components/AppInstall";
+import VisiteTracker from "@/components/VisiteTracker";
 import AppelsEntrants from "@/components/AppelsEntrants";
 import { FournisseurCompteApp } from "@/components/app/CompteApp";
 import BarreOnglets from "@/components/app/BarreOnglets";
@@ -91,6 +92,7 @@ export default function RootLayout({
           {children}
           <BarreOnglets />
           <AppInstall />
+          <VisiteTracker />
           <AppelsEntrants />
         </FournisseurCompteApp>
       </body>

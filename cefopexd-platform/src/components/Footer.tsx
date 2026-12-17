@@ -96,6 +96,7 @@ export default function Footer({ site }: { site: PiedData }) {
             {pied.liensLegaux.map((l, i) => (
               <Link key={`${l.href}-${i}`} href={l.href || "/"}>{l.label}</Link>
             ))}
+            {!pied.liensLegaux.some((l) => l.href === "/avis") && <Link href="/avis">Avis et témoignages</Link>}
           </div>
         </div>
       </footer>

@@ -3,7 +3,6 @@ import Link from "next/link";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import ThemeSite from "@/components/ThemeSite";
-import VisiteTracker from "@/components/VisiteTracker";
 import { estApercu, getSite } from "@/lib/site";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -48,7 +47,6 @@ export default async function PublicLayout({ children }: { children: React.React
         {children}
       </main>
       <Footer site={{ logo: identite.logo, nom: identite.nom, pied: site.pied, contact: site.contact, reseaux: site.reseaux }} />
-      <VisiteTracker />
     </>
   );
 }

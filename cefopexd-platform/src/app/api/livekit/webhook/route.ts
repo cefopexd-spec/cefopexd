@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { recepteurWebhook } from "@/lib/livekit";
 import { adminClient } from "@/lib/supabase/admin";
+import { estRepetee, occurrence } from "@/lib/recurrence";
 
 export const dynamic = "force-dynamic";
 
@@ -37,7 +38,7 @@ export async function POST(req: NextRequest) {
   }
 
   /* ---------- Sessions de la classe virtuelle ---------- */
-  const { data: s } = await admin.from("sessions_live").select("id, debut, duree_min, statut, debut_reel").eq("salle", salle).maybeSingle();
+  const { data: s } = await admin.from("sessions_live").select("id, debut, duree_min, statut, debut_reel, jours_semaine, repetition_fin").eq("salle", salle).maybeSingle();
   if (!s) return NextResponse.json({ ok: true });
 
   switch (evt.event) {
@@ -47,7 +48,9 @@ export async function POST(req: NextRequest) {
     case "room_finished": {
       const moitie = new Date(s.debut).getTime() + (s.duree_min * 60 * 1000) / 2;
       if (s.statut === "en_direct") {
-        await admin.from("sessions_live").update({ statut: Date.now() >= moitie ? "terminee" : "programmee", fin_reel: maintenant }).eq("id", s.id);
+        // Lien répété : la réunion reste programmée pour les séances suivantes
+        const suite = estRepetee(s) && !!occurrence(s, Date.now() + 60 * 1000);
+        await admin.from("sessions_live").update({ statut: suite || Date.now() < moitie ? "programmee" : "terminee", fin_reel: maintenant, ...(suite ? { debut_reel: null } : {}) }).eq("id", s.id);
       }
       await admin.from("session_presences").update({ sortie: maintenant }).eq("session_id", s.id).is("sortie", null);
       break;

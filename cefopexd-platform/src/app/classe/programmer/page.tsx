@@ -2,8 +2,9 @@ import { redirect } from "next/navigation";
 import ActionForm from "@/components/forms/ActionForm";
 import { ChampDateHeure } from "@/components/HeureLocale";
 import { requireProfil, roleActif } from "@/lib/session";
-import { ACCES_SESSION, ROLES_PERSONNEL, TYPES_SESSION, roleLabel } from "@/lib/roles";
+import { ACCES_SESSION, PUBLICS_LIVE, ROLES_PERSONNEL, TYPES_SESSION, roleLabel } from "@/lib/roles";
 import BarreClasse from "../BarreClasse";
+import { DUREES, JOURS, texteDuree } from "@/lib/recurrence";
 import { programmerSession } from "../actions";
 
 export const metadata = { title: "Programmer une session" };
@@ -41,22 +42,36 @@ export default async function ProgrammerPage({ searchParams }: Props) {
     <>
       <BarreClasse retour={s ? `/classe/${s.id}` : "/classe"} titre={s ? "Modifier la session" : "Programmer une session"} />
       <main className="cv-main cv-narrow">
-        <ActionForm action={programmerSession} submitLabel={s ? "Enregistrer les modifications" : "Programmer et prévenir les participants"} className="g-card g-form" submitClassName="btn-hero-red">
+        <ActionForm action={programmerSession} submitLabel={s ? "Enregistrer les modifications" : "Créer le lien et prévenir les participants"} className="g-card g-form" submitClassName="btn-hero-red">
           {s && <input type="hidden" name="id" value={s.id} />}
           <h2 className="form-section-title">La session</h2>
           <div className="form-grid">
-            <label className="field field-full"><span>Titre <em>*</em></span><input name="titre" required minLength={2} maxLength={160} defaultValue={s?.titre ?? ""} placeholder="Ex. : Réseaux informatiques — chapitre 3" /></label>
+            <label className="field field-full"><span>Titre <em>*</em></span><input name="titre" required minLength={2} maxLength={160} defaultValue={s?.titre ?? ""} placeholder="Ex. : Réunion pédagogique de rentrée" /></label>
+            <label className="field field-full"><span>Thème</span><input name="theme" maxLength={200} defaultValue={s?.theme ?? ""} placeholder="Ex. : Bilan du trimestre et projets de stage" /></label>
+            <label className="field"><span>Lieu</span><input name="lieu" maxLength={160} defaultValue={s?.lieu ?? ""} placeholder="En ligne · Salle B du centre · Lomé…" /></label>
             <label className="field"><span>Type</span>
               <select name="type" defaultValue={type}>
                 {Object.entries(TYPES_SESSION).filter(([k]) => k !== "direct").map(([k, v]) => <option key={k} value={k}>{v}</option>)}
               </select>
             </label>
             <ChampDateHeure name="debut" defaut={s?.debut} label="Date et heure de début *" />
-            <label className="field"><span>Durée prévue</span>
+            <label className="field"><span>Durée (jusqu&#39;à 24 h)</span>
               <select name="duree_min" defaultValue={String(s?.duree_min ?? 90)}>
-                {[30, 45, 60, 90, 120, 150, 180, 240, 300, 480].map((d) => <option key={d} value={d}>{d >= 60 ? `${Math.floor(d / 60)} h${d % 60 ? ` ${d % 60}` : ""}` : `${d} min`}</option>)}
+                {[...new Set([...DUREES, s?.duree_min ?? 90])].sort((a, b) => a - b).map((d) => <option key={d} value={d}>{texteDuree(d)}</option>)}
               </select>
             </label>
+            <div className="field field-full lv-repetition">
+              <label className="g-check"><input type="checkbox" name="repeter" defaultChecked={(s?.jours_semaine ?? []).length > 0} /> Répéter ce même lien certains jours de la semaine</label>
+              <div className="lv-repetition-detail">
+                <div className="lv-jours" role="group" aria-label="Jours de répétition">
+                  {JOURS.map((j) => (
+                    <label key={j.n} className="lv-jour"><input type="checkbox" name="jours" value={j.n} defaultChecked={(s?.jours_semaine ?? []).includes(j.n)} /><span>{j.court}</span></label>
+                  ))}
+                </div>
+                <label className="field"><span>Jusqu&#39;au</span><input type="date" name="repetition_fin" defaultValue={s?.repetition_fin ?? ""} /></label>
+                <p className="field-hint">Le même lien et le même code servent à chaque séance, à la même heure et pour la même durée.</p>
+              </div>
+            </div>
             {peutDesigner && (
               <label className="field"><span>Animateur principal</span>
                 <select name="animateur_id" defaultValue={s?.animateur_id ?? profil.id}>
@@ -69,11 +84,36 @@ export default async function ProgrammerPage({ searchParams }: Props) {
 
           <h2 className="form-section-title">Qui peut rejoindre ?</h2>
           <div className="form-grid">
-            <label className="field field-full"><span>Accès</span>
+            <label className="field field-full"><span>Type de lien</span>
               <select name="acces" defaultValue={s?.acces ?? (type === "reunion" ? "personnel" : type === "evenement" ? "public" : "filiere")}>
-                {Object.entries(ACCES_SESSION).filter(([k]) => k !== "groupe").map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+                <optgroup label="Lien public">
+                  <option value="public">{ACCES_SESSION.public}</option>
+                </optgroup>
+                <optgroup label="Lien privé (compte CeFoPExD exigé)">
+                  {Object.entries(ACCES_SESSION).filter(([k]) => !["groupe", "public"].includes(k)).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+                </optgroup>
               </select>
             </label>
+            <fieldset className="field field-full lv-publics">
+              <legend>Envoyer le lien à (cochez un ou plusieurs publics)</legend>
+              <div className="lv-publics-grille">
+                {PUBLICS_LIVE.map((x) => (
+                  <label key={x.value} className="lv-public">
+                    <input type="checkbox" name="publics" value={x.value} defaultChecked={(s?.publics ?? []).includes(x.value)} />
+                    <span><strong>{x.label}</strong><small>{x.detail}</small></span>
+                  </label>
+                ))}
+              </div>
+              <label className="g-check"><input type="checkbox" name="email_publics" defaultChecked={!s} /> Envoyer aussi le lien par e-mail aux publics cochés</label>
+              <p className="field-hint">Les publics cochés reçoivent une notification dans leur espace CeFoPExD avec le lien et le code. Avec « Uniquement les publics cochés », seuls eux (et les invités) peuvent entrer : le lien reste privé. Avec un lien public, n&#39;importe qui peut entrer et les publics cochés sont simplement prévenus.</p>
+            </fieldset>
+            <label className="g-check field-full"><input type="checkbox" name="invites_coordonnees" defaultChecked={s ? s.invites_coordonnees !== false : true} /> Lien public : demander l&#39;e-mail ou le numéro de téléphone de chaque invité (en plus du prénom et du nom)</label>
+            <div className="field field-full lv-repetition">
+              <label className="g-check"><input type="checkbox" name="protege" defaultChecked={!!s?.protege} /> Protéger la réunion par un mot de passe</label>
+              <div className="lv-repetition-detail">
+                <label className="field"><span>Mot de passe</span><input name="mot_de_passe" minLength={4} maxLength={40} autoComplete="off" placeholder={s?.protege ? "Laisser vide pour le conserver" : "4 caractères minimum"} /></label>
+              </div>
+            </div>
             <label className="field"><span>Filière (cours)</span>
               <select name="filiere_id" defaultValue={s?.filiere_id ?? ""}>
                 <option value="">—</option>
@@ -108,6 +148,10 @@ export default async function ProgrammerPage({ searchParams }: Props) {
             </div>
             <p className="field-hint">Maintenez Ctrl (ou ⌘) pour en choisir plusieurs. Chacun reçoit une notification et un e-mail.</p>
           </details>
+          <label className="field field-full"><span>Inviter des personnes extérieures par e-mail</span>
+            <textarea name="emails_externes" rows={2} placeholder="adresse1@exemple.com, adresse2@exemple.com…" />
+          </label>
+          <p className="field-hint">Elles reçoivent le lien, le code, la date et l&#39;heure. Pour un lien privé, elles devront avoir un compte CeFoPExD.</p>
 
           <h2 className="form-section-title">Déroulement</h2>
           <div className="cv-options">

@@ -6,6 +6,7 @@ import { requireProfil, roleActif } from "@/lib/session";
 import { ROLES_PERSONNEL, STATUTS_SESSION, TYPES_SESSION } from "@/lib/roles";
 import { livekitConfig } from "@/lib/livekit";
 import BarreClasse from "./BarreClasse";
+import { ilYaHeures, instant } from "@/app/visio/CarteLive";
 import { activerCle } from "./actions";
 
 export const metadata = { title: "Cours en ligne" };
@@ -24,7 +25,7 @@ export default async function ClassePage() {
   const { supabase, user, profil } = await requireProfil("/classe");
   const role = roleActif(profil);
   const personnel = !!role && ROLES_PERSONNEL.includes(role);
-  const depuis = new Date(Date.now() - 30 * 86400000).toISOString();
+  const depuis = ilYaHeures(30 * 24);
 
   const [{ data }, { data: replays }] = await Promise.all([
     supabase.from("sessions_live").select(SELECT_SESSION).neq("statut", "annulee").gte("debut", depuis).order("debut", { ascending: true }).limit(300),
@@ -32,7 +33,7 @@ export default async function ClassePage() {
   ]);
   const sessions = (data ?? []) as unknown as SessionResume[];
   const avecReplay = new Set((replays ?? []).map((r) => r.session_id));
-  const maintenant = Date.now();
+  const maintenant = instant();
   const direct = sessions.filter((s) => s.statut === "en_direct");
   const aVenir = sessions.filter((s) => s.statut === "programmee" && new Date(s.debut).getTime() + s.duree_min * 60000 > maintenant);
   const passees = sessions.filter((s) => s.statut === "terminee" || (s.statut === "programmee" && new Date(s.debut).getTime() + s.duree_min * 60000 <= maintenant)).reverse();

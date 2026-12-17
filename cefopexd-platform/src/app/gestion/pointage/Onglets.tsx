@@ -1,11 +1,12 @@
 import Link from "next/link";
-import { BarChart3, Monitor, QrCode, Settings, Table2 } from "lucide-react";
+import { BarChart3, Monitor, Printer, QrCode, Settings, Table2 } from "lucide-react";
 
 /* Sous-menu du pointage */
 export default function Onglets({ actif, gestion }: { actif: string; gestion: boolean }) {
   const liens = [
     { key: "jour", href: "/gestion/pointage", label: "Tableau du jour", Icone: Table2 },
     { key: "rapports", href: "/gestion/pointage/rapports", label: "Rapports & bilans", Icone: BarChart3 },
+    { key: "affiches", href: "/gestion/pointage/affiches", label: "Affiches QR à imprimer", Icone: Printer },
     { key: "badges", href: "/gestion/pointage/badges", label: "Badges", Icone: QrCode },
     ...(gestion ? [{ key: "reglages", href: "/gestion/pointage/reglages", label: "Réglages", Icone: Settings }] : []),
   ];

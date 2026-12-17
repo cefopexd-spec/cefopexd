@@ -127,3 +127,14 @@ export async function renouvelerSecret(_: Etat): Promise<Etat> {
     return { ok: "Nouveau secret généré : réimprimez les badges, les anciens ne fonctionnent plus." };
   } catch (e) { return echec(e); }
 }
+
+/* Affiches de pointage : nouvelle version, les anciennes affiches ne fonctionnent plus */
+export async function renouvelerAffiches(_: Etat): Promise<Etat> {
+  try {
+    const { supabase } = await assertGestion("pointage", ["dg", "admin"]);
+    const { error } = await supabase.rpc("renouveler_affiches");
+    if (error) return { erreur: error.message };
+    revalidatePath("/gestion/pointage/affiches");
+    return { ok: "Nouvelles affiches générées : imprimez-les et remplacez les anciennes, qui ne fonctionnent plus." };
+  } catch (e) { return echec(e); }
+}

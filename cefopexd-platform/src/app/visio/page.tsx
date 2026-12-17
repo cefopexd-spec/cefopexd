@@ -5,7 +5,7 @@ import { LogoCefoLive } from "@/components/marques/Logos";
 import { getSession, roleActif } from "@/lib/session";
 import { ROLES_PERSONNEL } from "@/lib/roles";
 import { livekitConfig } from "@/lib/livekit";
-import CarteLive, { SELECT_LIVE, ilYaHeures, instant, type SessionLive } from "./CarteLive";
+import CarteLive, { SELECT_LIVE, type SessionLive, aVenir, filtreAVenir } from "./CarteLive";
 import { rejoindreParCode } from "./actions";
 
 export const metadata = { title: "Accueil" };
@@ -21,11 +21,10 @@ export default async function VisioAccueil() {
 
   const { data } = user
     ? await supabase.from("sessions_live").select(SELECT_LIVE).in("statut", ["programmee", "en_direct"])
-      .gte("debut", ilYaHeures(12)).order("debut").limit(60)
+      .or(filtreAVenir()).order("debut").limit(60)
     : await supabase.from("sessions_live").select(SELECT_LIVE).eq("acces", "public").in("statut", ["programmee", "en_direct"])
-      .gte("debut", ilYaHeures(12)).order("debut").limit(12);
-  const maintenant = instant();
-  const sessions = ((data ?? []) as unknown as SessionLive[]).filter((s) => s.statut === "en_direct" || new Date(s.debut).getTime() + s.duree_min * 60000 > maintenant);
+      .or(filtreAVenir()).order("debut").limit(12);
+  const sessions = aVenir((data ?? []) as unknown as SessionLive[]);
   const direct = sessions.filter((s) => s.statut === "en_direct");
   const prochaines = sessions.filter((s) => s.statut !== "en_direct").slice(0, 6);
 

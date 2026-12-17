@@ -129,7 +129,7 @@ export default async function PointagePage({ searchParams }: Props) {
                   {liste.map((l) => (
                     <tr key={l.personne_id}>
                       <td>
-                        <strong>{l.nom} {l.prenom}</strong><br />
+                        <Link href={`/gestion/pointage/personne/${l.personne_id}`} className="g-lien-fiche"><strong>{l.nom} {l.prenom}</strong></Link><br />
                         <small>{l.categorie === "personnel" ? roleLabel(l.role) : l.matricule ?? "Sans matricule"}</small>
                       </td>
                       <td>{l.heure_prevue?.slice(0, 5)}</td>

@@ -169,6 +169,8 @@ export const SECTIONS_GESTION = [
   { key: "documents", label: "Documents", href: "/gestion/documents", roles: ["dg", "admin", "secretaire"] },
   { key: "messages", label: "Annonces aux groupes", href: "/gestion/messages", roles: TOUS },
   { key: "rapports", label: "Rapports", href: "/gestion/rapports", roles: TOUS },
+  { key: "statistiques", label: "Statistiques du site & logiciels", href: "/gestion/statistiques", roles: ["dg", "admin", "webmaster"] },
+  { key: "avis", label: "Avis & commentaires", href: "/gestion/avis", roles: ["dg", "admin", "webmaster"] },
   { key: "site", label: "Studio du site", href: "/gestion/site", roles: ["dg", "webmaster"] },
   { key: "journal", label: "Journal des actions", href: "/gestion/journal", roles: ["dg"] },
 ] as const;
@@ -224,12 +226,22 @@ export const TYPES_SESSION: Record<string, string> = {
 };
 export const ACCES_SESSION: Record<string, string> = {
   filiere: "Apprenants de la filière (et détenteurs d'une clé)",
-  personnel: "Tout le personnel",
+  personnel: "Tout le personnel (administration et professeurs)",
+  administration: "Administration uniquement (direction, secrétariat, gestion)",
+  apprenants: "Tous les apprenants inscrits (et le personnel)",
   membres: "Tous les membres inscrits de la plateforme",
   invites: "Uniquement les personnes invitées",
-  public: "Public : toute personne ayant le lien (même sans compte)",
+  selection: "Uniquement les publics cochés ci-dessous (et les invités)",
+  public: "Lien public : toute personne ayant le lien, même sans compte (formulaire d'entrée)",
   groupe: "Membres d'un groupe de discussion",
 };
+/* Publics à cocher : ils reçoivent le lien (notification et e-mail) */
+export const PUBLICS_LIVE: { value: string; label: string; detail: string }[] = [
+  { value: "apprenants", label: "Apprenants", detail: "Tous les apprenants inscrits et actifs" },
+  { value: "professeurs", label: "Professeurs", detail: "Tous les formateurs" },
+  { value: "personnel", label: "Personnel", detail: "Administration et professeurs" },
+  { value: "administration", label: "Administration", detail: "Direction, secrétariat, gestion, comptabilité" },
+];
 export const STATUTS_SESSION: Record<string, { label: string; className: string }> = {
   programmee: { label: "Programmé", className: "is-pending" },
   en_direct: { label: "En direct", className: "is-live" },

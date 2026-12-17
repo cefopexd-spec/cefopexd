@@ -52,7 +52,7 @@ export default async function LogicielsPage() {
 
                 {l.fichiers.length > 0 && (
                   <>
-                    <Recommande fichiers={(p?.fichiers ?? []).map((x) => ({ plateforme: x.fichier.plateforme, url: x.url, libelle: x.fichier.libelle }))} nom={l.nom} web={l.web} />
+                    <Recommande fichiers={(p?.fichiers ?? []).map((x) => ({ plateforme: x.fichier.plateforme, url: `/telecharger?l=${l.id}&f=${l.fichiers.indexOf(x.fichier)}`, libelle: x.fichier.libelle }))} nom={l.nom} web={l.web} />
                     <div className="lg-plateformes">
                       {plateformes.map((pl) => {
                         const Ico = ICONES[pl];
@@ -64,7 +64,7 @@ export default async function LogicielsPage() {
                             {prevus.map((f) => {
                               const d = dispo.find((x) => x.fichier.libelle === f.libelle);
                               return d ? (
-                                <a key={f.libelle} href={d.url} className="lg-telecharger" rel="nofollow">
+                                <a key={f.libelle} href={`/telecharger?l=${l.id}&f=${l.fichiers.indexOf(f)}`} className="lg-telecharger" rel="nofollow">
                                   <Download size={16} /><span><strong>{f.libelle}</strong><small>{f.aide} · {taille(d.taille)}</small></span>
                                 </a>
                               ) : (

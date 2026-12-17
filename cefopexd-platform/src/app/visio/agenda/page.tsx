@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { CalendarDays } from "lucide-react";
 import { getSession } from "@/lib/session";
 import { TYPES_SESSION } from "@/lib/roles";
-import CarteLive, { SELECT_LIVE, ilYaHeures, instant, type SessionLive } from "../CarteLive";
+import CarteLive, { SELECT_LIVE, type SessionLive, aVenir, filtreAVenir } from "../CarteLive";
 
 export const metadata = { title: "Agenda des sessions" };
 type Props = { searchParams: Promise<{ type?: string }> };
@@ -20,11 +20,10 @@ export default async function AgendaPage({ searchParams }: Props) {
   const { supabase, user } = await getSession();
   if (!user) redirect("/connexion?next=/visio/agenda");
   let requete = supabase.from("sessions_live").select(SELECT_LIVE).in("statut", ["programmee", "en_direct"])
-    .gte("debut", ilYaHeures(12)).order("debut").limit(200);
+    .or(filtreAVenir()).order("debut").limit(200);
   if (type && TYPES_SESSION[type]) requete = requete.eq("type", type);
   const { data } = await requete;
-  const maintenant = instant();
-  const sessions = ((data ?? []) as unknown as SessionLive[]).filter((s) => s.statut === "en_direct" || new Date(s.debut).getTime() + s.duree_min * 60000 > maintenant);
+  const sessions = aVenir((data ?? []) as unknown as SessionLive[]);
 
   // Regroupement par jour (heure de Lomé)
   const jour = (iso: string) => new Date(iso).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", timeZone: "Africa/Lome" });

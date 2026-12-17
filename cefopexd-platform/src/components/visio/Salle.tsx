@@ -21,15 +21,24 @@ export type InfosSalle = {
   membre: boolean;
   retour: string;
   video?: boolean;      // appel vidéo ou vocal
+  code?: string;        // code CeFoPExD Live de la session
+  publique?: boolean;   // lien public : les invités sans compte remplissent un formulaire
+  protege?: boolean;    // mot de passe demandé
+  coordonnees?: boolean;// e-mail ou téléphone exigé des invités
+  animateur?: boolean;  // l'animateur n'a ni formulaire ni mot de passe
 };
+type Identite = { prenom: string; nomFamille: string; email: string; telephone: string; motDePasse: string };
 type Reponse = {
   jeton: string; url: string; role?: "animateur" | "participant" | "invite"; identite?: string; type?: string;
-  options?: { micro: boolean; camera: boolean; chat: boolean; attente: boolean; parole: boolean };
-  erreur?: string; cle?: boolean; nom?: boolean;
+  options?: { micro: boolean; camera: boolean; chat: boolean; attente: boolean; parole: boolean; ecranTous?: boolean };
+  erreur?: string; cle?: boolean; nom?: boolean; motDePasse?: boolean;
 };
 
 export default function Salle({ infos, directement = false, onFin }: { infos: InfosSalle; directement?: boolean; onFin?: () => void }) {
-  const [phase, setPhase] = useState<"preparation" | "connexion" | "salle" | "fin" | "erreur">(directement ? "connexion" : "preparation");
+  const formulaire = infos.mode === "session" && !infos.animateur && (!infos.membre || !!infos.protege);
+  const [phase, setPhase] = useState<"identite" | "preparation" | "connexion" | "salle" | "fin" | "erreur">(directement ? "connexion" : formulaire ? "identite" : "preparation");
+  const [ident, setIdent] = useState<Identite>({ prenom: "", nomFamille: "", email: "", telephone: "", motDePasse: "" });
+  const [erreurForm, setErreurForm] = useState("");
   const [erreur, setErreur] = useState("");
   const [acces, setAcces] = useState<Reponse | null>(null);
   const [choix, setChoix] = useState<LocalUserChoices | null>(null);
@@ -42,9 +51,14 @@ export default function Salle({ infos, directement = false, onFin }: { infos: In
       const res = await fetch("/api/livekit/jeton", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(infos.mode === "appel" ? { appel: infos.id } : { session: infos.id, nom: c?.username }),
+        body: JSON.stringify(infos.mode === "appel" ? { appel: infos.id } : { session: infos.id, nom: c?.username, ...ident }),
       });
       const r = (await res.json()) as Reponse;
+      if (!res.ok && (r.nom || r.motDePasse) && formulaire) {
+        setErreurForm(r.erreur ?? "Vérifiez vos informations.");
+        setPhase("identite");
+        return;
+      }
       if (!res.ok) throw new Error(r.erreur ?? "Connexion refusée.");
       setAcces(r);
       setPhase("salle");
@@ -52,7 +66,7 @@ export default function Salle({ infos, directement = false, onFin }: { infos: In
       setErreur(e instanceof Error ? e.message : "Connexion impossible.");
       setPhase("erreur");
     }
-  }, [infos.id, infos.mode]);
+  }, [infos.id, infos.mode, ident, formulaire]);
 
   // Appel accepté depuis la sonnerie : connexion immédiate
   const lance = useRef(false);
@@ -61,6 +75,42 @@ export default function Salle({ infos, directement = false, onFin }: { infos: In
     lance.current = true;
     rejoindre({ username: infos.nom, audioEnabled: true, videoEnabled: !!infos.video, audioDeviceId: "", videoDeviceId: "" });
   }, [directement, rejoindre, infos.nom, infos.video]);
+
+  if (phase === "identite") {
+    const invite = !infos.membre;
+    const valider = (e: React.FormEvent) => {
+      e.preventDefault();
+      if (invite && (!ident.prenom.trim() || !ident.nomFamille.trim())) return setErreurForm("Indiquez votre prénom et votre nom.");
+      if (invite && infos.coordonnees !== false && !ident.email.trim() && !ident.telephone.trim()) return setErreurForm("Indiquez votre e-mail ou votre numéro de téléphone.");
+      if (infos.protege && ident.motDePasse.length < 4) return setErreurForm("Saisissez le mot de passe de la réunion.");
+      setErreurForm("");
+      setPhase("preparation");
+    };
+    const champ = (k: keyof Identite) => ({ value: ident[k], onChange: (e: React.ChangeEvent<HTMLInputElement>) => setIdent({ ...ident, [k]: e.target.value }) });
+    return (
+      <div className="vz-prejoin lv-entree">
+        <form className="lv-entree-carte" onSubmit={valider}>
+          <span className="lv-entree-kicker">CeFoPExD Live</span>
+          <h1>{infos.titre}</h1>
+          <p>{invite ? "Présentez-vous pour rejoindre la réunion : l'organisateur verra votre nom." : "Cette réunion est protégée par un mot de passe."}</p>
+          {invite && (
+            <div className="lv-entree-grille">
+              <label><span>Prénom *</span><input required maxLength={60} autoComplete="given-name" {...champ("prenom")} /></label>
+              <label><span>Nom *</span><input required maxLength={60} autoComplete="family-name" {...champ("nomFamille")} /></label>
+              <label><span>E-mail{infos.coordonnees !== false ? " ou téléphone *" : ""}</span><input type="email" maxLength={160} autoComplete="email" {...champ("email")} placeholder="vous@exemple.com" /></label>
+              <label><span>Téléphone</span><input type="tel" maxLength={25} autoComplete="tel" {...champ("telephone")} placeholder="+228 …" /></label>
+            </div>
+          )}
+          {infos.protege && (
+            <label className="lv-entree-mdp"><span>Mot de passe de la réunion *</span><input type="password" maxLength={40} autoComplete="off" {...champ("motDePasse")} /></label>
+          )}
+          {erreurForm && <p className="form-error" role="alert">{erreurForm}</p>}
+          <button type="submit" className="lv-btn-principal lv-btn-grand">Continuer</button>
+          {invite && <p className="lv-entree-note">Vous avez un compte CeFoPExD ? <Link href={`/connexion?next=/classe/${infos.id}/salle`}>Connectez-vous</Link>.</p>}
+        </form>
+      </div>
+    );
+  }
 
   if (phase === "preparation") {
     return (
@@ -71,7 +121,7 @@ export default function Salle({ infos, directement = false, onFin }: { infos: In
           <p>Vérifiez votre caméra et votre micro, puis rejoignez.</p>
         </div>
         <PreJoin
-          defaults={{ username: infos.nom, videoEnabled: infos.mode === "appel" ? !!infos.video : true, audioEnabled: true }}
+          defaults={{ username: infos.nom || `${ident.prenom} ${ident.nomFamille}`.trim(), videoEnabled: infos.mode === "appel" ? !!infos.video : true, audioEnabled: true }}
           onSubmit={rejoindre}
           onValidate={(v) => v.username.trim().length >= 2}
           joinLabel="Rejoindre maintenant"
@@ -94,7 +144,7 @@ export default function Salle({ infos, directement = false, onFin }: { infos: In
         <AlertTriangle size={36} />
         <p>{erreur}</p>
         <div className="g-actions">
-          <button type="button" className="btn-hero-primary btn-sm" onClick={() => setPhase(directement ? "connexion" : "preparation")}><RotateCcw size={15} /> Réessayer</button>
+          <button type="button" className="btn-hero-primary btn-sm" onClick={() => setPhase(directement ? "connexion" : formulaire ? "identite" : "preparation")}><RotateCcw size={15} /> Réessayer</button>
           <Link href={infos.retour} className="btn-hero-ghost btn-sm">Retour</Link>
         </div>
       </div>
@@ -137,7 +187,7 @@ export default function Salle({ infos, directement = false, onFin }: { infos: In
       data-lk-theme="default"
       className="vz-room"
     >
-      <Scene infos={infos} role={acces.role ?? "participant"} chatActif={infos.mode === "appel" || acces.role === "animateur" || !!o?.chat} />
+      <Scene infos={infos} role={acces.role ?? "participant"} chatActif={infos.mode === "appel" || acces.role === "animateur" || !!o?.chat} options={o} />
     </LiveKitRoom>
   );
 }

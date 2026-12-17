@@ -37,6 +37,30 @@ export async function emailsDesProfils(ids: string[]): Promise<string[]> {
   return (data ?? []).map((p) => p.email).filter(Boolean);
 }
 
+/* Adresses e-mail des publics cochés lors de la création d'un lien CeFoPExD Live */
+export async function emailsDesPublics(publics: string[]): Promise<string[]> {
+  const client = admin();
+  if (!client || publics.length === 0) return [];
+  const roles = new Set<string>();
+  if (publics.includes("professeurs")) roles.add("professeur");
+  if (publics.includes("personnel")) ["dg", "fondateur", "admin", "secretaire", "pedagogique", "professeur", "comptable", "surveillant", "webmaster"].forEach((r) => roles.add(r));
+  if (publics.includes("administration")) ["dg", "fondateur", "admin", "secretaire", "pedagogique", "comptable", "webmaster"].forEach((r) => roles.add(r));
+  if (publics.includes("apprenants")) roles.add("apprenant");
+  const adresses = new Set<string>();
+  if (roles.size) {
+    const { data } = await client.from("profils").select("email").eq("statut", "valide").in("role", [...roles]);
+    (data ?? []).forEach((p) => p.email && adresses.add(p.email));
+  }
+  if (publics.includes("apprenants")) {
+    const { data } = await client.from("apprenants").select("profils!inner(email, statut)").eq("statut", "actif").not("profil_id", "is", null);
+    (data ?? []).forEach((a) => {
+      const p = (Array.isArray(a.profils) ? a.profils[0] : a.profils) as { email: string | null; statut: string } | null;
+      if (p?.email && p.statut === "valide") adresses.add(p.email);
+    });
+  }
+  return [...adresses];
+}
+
 /* Envoie un e-mail. Plusieurs destinataires : envoi séparé à chacun (les adresses restent privées).
    repondreA : adresse utilisée quand le destinataire clique sur « Répondre ».
    Renvoie le nombre d'e-mails effectivement envoyés. */
