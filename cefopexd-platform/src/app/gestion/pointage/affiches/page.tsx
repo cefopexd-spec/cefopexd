@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: "Affiches de pointage" };
 const SITE = "https://www.cefopexd.com";
 const AFFICHES = [
   { cat: "personnel" as const, titre: "POINTAGE DU PERSONNEL", sous: "Direction · Administration · Professeurs · Agents", couleur: "#0B22D6", fonce: "#050B47" },
-  { cat: "apprenant" as const, titre: "POINTAGE DES APPRENANTS", sous: "Élèves · Étudiants · Stagiaires", couleur: "#D61F26", fonce: "#6E0B10" },
+  { cat: "apprenant" as const, titre: "POINTAGE DES APPRENANTS", sous: "Élèves · Étudiants · Stagiaires", couleur: "#D01B00", fonce: "#6E0B10" },
 ];
 
 /* =============================================

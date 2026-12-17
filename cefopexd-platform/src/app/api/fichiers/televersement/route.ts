@@ -11,15 +11,20 @@ export const dynamic = "force-dynamic";
    ============================================= */
 export async function POST(req: NextRequest) {
   const { contexte, id, nom, type, taille } = (await req.json().catch(() => ({}))) as {
-    contexte?: "conversation" | "session"; id?: string; nom?: string; type?: string; taille?: number;
+    contexte?: "conversation" | "session" | "tv"; id?: string; nom?: string; type?: string; taille?: number;
   };
   const { supabase, user, profil } = await getSession();
   if (!user || !roleActif(profil)) return NextResponse.json({ erreur: "Connectez-vous avec un compte validé." }, { status: 401 });
-  if (!id || !nom || !taille || !["conversation", "session"].includes(contexte ?? "")) {
+  if (!id || !nom || !taille || !["conversation", "session", "tv"].includes(contexte ?? "")) {
     return NextResponse.json({ erreur: "Fichier invalide." }, { status: 400 });
   }
 
-  if (contexte === "conversation") {
+  if (contexte === "tv") {
+    // CeFoPExD TV : la gestion importe ses vidéos ; un membre validé propose son œuvre (validée ensuite)
+    const { data: gere } = await supabase.rpc("peut_gerer_tv");
+    if (id !== (gere ? "chaine" : "oeuvre")) return NextResponse.json({ erreur: "Envoi refusé." }, { status: 403 });
+    if (!/^(video|image)\//.test(type ?? "")) return NextResponse.json({ erreur: "Seules les vidéos et les images sont acceptées." }, { status: 415 });
+  } else if (contexte === "conversation") {
     const { data } = await supabase.from("conversations").select("id").eq("id", id).maybeSingle();
     if (!data) return NextResponse.json({ erreur: "Discussion introuvable." }, { status: 403 });
   } else {

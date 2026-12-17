@@ -37,6 +37,7 @@ export async function programmerSession(_: Etat, fd: FormData): Promise<Etat> {
     repetition_fin: coche(fd, "repeter") ? t(fd, "repetition_fin") || null : null,
     invites_coordonnees: coche(fd, "invites_coordonnees"),
     protege: coche(fd, "protege"),
+    diffuser_tv: coche(fd, "diffuser_tv") && acces === "public",
     publics: [...new Set(fd.getAll("publics").map(String))].filter((v) => PUBLICS_LIVE.some((x) => x.value === v)),
     fuseau: t(fd, "fuseau") || null,
     cle_requise: coche(fd, "cle_requise"),

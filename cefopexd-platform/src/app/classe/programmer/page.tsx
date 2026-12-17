@@ -107,6 +107,7 @@ export default async function ProgrammerPage({ searchParams }: Props) {
               <label className="g-check"><input type="checkbox" name="email_publics" defaultChecked={!s} /> Envoyer aussi le lien par e-mail aux publics cochés</label>
               <p className="field-hint">Les publics cochés reçoivent une notification dans leur espace CeFoPExD avec le lien et le code. Avec « Uniquement les publics cochés », seuls eux (et les invités) peuvent entrer : le lien reste privé. Avec un lien public, n&#39;importe qui peut entrer et les publics cochés sont simplement prévenus.</p>
             </fieldset>
+            <label className="g-check field-full"><input type="checkbox" name="diffuser_tv" defaultChecked={!!s?.diffuser_tv} /> Lien public : diffuser aussi en direct sur CeFoPExD TV (cefopexd.com/tv), où chacun regarde sans compte</label>
             <label className="g-check field-full"><input type="checkbox" name="invites_coordonnees" defaultChecked={s ? s.invites_coordonnees !== false : true} /> Lien public : demander l&#39;e-mail ou le numéro de téléphone de chaque invité (en plus du prénom et du nom)</label>
             <div className="field field-full lv-repetition">
               <label className="g-check"><input type="checkbox" name="protege" defaultChecked={!!s?.protege} /> Protéger la réunion par un mot de passe</label>

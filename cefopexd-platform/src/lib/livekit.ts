@@ -131,3 +131,17 @@ export async function demarrerEnregistrement(salle: string, cle: string) {
   });
   return egress.startRoomCompositeEgress(salle, sortie, { layout: "speaker" });
 }
+
+/* Spectateur de CeFoPExD TV : regarde un événement public diffusé, sans publier ni apparaître dans la salle */
+export async function creerJetonSpectateur(salle: string) {
+  const c = livekitConfig();
+  if (!c) throw new Error(MESSAGE_LIVEKIT_MANQUANT);
+  const at = new AccessToken(c.cle, c.secret, {
+    identity: `tv-${crypto.randomUUID().slice(0, 12)}`,
+    name: "Spectateur CeFoPExD TV",
+    ttl: "6h",
+    attributes: { role: "spectateur" },
+  });
+  at.addGrant({ room: salle, roomJoin: true, canSubscribe: true, canPublish: false, canPublishData: false, hidden: true, canUpdateOwnMetadata: false });
+  return { jeton: await at.toJwt(), url: c.wss };
+}

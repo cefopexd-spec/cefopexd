@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
-  Bell, CalendarDays, Star, ChevronDown, Download, GraduationCap, LayoutDashboard, LogIn, LogOut, Mail, MessageCircle, MessagesSquare,
+  Bell, CalendarDays, Star, Tv, ChevronDown, Download, GraduationCap, LayoutDashboard, LogIn, LogOut, Mail, MessageCircle, MessagesSquare,
   Phone, Video, QrCode, UserPlus, UserRound, Users, X,
 } from "lucide-react";
 import SocialIcons from "@/components/SocialIcons";
@@ -56,6 +56,7 @@ export default function MenuApp({ ouvert, fermer, liens, logo, nom, telephones, 
     { href: "/classe", label: "Campus", Ico: GraduationCap, ton: "is-vert" },
     { href: "/informations/evenements", label: "Événements", Ico: CalendarDays, ton: "is-orange" },
     { href: "/logiciels", label: "Logiciels", Ico: Download, ton: "is-nuit" },
+    { href: "/tv", label: "CeFoPExD TV", Ico: Tv, ton: "is-rouge" },
     { href: "/avis", label: "Avis", Ico: Star, ton: "is-orange" },
     ...(compte ? [{ href: "/mon-espace#notifications", label: "Notifications", Ico: Bell, ton: "is-vert", badge: notifications }] : []),
     ...(valide && (personnel || compte?.role === "apprenant") ? [{ href: "/pointage", label: "Pointage", Ico: QrCode, ton: "is-vert" }] : []),

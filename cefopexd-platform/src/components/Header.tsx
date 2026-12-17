@@ -39,6 +39,8 @@ export default function Header({ site }: { site: EnteteData }) {
   const present = (href: string) => menuStudio.some((m) => m.href === href || m.children?.some((c) => c.href === href));
   const NAV_ITEMS = [
     ...menuStudio,
+    ...(present("/tv") ? [] : [{ label: "CeFoPExD TV", href: "/tv", children: undefined }]),
+    ...(present("/messagerie") ? [] : [{ label: "CeFoPExD Chat", href: "/messagerie", children: undefined }]),
     ...(present("/visio") ? [] : [{ label: "CeFoPExD Live", href: "/visio", children: undefined }]),
     ...(present("/logiciels") ? [] : [{ label: "Logiciels", href: "/logiciels", children: undefined }]),
   ] as typeof menuStudio;
@@ -79,6 +81,7 @@ export default function Header({ site }: { site: EnteteData }) {
 
   /* Fermeture menu mobile sur changement de page */
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setMobileOpen(false);
     setActiveDropdown(null);
   }, [pathname]);

@@ -336,9 +336,15 @@ h1, h2, h3, h4, h5, h6 {
 
 /* Ligne du menu */
 .header-nav-row {
-  background: var(--green-tint);
-  border-top: 1px solid var(--green-line);
-  border-bottom: 1px solid var(--green-line);
+  position: relative;
+  background: #FFFFFF;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+/* Liseré aux couleurs du logo : vert CeFo, rouge PExD, bleu symbole, orange points */
+.header-nav-row::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px;
+  background: linear-gradient(90deg, var(--logo-green) 0 30%, var(--logo-red) 30% 60%, var(--logo-blue) 60% 92%, var(--logo-orange) 92% 100%);
 }
 .header-nav-row .container {
   display: flex;
@@ -350,9 +356,10 @@ h1, h2, h3, h4, h5, h6 {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 4px;
+  gap: 2px;
   width: 100%;
 }
+@media (max-width: 1360px) { .main-nav .nav-link { padding: 7px 10px; font-size: 0.82rem; } }
 
 .nav-link {
   display: flex;
@@ -366,22 +373,22 @@ h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-display);
   font-weight: 600;
   font-size: 0.86rem;
-  color: #1F2A1A;
+  color: var(--ink);
   text-decoration: none;
   white-space: nowrap;
   transition: background 0.2s ease, color 0.2s ease;
 }
 .nav-link svg { flex-shrink: 0; }
-.nav-link .nav-ico { color: var(--secondary-text); }
+.nav-link .nav-ico { color: var(--btn-blue); }
 .nav-link:hover,
 .nav-link[aria-expanded="true"] {
-  background: white;
-  color: var(--secondary-text);
-  box-shadow: 0 1px 3px rgba(14, 20, 51, 0.08);
+  background: #EEF1FF;
+  color: var(--btn-blue);
+  box-shadow: none;
 }
-.nav-link:hover .nav-ico { color: var(--secondary-text); }
+.nav-link:hover .nav-ico { color: var(--btn-blue); }
 .nav-link.is-active {
-  background: var(--green);
+  background: var(--btn-blue);
   color: white;
   box-shadow: none;
 }
@@ -422,14 +429,14 @@ h1, h2, h3, h4, h5, h6 {
   width: 32px;
   height: 32px;
   border-radius: 8px;
-  background: var(--green-tint);
-  color: var(--secondary-text);
+  background: #EEF1FF;
+  color: var(--btn-blue);
   flex-shrink: 0;
 }
 .dropdown-link:hover,
 .dropdown-link.is-active {
-  background: var(--green-tint);
-  color: var(--secondary-text);
+  background: #EEF1FF;
+  color: var(--btn-blue);
 }
 .dropdown-link.is-active { font-weight: 600; }
 
@@ -461,7 +468,7 @@ h1, h2, h3, h4, h5, h6 {
   color: #1F2A1A;
 }
 .nav-strip-link svg { color: var(--secondary-text); }
-.nav-strip-link.is-active { background: var(--green); color: white; }
+.nav-strip-link.is-active { background: var(--btn-blue); color: white; }
 .nav-strip-link.is-active svg { color: white; }
 
 /* Boutons d'action */
@@ -478,7 +485,7 @@ h1, h2, h3, h4, h5, h6 {
   color: var(--text);
   transition: background 0.2s ease;
 }
-.header-icon-btn:hover { background: var(--green-tint); }
+.header-icon-btn:hover { background: #EEF1FF; }
 
 .header-login {
   display: flex;
@@ -495,7 +502,7 @@ h1, h2, h3, h4, h5, h6 {
   white-space: nowrap;
   transition: background 0.2s ease;
 }
-.header-login:hover { background: var(--green-tint); }
+.header-login:hover { background: #EEF1FF; }
 
 .header-cta {
   display: flex;
@@ -908,8 +915,8 @@ h1, h2, h3, h4, h5, h6 {
   font-size: 0.9rem;
   font-weight: 500;
 }
-.side-nav a:hover { background: var(--green-tint); color: var(--secondary-text); }
-.side-nav a.is-active { background: var(--green); color: white; font-weight: 600; }
+.side-nav a:hover { background: #EEF1FF; color: var(--btn-blue); }
+.side-nav a.is-active { background: var(--btn-blue); color: white; font-weight: 600; }
 
 .content-stack { display: flex; flex-direction: column; gap: 44px; }
 .block-title {
