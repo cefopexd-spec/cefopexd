@@ -1233,3 +1233,118 @@
 .lc-case { flex-direction: row !important; align-items: center; gap: 8px !important; font-size: 0.82rem !important; color: #DCE2FF !important; }
 .lc-video { max-height: 56dvh; flex: 0 1 auto; aspect-ratio: auto; }
 .lc-video video { max-height: 56dvh; display: block; margin: 0 auto; }
+
+/* =============================================
+   ESPACE CEFOPEXD LIVE — THÈME CLAIR, SOBRE ET PROFESSIONNEL
+   Fond blanc, menu gris très clair, bleu réservé à l'action et à l'élément actif.
+   ============================================= */
+.lv-app {
+  --lv-fond: #F5F7FB; --lv-carte: #FFFFFF; --lv-carte-2: #F7F8FC; --lv-trait: #E3E7F0;
+  --lv-texte: #0F1535; --lv-doux: #5A6185; --lv-bleu: #0B22D6;
+  --lv-grad: #0B22D6;
+  background: var(--lv-fond); color: var(--lv-texte);
+}
+.lv-app h1, .lv-app h2, .lv-app h3 { color: #0F1535; }
+/* Menu latéral */
+.lv-side { background: #FFFFFF; border-right: 1px solid var(--lv-trait); backdrop-filter: none; }
+.lv-marque strong { color: #0F1535; }
+.lv-cta { background: #0B22D6; box-shadow: none; border-radius: 12px; }
+.lv-cta:hover { background: #0A1BB0; filter: none; }
+.lv-nav-section h3 { color: #8A90AA; }
+.lv-nav-lien { color: #3A4166 !important; font-weight: 600; }
+.lv-nav-lien svg { color: #6B7194; }
+.lv-nav-lien small { background: #EEF1F7; color: #5A6185; }
+.lv-nav-lien:hover { background: #F1F3F9; color: #0F1535 !important; }
+.lv-nav-lien.is-active { background: #EEF1FF; color: #0B22D6 !important; box-shadow: inset 3px 0 0 #0B22D6; }
+.lv-nav-lien.is-active svg { color: #0B22D6; }
+.lv-nav-lien.is-active small { background: #FFFFFF; color: #0B22D6; }
+.lv-moi:hover { background: #F1F3F9; }
+.lv-avatar { background: #EEF1FF; color: #0B22D6; border: 1px solid var(--lv-trait); }
+.lv-site:hover { color: #0B22D6 !important; }
+/* Pages et cartes */
+.lv-alerte { background: #FFF6E0; border-color: #F6D78F; color: #7A5200; }
+.lv-hero { background: #FFFFFF; border: 1px solid var(--lv-trait); box-shadow: 0 1px 2px rgba(15, 21, 53, 0.04); }
+.lv-kicker { background: #FDECEA; color: #B31700; }
+.lv-hero h1 { color: #0F1535; }
+.lv-hero h1 em { background: none; -webkit-background-clip: initial; background-clip: initial; color: #0B22D6; }
+.lv-rejoindre { background: #F7F8FC; border: 1px solid var(--lv-trait); }
+.lv-champ-code { background: #FFFFFF; border: 1.5px solid #CDD3E3; color: #6B7194; }
+.lv-champ-code:focus-within { box-shadow: 0 0 0 3px rgba(11, 34, 214, 0.15); }
+.lv-champ-code input { color: #0F1535; }
+.lv-champ-code input::placeholder { color: #9AA0B8; }
+.lv-btn-principal { background: #0B22D6; box-shadow: none; border-radius: 12px; }
+.lv-btn-principal:hover { background: #0A1BB0; filter: none; }
+.lv-btn-secondaire { border: 1px solid #CDD3E3; background: #FFFFFF; color: #0F1535; }
+.lv-btn-secondaire:hover { background: #F1F3F9; }
+.lv-app .form-error { background: #FDECEA; color: #A31500; border-color: #F5C2BA; }
+.lv-app .form-ok { background: #E7F6E3; color: #137000; }
+.lv-action { background: #FFFFFF; border: 1px solid var(--lv-trait); box-shadow: 0 1px 2px rgba(15, 21, 53, 0.04); }
+.lv-action:hover { transform: none; border-color: #B9C2E8; background: #FFFFFF; box-shadow: 0 6px 18px rgba(15, 21, 53, 0.08); }
+.lv-action > span { width: 44px; height: 44px; border-radius: 12px; box-shadow: none !important; }
+.lv-action.is-rouge > span { background: #FDECEA; color: #D01B00; }
+.lv-action.is-bleu > span { background: #EEF1FF; color: #0B22D6; }
+.lv-action.is-orange > span { background: #FFF3DC; color: #B87400; }
+.lv-action.is-vert > span { background: #E7F6E3; color: #138800; }
+.lv-action.is-nuit > span { background: #EEF0F6; color: #3A4166; }
+.lv-action strong { color: #0F1535; }
+.lv-titre { color: #0F1535; }
+.lv-carte { background: #FFFFFF; border: 1px solid var(--lv-trait); box-shadow: 0 1px 2px rgba(15, 21, 53, 0.04); }
+.lv-carte.is-live { border-color: #F5C2BA; box-shadow: 0 0 0 3px rgba(208, 27, 0, 0.08); }
+.lv-carte-titre { color: #0F1535; }
+.lv-quand { background: #F1F3F9; color: #3A4166; }
+.lv-direct { background: #D01B00; }
+.lv-code { background: #F1F3F9; color: #0B22D6; }
+.lv-entrer { background: #0B22D6; color: #FFFFFF !important; }
+.lv-entrer:hover { background: #0A1BB0; }
+.lv-entrer.is-live { background: #D01B00; }
+.lv-lien-suite { color: #0B22D6 !important; }
+.lv-invite { background: #FFFFFF; border: 1px dashed #C4CCE0; }
+.lv-atouts > * { background: #FFFFFF; border: 1px solid var(--lv-trait); }
+.lv-atouts svg { color: #0B22D6; }
+.lv-atouts strong { color: #0F1535; }
+.lv-atout-app { background: #0B22D6 !important; }
+.lv-atout-app strong { color: #FFFFFF; }
+.lv-filtres a { background: #FFFFFF; border: 1px solid var(--lv-trait); color: #3A4166 !important; }
+.lv-filtres a:hover { border-color: #B9C2E8; }
+.lv-filtres a.is-active { background: #0B22D6; color: #FFFFFF !important; border-color: #0B22D6; }
+/* Formulaires */
+.lv-panneau { background: #FFFFFF; border: 1px solid var(--lv-trait); box-shadow: 0 1px 3px rgba(15, 21, 53, 0.05); }
+.lv-panneau h1 { color: #0F1535; }
+.lv-field > span, .lv-choix legend { color: #3A4166; }
+.lv-field input, .lv-field select { border: 1px solid #CDD3E3; background: #FFFFFF; color: #0F1535; }
+.lv-field input::placeholder { color: #9AA0B8; }
+.lv-field input:focus, .lv-field select:focus { border-color: #0B22D6; box-shadow: 0 0 0 3px rgba(11, 34, 214, 0.12); }
+.lv-choix label { border: 1px solid #DDE1EC; background: #FFFFFF; }
+.lv-choix label:hover { border-color: #B9C2E8; }
+.lv-choix label:has(input:checked) { border-color: #0B22D6; background: #F5F7FF; }
+.lv-choix strong { color: #0F1535; }
+.lv-options .g-check { color: #1F2648; }
+/* Salle prête, enregistrements, test du matériel */
+.lv-prete-titre { color: #0F1535 !important; }
+.lv-code-grand { background: #F7F8FC; border: 1px dashed #C4CCE0; }
+.lv-code-grand strong { color: #0B22D6; }
+.lv-prete .cv-share .btn-hero-ghost { color: #0F1535; border-color: #CDD3E3; background: #FFFFFF; }
+.lv-ouvrir-app { border: 1px solid #CDD3E3; background: #FFFFFF; color: #0F1535; }
+.lv-replays a { background: #FFFFFF; border: 1px solid var(--lv-trait); }
+.lv-replays a:hover { background: #F7F8FC; }
+.lv-replay-ico { background: #FDECEA; color: #D01B00; }
+.lv-test-video { background: #1B2140; }
+.lv-vumetre { background: #E6E9F2; }
+.lv-reseau.is-bonne { background: #E7F6E3; color: #137000; }
+.lv-reseau.is-moyenne { background: #FFF6E0; color: #7A5200; }
+.lv-reseau.is-faible { background: #FDECEA; color: #A31500; }
+/* Téléphone */
+@media (max-width: 1023px) {
+  .lv-top { background: rgba(255, 255, 255, 0.96); border-bottom: 1px solid var(--lv-trait); }
+  .lv-top-marque { color: #0F1535; }
+  .lv-top-btn { background: #FFFFFF; border: 1px solid var(--lv-trait); color: #0F1535; }
+  .lv-voile { background: rgba(15, 21, 53, 0.35); }
+  .lv-tiroir { background: #FFFFFF; }
+  .lv-tiroir-fermer { background: #F1F3F9; color: #0F1535; }
+  .lv-tabbar { background: rgba(255, 255, 255, 0.97); border-top: 1px solid var(--lv-trait); }
+  .lv-tab { color: #6B7194 !important; }
+  .lv-tab.is-active { color: #0B22D6 !important; }
+  .lv-tab.is-active svg { color: #0B22D6; }
+  .lv-tab-bulle { background: #0B22D6; border-color: #FFFFFF; box-shadow: 0 6px 16px rgba(11, 34, 214, 0.3); }
+}
+@media (max-width: 1023px) { .lv-app { grid-template-rows: auto minmax(0, 1fr); align-content: start; } }
