@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import DocumentOfficiel from "@/components/DocumentOfficiel";
 import PrintButton from "@/components/PrintButton";
+import TelechargerDocument from "@/components/TelechargerDocument";
 import { requireGestion } from "@/lib/session";
 import { getSite } from "@/lib/site";
 
@@ -26,6 +27,7 @@ export default async function Attestation({ params }: Props) {
       <div className="doc-toolbar no-print">
         <Link href={`/gestion/apprenants/${id}`} className="g-back">← Retour à la fiche</Link>
         <PrintButton />
+        <TelechargerDocument cible=".doc-a4" nom="Attestation-CeFoPExD" />
       </div>
       <DocumentOfficiel titre={D.titreAttestation} reference={`Matricule ${a.matricule}`} signatures={D.signaturesAttestation}>
         <p className="doc-text doc-attest">

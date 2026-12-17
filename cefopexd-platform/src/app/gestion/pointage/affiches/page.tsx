@@ -3,6 +3,7 @@ import QRCode from "qrcode";
 import { AlertTriangle, RefreshCw } from "lucide-react";
 import ActionForm from "@/components/forms/ActionForm";
 import PrintButton from "@/components/PrintButton";
+import TelechargerDocument from "@/components/TelechargerDocument";
 import { requireGestion } from "@/lib/session";
 import Onglets from "../Onglets";
 import { renouvelerAffiches } from "../actions";
@@ -68,6 +69,7 @@ export default async function AffichesPage() {
 
       <div className="g-actions no-print">
         <PrintButton label="Imprimer les 3 affiches / Enregistrer en PDF" />
+        <TelechargerDocument cible=".pt-affiche" nom="Affiches-pointage-CeFoPExD" titre="Télécharger les 3 affiches" />
         {toutes.map((x) => x.lien && <TelechargerAffiche key={x.cat} {...x} />)}
       </div>
 

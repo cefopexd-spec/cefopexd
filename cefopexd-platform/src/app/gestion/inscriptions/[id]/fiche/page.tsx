@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import DocumentOfficiel, { DocLigne } from "@/components/DocumentOfficiel";
 import PrintButton from "@/components/PrintButton";
+import TelechargerDocument from "@/components/TelechargerDocument";
 import { requireGestion } from "@/lib/session";
 import { STATUTS_INSCRIPTION } from "@/lib/roles";
 import { getSite } from "@/lib/site";
@@ -33,6 +34,7 @@ export default async function FicheInscription({ params }: Props) {
       <div className="doc-toolbar no-print">
         <Link href={`/gestion/inscriptions/${id}`} className="g-back">← Retour au dossier</Link>
         <PrintButton />
+        <TelechargerDocument cible=".doc-a4" nom="Fiche-inscription-CeFoPExD" />
       </div>
 
       <DocumentOfficiel

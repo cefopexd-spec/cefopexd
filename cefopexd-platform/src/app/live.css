@@ -1378,7 +1378,8 @@
   body:has(.doc-a4, .pt-affiches, .cartes-planche) .g-content { padding: 0 !important; }
   body:has(.pt-affiches) .g-content > :not(.pt-affiches) { display: none !important; }
   .doc-page { display: block !important; gap: 0 !important; }
-  .doc-page > :not(.doc-a4, .cartes-planche) { display: none !important; }
+  .doc-page > :not(.doc-a4, .cartes-planche, .cartes-planches) { display: none !important; }
+  .dl-cache { display: none !important; }
   .doc-a4 { margin: 0 auto !important; box-shadow: none !important; min-height: calc(297mm - 2px) !important; }
 
   /* En-tête officiel des rapports et fiches */
@@ -1479,3 +1480,19 @@
     max-height: 70vh; overflow-y: auto; z-index: 80; }
   .vz-bar .vz-pop-menu.vz-reac { display: flex; flex-wrap: wrap; justify-content: center; }
 }
+
+/* ---------- Téléchargement des documents (A4 / A3, PDF / JPEG / PNG) ---------- */
+.dl-doc { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.dl-doc-choix { display: inline-flex; padding: 3px; gap: 2px; border-radius: 10px; background: #F1F3F9; border: 1px solid #E3E7F0; }
+.dl-doc-choix button { padding: 6px 11px; border: none; border-radius: 8px; background: none; color: #3B4266; font: inherit; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
+.dl-doc-choix button:hover { color: #0B22D6; }
+.dl-doc-choix button.is-on { background: #0B22D6; color: #FFFFFF; box-shadow: 0 1px 3px rgba(11, 34, 214, 0.3); }
+.dl-doc-msg { font-size: 0.8rem; color: #138800; font-weight: 600; }
+.dl-doc-msg.is-ko { color: #B31700; }
+/* Faces cachées, prêtes pour l'export recto-verso */
+.dl-cache { position: absolute; left: -12000px; top: 0; width: 210mm; pointer-events: none; }
+.cartes-planches { display: flex; flex-direction: column; align-items: center; gap: 16px; width: 100%; }
+.doc-toolbar { flex-wrap: wrap; }
+/* Planche de cartes = exactement une feuille A4 : 2 × 5 cartes à la taille réelle (85,6 × 54 mm) */
+.cartes-planche { box-sizing: border-box; height: 297mm; padding: 7.5mm 0; gap: 3mm 8mm; flex-shrink: 0; }
+@media print { .cartes-planche { height: 297mm !important; padding: 7.5mm 0 !important; margin: 0 auto !important; } }

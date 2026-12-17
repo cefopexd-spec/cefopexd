@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import DocumentOfficiel, { DocLigne } from "@/components/DocumentOfficiel";
 import PrintButton from "@/components/PrintButton";
+import TelechargerDocument from "@/components/TelechargerDocument";
 import ActionForm from "@/components/forms/ActionForm";
 import { Field } from "@/components/forms/SupabaseForm";
 import { requireGestion, nomComplet } from "@/lib/session";
@@ -34,6 +35,7 @@ export default async function Recu({ params, searchParams }: Props) {
       <div className="doc-toolbar no-print">
         <Link href="/gestion/paiements" className="g-back">← Paiements</Link>
         <PrintButton label="Imprimer le reçu / PDF" />
+        <TelechargerDocument cible=".doc-a4" nom={`Recu-${p.numero}`} />
       </div>
       {nouveau && <p className="st-succes no-print">Paiement enregistré : reçu n° {p.numero}.</p>}
 

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import PrintButton from "@/components/PrintButton";
+import TelechargerDocument from "@/components/TelechargerDocument";
 import { CarteRecto, CarteVerso } from "@/components/CarteEtudiant";
 import { requireGestion } from "@/lib/session";
 import { getSite } from "@/lib/site";
@@ -30,13 +31,27 @@ export default async function PlanchesCartes({ searchParams }: Props) {
   // Planches de 10 cartes (2 colonnes × 5 lignes)
   const planches: (typeof cartes)[] = [];
   for (let i = 0; i < cartes.length; i += 10) planches.push(cartes.slice(i, i + 10));
-  const verso = face === "verso" && site.carte.afficherVerso;
+  const avecVerso = site.carte.afficherVerso;
+  const verso = face === "verso" && avecVerso;
+  // Une planche, recto ou verso (au verso, chaque ligne est inversée gauche ↔ droite pour tomber au dos de la bonne carte)
+  const planche = (p: (typeof cartes), i: number, auVerso: boolean) => (
+    <div key={`${auVerso ? "v" : "r"}${i}`} className={`cartes-planche ${auVerso ? "is-verso" : "is-recto"}`}>
+      {auVerso
+        ? Array.from({ length: Math.ceil(p.length / 2) }, (_, r) => [p[r * 2 + 1], p[r * 2]]).flat().map((a, j) =>
+            a ? <CarteVerso key={`${a.id}-v`} a={a} site={site} /> : <div key={`vide-${j}`} className="carte-vide" aria-hidden="true" />
+          )
+        : p.map((a) => <CarteRecto key={a.id} a={a} site={site} />)}
+    </div>
+  );
 
   return (
     <div className="doc-page">
       <div className="doc-toolbar no-print">
         <Link href="/gestion/apprenants" className="g-back">← Apprenants</Link>
         <PrintButton label={`Imprimer ${cartes.length} carte(s) — ${verso ? "versos" : "rectos"}`} />
+      </div>
+      <div className="doc-toolbar no-print">
+        {cartes.length > 0 && <TelechargerDocument cible=".cartes-planche.is-recto" verso={avecVerso ? ".cartes-planche.is-verso" : undefined} nom="Cartes-etudiants-CeFoPExD" />}
       </div>
 
       <form className="g-filtres no-print" method="get">
@@ -71,16 +86,9 @@ export default async function PlanchesCartes({ searchParams }: Props) {
       {cartes.length === 0 && <p className="g-empty no-print">Aucun apprenant ne correspond à ces critères.</p>}
       {verso && <p className="g-hint no-print">Imprimez d&#39;abord les rectos, retournez les feuilles, puis imprimez les versos : l&#39;ordre des colonnes est inversé pour tomber au dos de chaque carte.</p>}
 
-      {planches.map((p, i) => (
-        <div key={i} className="cartes-planche">
-          {verso
-            ? // Au verso, chaque ligne est inversée (gauche ↔ droite) pour tomber au dos de la bonne carte
-              Array.from({ length: Math.ceil(p.length / 2) }, (_, r) => [p[r * 2 + 1], p[r * 2]]).flat().map((a, j) =>
-                a ? <CarteVerso key={`${a.id}-v`} a={a} site={site} /> : <div key={`vide-${j}`} className="carte-vide" aria-hidden="true" />
-              )
-            : p.map((a) => <CarteRecto key={a.id} a={a} site={site} />)}
-        </div>
-      ))}
+      <div className="cartes-planches">{planches.map((p, i) => planche(p, i, verso))}</div>
+      {/* L'autre face, hors écran : pour le téléchargement recto-verso */}
+      {avecVerso && <div className="dl-cache" aria-hidden="true">{planches.map((p, i) => planche(p, i, !verso))}</div>}
     </div>
   );
 }

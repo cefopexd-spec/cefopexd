@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import PrintButton from "@/components/PrintButton";
+import TelechargerDocument from "@/components/TelechargerDocument";
 import { CarteRecto, CarteVerso } from "@/components/CarteEtudiant";
 import { requireGestion } from "@/lib/session";
 import { getSite } from "@/lib/site";
@@ -26,6 +27,7 @@ export default async function CarteApprenant({ params }: Props) {
       <div className="doc-toolbar no-print">
         <Link href={`/gestion/apprenants/${id}`} className="g-back">← Retour à la fiche</Link>
         <PrintButton label="Imprimer la carte / PDF" />
+        <TelechargerDocument cible=".cartes-planche" nom="Carte-etudiant-CeFoPExD" />
       </div>
       {!a.photo && (
         <p className="g-alert no-print">Aucune photo pour cet apprenant : ajoutez-la depuis sa fiche (« Photo de la carte »), puis rechargez cette page.</p>
