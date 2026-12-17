@@ -1000,3 +1000,10 @@
 .jr-hl{display:inline-flex;align-items:center;gap:3px;margin-left:.35rem;padding:1px 6px;border-radius:999px;background:#FFF4DB;color:#8A5A00;font-size:.72rem;font-weight:700}
 .pt-securite summary{cursor:pointer;display:flex;align-items:center;gap:.45rem;font-weight:700;color:#8A2A00}
 .pt-securite p{margin:.7rem 0;font-size:.9rem;color:#4A5275;line-height:1.5}
+.lv-lien-complet{display:flex;flex-direction:column;gap:4px;width:100%;padding:10px 14px;border-radius:12px;background:#EEF1FF;border:1px dashed #9AA6F5;text-align:left}
+.lv-lien-complet span{font-size:.75rem;font-weight:700;color:#4A5275;text-transform:uppercase;letter-spacing:.04em}
+.lv-lien-complet code{font-size:.92rem;color:#0B22D6;word-break:break-all;background:none}
+.lv-diffuser{width:100%;text-align:left;border:1px solid #E3E7F5;border-radius:14px;padding:12px 14px;background:#fff}
+.lv-diffuser summary{cursor:pointer;display:flex;align-items:center;gap:8px;font-weight:700;color:#050B47}
+.lv-diffuser .lv-form{margin-top:12px}
+.lv-discussions{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px;max-height:220px;overflow:auto}

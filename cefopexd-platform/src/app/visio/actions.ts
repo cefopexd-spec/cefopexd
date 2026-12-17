@@ -1,8 +1,11 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { emailsDesPublics, envoyerEmail } from "@/lib/email";
 import { getSession, nomComplet, roleActif } from "@/lib/session";
-import { ROLES_PERSONNEL } from "@/lib/roles";
+import { PUBLICS_LIVE, ROLES_PERSONNEL } from "@/lib/roles";
+import { texteDuree } from "@/lib/recurrence";
 
 type Etat = { erreur?: string; ok?: string };
 const t = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
@@ -44,4 +47,58 @@ export async function rejoindreParCode(_: Etat, fd: FormData): Promise<Etat> {
   const { data: id } = await supabase.rpc("session_par_code", { p_code: code });
   if (!id) return { erreur: "Aucune réunion ne correspond à ce code. Vérifiez-le auprès de l'organisateur." };
   redirect(`/classe/${id}/salle`);
+}
+
+/* =============================================
+   ENVOYER L'INVITATION (après la création de la réunion)
+   - espaces du site : apprenants, professeurs, personnel, administration (notification)
+   - e-mail : publics cochés et adresses saisies
+   - CeFoPExD Chat : discussions et groupes choisis
+   ============================================= */
+export async function diffuserInvitation(_: Etat, fd: FormData): Promise<Etat> {
+  const { supabase, user, profil } = await getSession();
+  if (!user || !roleActif(profil)) return { erreur: "Connectez-vous avec un compte validé." };
+  const id = t(fd, "id");
+  const { data: s } = await supabase.from("sessions_live").select("id, titre, code, publics, debut, duree_min, acces").eq("id", id).maybeSingle();
+  if (!s?.code) return { erreur: "Réunion introuvable." };
+  const publics = fd.getAll("publics").map(String).filter((p) => PUBLICS_LIVE.some((x) => x.value === p));
+  const conversations = fd.getAll("conversations").map(String).filter(Boolean).slice(0, 50);
+  const externes = [...new Set(t(fd, "emails").split(/[\s,;]+/).map((e) => e.toLowerCase()).filter((e) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)))].slice(0, 200);
+  if (!publics.length && !conversations.length && !externes.length) return { erreur: "Cochez au moins un espace, une discussion ou saisissez une adresse e-mail." };
+
+  const lien = `/visio/rejoindre?code=${s.code}`;
+  const quand = new Date(s.debut).toLocaleString("fr-FR", { dateStyle: "full", timeStyle: "short", timeZone: "Africa/Lome" });
+  const texte = [
+    `${nomComplet(profil)} vous invite à « ${s.titre} » sur CeFoPExD Live.`,
+    `Quand : ${quand} (heure de Lomé) · ${texteDuree(s.duree_min)}`,
+    `Code de la réunion : ${s.code}`,
+  ].join("\n");
+  const bilan: string[] = [];
+
+  // Espaces du site : la base prévient chaque personne concernée (notification avec le lien)
+  if (publics.length) {
+    const tous = [...new Set([...(s.publics as string[] ?? []), ...publics])];
+    const { error } = await supabase.from("sessions_live").update({ publics: tous }).eq("id", s.id);
+    if (error) return { erreur: error.message };
+    bilan.push(`espaces prévenus : ${PUBLICS_LIVE.filter((p) => publics.includes(p.value)).map((p) => p.label).join(", ")}`);
+  }
+
+  // Discussions de CeFoPExD Chat
+  if (conversations.length) {
+    const { error } = await supabase.from("chat_messages").insert(conversations.map((c) => ({
+      conversation_id: c, auteur_id: user.id, type: "texte", contenu: `${texte}\nRejoindre : ${lien}`, lien,
+    })));
+    if (error) return { erreur: `Envoi dans le chat impossible : ${error.message}` };
+    bilan.push(`${conversations.length} discussion(s) du chat`);
+  }
+
+  // E-mails
+  const mails = [...(fd.get("email_publics") === "on" && publics.length ? await emailsDesPublics(publics) : []), ...externes]
+    .filter((m) => m && m.toLowerCase() !== (user.email ?? "").toLowerCase());
+  if (mails.length) {
+    const n = await envoyerEmail([...new Set(mails)], `Invitation CeFoPExD Live : ${s.titre}`, texte, lien);
+    bilan.push(`${n || mails.length} e-mail(s)`);
+  }
+  revalidatePath(`/visio/prete/${s.id}`);
+  return { ok: `Invitation envoyée — ${bilan.join(" · ")}.` };
 }
