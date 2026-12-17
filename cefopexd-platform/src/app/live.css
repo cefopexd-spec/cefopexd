@@ -1007,3 +1007,5 @@
 .lv-diffuser summary{cursor:pointer;display:flex;align-items:center;gap:8px;font-weight:700;color:#050B47}
 .lv-diffuser .lv-form{margin-top:12px}
 .lv-discussions{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px;max-height:220px;overflow:auto}
+.pt-borne-hl{display:flex;align-items:center;gap:.6rem;margin:0 auto 12px;max-width:1200px;padding:.7rem 1rem;border-radius:12px;background:#FFF4DB;color:#6B4500;font-weight:600}
+.pt-borne-hl svg{flex:none;color:#C27C00}

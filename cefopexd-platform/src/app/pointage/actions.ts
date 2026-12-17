@@ -84,3 +84,13 @@ export async function pointerBadge(code: string): Promise<Reponse> {
   if (error) return { erreur: messageErreur(error) };
   return { ok: data as ResultatPointage };
 }
+
+/* Passage lu par la borne sans Internet, envoyé au retour de la connexion (à l'heure du passage) */
+export async function pointerBadgeDiffere(id: string, code: string, moment: string): Promise<Reponse> {
+  const { supabase, user } = await getSession();
+  if (!user) return { erreur: "Session de la borne expirée : reconnectez-vous.", attendre: true };
+  if (!/^[0-9a-f-]{36}$/i.test(id) || Number.isNaN(Date.parse(moment))) return { erreur: "Passage illisible." };
+  const { data, error } = await supabase.rpc("pointer_badge_differe", { p_id: id, p_code: code, p_moment: moment });
+  if (error) return { erreur: messageErreur(error) };
+  return { ok: data as ResultatPointage };
+}

@@ -2,12 +2,18 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
-import { BadgeCheck, Expand, QrCode, ScanFace } from "lucide-react";
+import { BadgeCheck, CloudOff, Expand, QrCode, ScanFace, WifiOff } from "lucide-react";
 import CodeQR from "@/components/qr/CodeQR";
 import ScanneurQR from "@/components/qr/ScanneurQR";
 import { createClient } from "@/lib/supabase/client";
 import ResultatPointageCarte from "../ResultatPointage";
-import { jetonBorne, pointerBadge, type ResultatPointage } from "../actions";
+import { jetonBorne, pointerBadge, pointerBadgeDiffere, type ResultatPointage } from "../actions";
+
+/* Passages lus sans Internet, gardés sur la borne jusqu'au retour de la connexion */
+type PassageLocal = { id: string; code: string; moment: string; nom: string };
+const CLE_FILE = "cefopexd.borne.file";
+const lireFile = (): PassageLocal[] => { try { return JSON.parse(localStorage.getItem(CLE_FILE) || "[]"); } catch { return []; } };
+const ecrireFile = (f: PassageLocal[]) => { try { localStorage.setItem(CLE_FILE, JSON.stringify(f.slice(-2000))); } catch { /* stockage plein */ } };
 
 export type Passage = { id: string; profil_id: string | null; apprenant_id: string | null; arrivee: string | null; depart: string | null; retard_min: number; updated_at: string };
 
@@ -25,19 +31,67 @@ export default function Borne({ noms, initiaux, jour }: { noms: Record<string, s
   const [erreur, setErreur] = useState("");
   const [maintenant, setMaintenant] = useState(() => new Date());
   const [passages, setPassages] = useState<Passage[]>(initiaux);
-  const [dernier, setDernier] = useState<{ r?: ResultatPointage; erreur?: string } | null>(null);
+  const [dernier, setDernier] = useState<{ r?: ResultatPointage; erreur?: string; horsLigne?: { nom: string; heure: string } } | null>(null);
+  const [horsLigne, setHorsLigne] = useState(false);
+  const [file, setFile] = useState(0);
   const [origine, setOrigine] = useState("");
   const effacer = useRef(0);
 
-  useEffect(() => setOrigine(window.location.origin), []);
+  useEffect(() => { Promise.resolve().then(() => { setOrigine(window.location.origin); setFile(lireFile().length); }); }, []);
+
+  // Envoi des passages gardés sans Internet (au retour de la connexion, puis toutes les 30 s)
+  useEffect(() => {
+    let enCours = false;
+    const envoyer = async () => {
+      if (enCours || !navigator.onLine) return;
+      const f = lireFile();
+      if (!f.length) return;
+      enCours = true;
+      try {
+        for (const p of f) {
+          let r;
+          try { r = await pointerBadgeDiffere(p.id, p.code, p.moment); } catch { break; }
+          if (r.attendre) break;
+          ecrireFile(lireFile().filter((x) => x.id !== p.id)); // envoyé (ou refusé définitivement)
+        }
+      } finally {
+        enCours = false;
+        setFile(lireFile().length);
+      }
+    };
+    envoyer();
+    const t = window.setInterval(envoyer, 30000);
+    window.addEventListener("online", envoyer);
+    return () => { window.clearInterval(t); window.removeEventListener("online", envoyer); };
+  }, []);
+
+  // État de la connexion
+  useEffect(() => {
+    const maj = () => { if (!navigator.onLine) { setHorsLigne(true); setMode("badge"); } else setHorsLigne(false); };
+    window.addEventListener("online", maj);
+    window.addEventListener("offline", maj);
+    return () => { window.removeEventListener("online", maj); window.removeEventListener("offline", maj); };
+  }, []);
 
   // Jeton renouvelé à chaque fin de fenêtre
   useEffect(() => {
     let minuteur = 0;
     let arrete = false;
     const charger = async () => {
-      const r = await jetonBorne();
+      let r: Awaited<ReturnType<typeof jetonBorne>>;
+      try {
+        r = await jetonBorne();
+      } catch {
+        // Internet coupé : le QR tournant ne peut pas être créé, la borne passe en lecture des badges
+        if (arrete) return;
+        setHorsLigne(true);
+        setMode("badge");
+        setErreur("Pas de connexion Internet.");
+        minuteur = window.setTimeout(charger, 15000);
+        return;
+      }
       if (arrete) return;
+      setHorsLigne(false);
       if (r.erreur || !r.jeton) {
         setErreur(r.erreur ?? "Jeton indisponible.");
         minuteur = window.setTimeout(charger, 10000);
@@ -82,12 +136,26 @@ export default function Borne({ noms, initiaux, jour }: { noms: Record<string, s
   }, [jour]);
 
   const lireBadge = useCallback(async (code: string) => {
-    const r = await pointerBadge(code);
-    setDernier(r.ok ? { r: r.ok } : { erreur: r.erreur });
-    navigator.vibrate?.(r.ok ? 80 : [200, 80, 200]);
+    const garder = () => {
+      // Sans Internet : le passage est gardé avec son heure exacte
+      if (!code.startsWith("CFX1.")) { setDernier({ erreur: "Badge non reconnu." }); return; }
+      const moment = new Date();
+      const nom = noms[code.split(".")[2] ?? ""] || "Membre du centre";
+      ecrireFile([...lireFile(), { id: crypto.randomUUID(), code, moment: moment.toISOString(), nom }]);
+      setFile(lireFile().length);
+      setHorsLigne(true);
+      setDernier({ horsLigne: { nom, heure: moment.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit", timeZone: "Africa/Lome" }) } });
+    };
+    let r: Awaited<ReturnType<typeof pointerBadge>> | null = null;
+    if (navigator.onLine) {
+      try { r = await pointerBadge(code); } catch { r = null; }
+    }
+    if (r) setDernier(r.ok ? { r: r.ok } : { erreur: r.erreur });
+    else garder();
+    navigator.vibrate?.(!r || r.ok ? 80 : [200, 80, 200]);
     window.clearTimeout(effacer.current);
     effacer.current = window.setTimeout(() => setDernier(null), 6000);
-  }, []);
+  }, [noms]);
 
   const stats = useMemo(() => ({
     arrivees: passages.filter((p) => p.arrivee).length,
@@ -117,6 +185,15 @@ export default function Borne({ noms, initiaux, jour }: { noms: Record<string, s
         </div>
       </header>
 
+      {(horsLigne || file > 0) && (
+        <div className="pt-borne-hl" role="status">
+          {horsLigne ? <WifiOff size={18} /> : <CloudOff size={18} />}
+          <span>
+            {horsLigne ? "Pas d'Internet : présentez votre badge (ou scannez l'affiche avec votre téléphone). Les passages sont gardés sur la borne." : "Connexion revenue : envoi des passages gardés…"}
+            {file > 0 && <b> {file} passage{file > 1 ? "s" : ""} en attente d&#39;envoi.</b>}
+          </span>
+        </div>
+      )}
       <div className="pt-borne-body">
         <section className="pt-borne-stage">
           {mode === "qr" ? (
@@ -134,7 +211,13 @@ export default function Borne({ noms, initiaux, jour }: { noms: Record<string, s
               <h1>Présentez votre badge</h1>
               <p>Placez le QR code de votre badge devant la caméra.</p>
               <div className="pt-borne-cam"><ScanneurQR onCode={lireBadge} face="user" pause={4000} /></div>
-              {dernier && <ResultatPointageCarte r={dernier.r} erreur={dernier.erreur} />}
+              {dernier?.horsLigne ? (
+                <div className="pt-result is-offline is-compact" role="status">
+                  <WifiOff size={26} />
+                  <strong>{dernier.horsLigne.nom} — passage à {dernier.horsLigne.heure}</strong>
+                  <p>Gardé sur la borne (pas d&#39;Internet) : il sera envoyé automatiquement au retour de la connexion.</p>
+                </div>
+              ) : dernier && <ResultatPointageCarte r={dernier.r} erreur={dernier.erreur} />}
             </>
           )}
         </section>
