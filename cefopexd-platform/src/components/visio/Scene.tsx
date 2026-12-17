@@ -19,7 +19,7 @@ function EtatConnexion() {
 import {
   Camera, ChevronLeft, Globe2, ChevronRight, Circle, Copy, Download, ImageUp, Type, FileText, Hand, Hourglass, Info, LayoutGrid, LogOut, Maximize, Megaphone, MessageSquare, MessageSquareOff,
   Mic, MicOff, MonitorUp, MoreVertical, PhoneOff, Presentation, Settings, ShieldCheck, Smile, Square, Users, VideoOff, X,
-  LayoutDashboard, PanelBottom, PanelLeft, PanelRight, PanelTop, Check, Lock, Pin,
+  LayoutDashboard, PanelBottom, PanelLeft, PanelRight, PanelTop, Check, Lock, Pin, Loader2,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { ouvrirAuxInvites } from "@/app/visio/actions";
@@ -59,8 +59,8 @@ const CLE_AFFICHAGE = "cefolive-affichage";
    discussion publique et privée, documents, mains levées, réactions, demandes,
    modération complète par clic droit sur chaque participant.
    ============================================= */
-export default function Scene({ infos, role, chatActif, options }: {
-  infos: InfosSalle; role: string; chatActif: boolean;
+export default function Scene({ infos, role, chatActif, options, surTerminee }: {
+  infos: InfosSalle; role: string; chatActif: boolean; surTerminee?: () => void;
   options?: { attente: boolean; parole: boolean; ecranTous?: boolean };
 }) {
   const room = useRoomContext();
@@ -348,7 +348,7 @@ export default function Scene({ infos, role, chatActif, options }: {
       notifier("Enregistrement impossible sur cet appareil.");
     }
   };
-  useEffect(() => () => enregLocal.current?.arreter(), []);
+  useEffect(() => () => { void enregLocal.current?.arreter(); }, []);
 
   const basculerEnregistrement = async () => {
     const res = await fetch("/api/livekit/enregistrement", {
@@ -358,11 +358,35 @@ export default function Scene({ infos, role, chatActif, options }: {
     const r = (await res.json().catch(() => ({}))) as { erreur?: string };
     notifier(res.ok ? (enregistrement ? "Enregistrement arrêté : le replay sera disponible sur la page de la session." : "Enregistrement démarré.") : r.erreur ?? "Enregistrement impossible.");
   };
-  const terminerPourTous = async () => {
-    if (!window.confirm("Terminer la session pour tous les participants ?")) return;
-    if (await moderer("terminer")) room.disconnect();
+  /* Avant de partir : l'enregistrement en cours est arrêté et la vidéo enregistrée sur cet appareil */
+  const finirEnregistrementLocal = async () => {
+    if (!enregLocal.current) return;
+    notifier("Enregistrement de la vidéo sur cet appareil…");
+    await enregLocal.current.arreter();
+  };
+  // Fermer l'onglet pendant un enregistrement : le navigateur demande confirmation
+  useEffect(() => {
+    if (!enregLocalActif) return;
+    const avertir = (e: BeforeUnloadEvent) => { e.preventDefault(); e.returnValue = ""; };
+    window.addEventListener("beforeunload", avertir);
+    return () => window.removeEventListener("beforeunload", avertir);
+  }, [enregLocalActif]);
+  const [confirmFin, setConfirmFin] = useState(false);
+  const [finEnCours, setFinEnCours] = useState(false);
+  const terminerPourTous = async (definitif: boolean) => {
+    setFinEnCours(true);
+    await finirEnregistrementLocal();
+    if (enregistrement) await fetch("/api/livekit/enregistrement", {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ session: infos.id, action: "arreter" }),
+    }).catch(() => {});
+    surTerminee?.();
+    const ok = await moderer("terminer", undefined, definitif ? { valeur: "definitif" } : {});
+    setFinEnCours(false);
+    setConfirmFin(false);
+    if (ok) room.disconnect();
   };
   const quitter = async () => {
+    await finirEnregistrementLocal();
     if (infos.mode === "appel") {
       const restants = participants.filter((p) => p.identity !== moi.identity).length;
       if (restants === 0) await createClient().from("appels").update({ statut: "termine" }).eq("id", infos.id);
@@ -700,9 +724,34 @@ export default function Scene({ infos, role, chatActif, options }: {
             </div>
             <div className="vz-bar-group">
               <button type="button" className="vz-btn is-leave" onClick={quitter}><LogOut size={20} /><span>Quitter</span></button>
-              {animateur && session && <button type="button" className="vz-btn is-end" onClick={terminerPourTous}><PhoneOff size={20} /><span>Terminer</span></button>}
+              {animateur && session && <button type="button" className="vz-btn is-end" onClick={() => setConfirmFin(true)}><PhoneOff size={20} /><span>Terminer</span></button>}
             </div>
           </footer>
+
+          {confirmFin && (
+            <div className="lv-fin" role="dialog" aria-modal="true" aria-label="Terminer la réunion">
+              <div className="lv-fin-carte">
+                <span className="lv-fin-ico"><PhoneOff size={24} /></span>
+                <h2>Terminer la réunion pour tout le monde ?</h2>
+                <p>Tous les participants quittent la salle et ne peuvent plus revenir.</p>
+                {(enregLocalActif || enregistrement) && (
+                  <p className="lv-fin-note"><Download size={15} /> {enregLocalActif ? "Votre enregistrement est arrêté et la vidéo est enregistrée sur cet appareil (dossier Téléchargements)." : "L'enregistrement sur le serveur est arrêté : le replay sera disponible sur la page de la réunion."}</p>
+                )}
+                <div className="lv-fin-actions">
+                  <button type="button" className="lv-fin-btn is-rouge" disabled={finEnCours} onClick={() => terminerPourTous(true)}>
+                    {finEnCours ? <Loader2 size={16} className="spin" /> : <PhoneOff size={16} />} Terminer définitivement
+                  </button>
+                  {infos.repetee && (
+                    <button type="button" className="lv-fin-btn" disabled={finEnCours} onClick={() => terminerPourTous(false)}>
+                      Terminer la séance d&#39;aujourd&#39;hui seulement
+                    </button>
+                  )}
+                  <button type="button" className="lv-fin-btn is-neutre" disabled={finEnCours} onClick={() => setConfirmFin(false)}>Annuler</button>
+                </div>
+                {infos.repetee && <small>« Définitivement » annule aussi les séances des jours suivants.</small>}
+              </div>
+            </div>
+          )}
 
           {menuCtx && <MenuParticipant participant={menuCtx.p} x={menuCtx.x} y={menuCtx.y} fermer={() => setMenuCtx(null)} />}
 

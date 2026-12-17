@@ -17,7 +17,7 @@ type Props = { params: Promise<{ id: string }> };
 export default async function SalleSessionPage({ params }: Props) {
   const { id } = await params;
   const { supabase, user, profil } = await getSession();
-  const { data: s } = await supabase.from("sessions_live").select("id, titre, acces, code, protege, invites_coordonnees").eq("id", id).maybeSingle();
+  const { data: s } = await supabase.from("sessions_live").select("id, titre, acces, code, protege, invites_coordonnees, jours_semaine, repetition_fin").eq("id", id).maybeSingle();
   if (!s) {
     // Réunion réservée aux membres ou au personnel : on explique clairement comment entrer
     const { data: r } = await (adminClient() ?? supabase).from("sessions_live").select("titre, acces, statut").eq("id", id).maybeSingle();
@@ -50,7 +50,7 @@ export default async function SalleSessionPage({ params }: Props) {
   return (
     <div className="vz-page">
       <Salle infos={{ mode: "session", id: s.id, titre: s.titre, nom: membre ? nomComplet(profil) || profil!.pseudo : "", membre, retour: `/classe/${s.id}`,
-        code: s.code, publique: s.acces === "public", protege: !!s.protege, coordonnees: s.invites_coordonnees !== false, animateur: acces === "animateur" }} />
+        code: s.code, publique: s.acces === "public", protege: !!s.protege, coordonnees: s.invites_coordonnees !== false, animateur: acces === "animateur", repetee: (s.jours_semaine?.length ?? 0) > 0 && !!s.repetition_fin }} />
     </div>
   );
 }

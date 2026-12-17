@@ -9,7 +9,7 @@ import { Track, type Room } from "livekit-client";
    puis remet la vidéo à l'arrêt pour l'enregistrer sur l'appareil.
    ============================================= */
 export type VideoPrete = { blob: Blob; nom: string; url: string };
-export type EnregistreurLocal = { arreter: () => void };
+export type EnregistreurLocal = { arreter: () => Promise<void> };
 
 export const enregistrementLocalPossible = () =>
   typeof window !== "undefined" && typeof MediaRecorder !== "undefined" && typeof HTMLCanvasElement !== "undefined" && "captureStream" in HTMLCanvasElement.prototype;
@@ -153,7 +153,10 @@ export function demarrerEnregistrementLocal(opts: { room: Room; titre: string; s
   const enreg = new MediaRecorder(flux, { ...(type ? { mimeType: type } : {}), videoBitsPerSecond: petit ? 1_800_000 : 3_000_000, audioBitsPerSecond: 128_000 });
   const morceaux: Blob[] = [];
   enreg.ondataavailable = (e) => { if (e.data.size) morceaux.push(e.data); };
+  let finie: () => void = () => {};
+  const termine = new Promise<void>((ok) => { finie = ok; });
   enreg.onstop = () => {
+    window.setTimeout(() => finie(), 0);
     window.clearInterval(image);
     window.clearInterval(sons);
     flux.getTracks().forEach((t) => t.stop());
@@ -166,7 +169,7 @@ export function demarrerEnregistrementLocal(opts: { room: Room; titre: string; s
     opts.surFin({ blob, nom: `CeFoPExD-Live-${titre}-${jour}.${ext}`, url: URL.createObjectURL(blob) });
   };
   enreg.start(1000);
-  return { arreter: () => { if (enreg.state !== "inactive") enreg.stop(); } };
+  return { arreter: () => { if (enreg.state !== "inactive") enreg.stop(); else finie(); return termine; } };
 }
 
 /* Remet la vidéo à l'appareil : téléchargement (PC, Mac, Android) ou « Enregistrer la vidéo » (iPhone, iPad) */

@@ -4,6 +4,7 @@ import "@livekit/components-styles";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { LiveKitRoom, PreJoin, type LocalUserChoices } from "@livekit/components-react";
+import { DisconnectReason } from "livekit-client";
 import { AlertTriangle, Loader2, PhoneOff, RotateCcw } from "lucide-react";
 
 /* Identifiant de cet appareil : le même compte peut être connecté sur le téléphone et l'ordinateur à la fois */
@@ -37,6 +38,7 @@ export type InfosSalle = {
   protege?: boolean;    // mot de passe demandé
   coordonnees?: boolean;// e-mail ou téléphone exigé des invités
   animateur?: boolean;  // l'animateur n'a ni formulaire ni mot de passe
+  repetee?: boolean;    // réunion sur plusieurs jours
 };
 type Identite = { prenom: string; nomFamille: string; email: string; telephone: string; motDePasse: string };
 type Reponse = {
@@ -60,6 +62,8 @@ export default function Salle({ infos, directement = false, onFin }: { infos: In
   const [ident, setIdent] = useState<Identite>({ prenom: "", nomFamille: "", email: "", telephone: "", motDePasse: "" });
   const [erreurForm, setErreurForm] = useState("");
   const [erreur, setErreur] = useState("");
+  const [terminee, setTerminee] = useState(false);
+  const termineeRef = useRef(false);
   const [acces, setAcces] = useState<Reponse | null>(null);
   const [choix, setChoix] = useState<LocalUserChoices | null>(null);
 
@@ -175,9 +179,10 @@ export default function Salle({ infos, directement = false, onFin }: { infos: In
     return (
       <div className="vz-etat">
         <PhoneOff size={36} />
-        <p>{infos.mode === "appel" ? "Appel terminé." : "Vous avez quitté la salle."}</p>
+        <p>{infos.mode === "appel" ? "Appel terminé." : terminee ? "La réunion est terminée. Merci de votre participation." : "Vous avez quitté la salle."}</p>
+        {terminee && infos.mode === "session" && <p className="vz-etat-aide">Les enregistrements faits sur cet appareil sont dans le dossier Téléchargements.</p>}
         <div className="g-actions">
-          {infos.mode === "session" && <button type="button" className="btn-hero-primary btn-sm" onClick={() => rejoindre(choix ?? undefined)}><RotateCcw size={15} /> Revenir dans la salle</button>}
+          {infos.mode === "session" && !terminee && <button type="button" className="btn-hero-primary btn-sm" onClick={() => rejoindre(choix ?? undefined)}><RotateCcw size={15} /> Revenir dans la salle</button>}
           <Link href={infos.retour} className="btn-hero-ghost btn-sm">Retour</Link>
         </div>
       </div>
@@ -196,7 +201,9 @@ export default function Salle({ infos, directement = false, onFin }: { infos: In
       video={peutParler && !o?.attente && (choix?.videoEnabled ?? !!infos.video) && (acces.role === "animateur" || infos.mode === "appel" || o?.camera !== false)
         ? (choix?.videoDeviceId ? { deviceId: choix.videoDeviceId } : true) : false}
       options={{ adaptiveStream: true, dynacast: true, disconnectOnPageLeave: true }}
-      onDisconnected={() => {
+      onDisconnected={(raison) => {
+        // Salle fermée par l'organisateur (ou par moi avec « Terminer ») : pas de retour possible
+        if (termineeRef.current || raison === DisconnectReason.ROOM_DELETED) setTerminee(true);
         setPhase("fin");
         onFin?.();
       }}
@@ -207,7 +214,7 @@ export default function Salle({ infos, directement = false, onFin }: { infos: In
       data-lk-theme="default"
       className="vz-room"
     >
-      <Scene infos={infos} role={acces.role ?? "participant"} chatActif={infos.mode === "appel" || acces.role === "animateur" || !!o?.chat} options={o} />
+      <Scene surTerminee={() => { termineeRef.current = true; }} infos={infos} role={acces.role ?? "participant"} chatActif={infos.mode === "appel" || acces.role === "animateur" || !!o?.chat} options={o} />
     </LiveKitRoom>
   );
 }

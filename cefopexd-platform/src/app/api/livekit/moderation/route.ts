@@ -229,8 +229,14 @@ export async function POST(req: NextRequest) {
         await majMeta({ ecranTous: oui });
         break;
       case "terminer": {
-        const suite = estRepetee(s) && !!occurrence(s, Date.now() + 60 * 1000);
-        await supabase.from("sessions_live").update({ statut: suite ? "programmee" : "terminee", fin_reel: new Date().toISOString(), ...(suite ? { debut_reel: null } : {}) }).eq("id", s.id);
+        // « definitif » : la réunion est close pour de bon (les séances suivantes sont annulées)
+        const definitif = valeur === "definitif";
+        const suite = !definitif && estRepetee(s) && !!occurrence(s, Date.now() + 60 * 1000);
+        const aujourdhui = new Date().toLocaleDateString("sv-SE", { timeZone: "Africa/Lome" });
+        await supabase.from("sessions_live").update({
+          statut: suite ? "programmee" : "terminee", fin_reel: new Date().toISOString(),
+          ...(suite ? { debut_reel: null } : {}), ...(definitif && estRepetee(s) ? { repetition_fin: aujourdhui } : {}),
+        }).eq("id", s.id);
         await salles.deleteRoom(s.salle).catch(() => {});
         break;
       }
