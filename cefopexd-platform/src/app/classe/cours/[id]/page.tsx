@@ -15,14 +15,14 @@ import {
   type AccesCours, type Cours, type Devoir, type OngletCours, type QuestionForum, type Quiz, type Rendu, type Ressource, type Tentative,
 } from "@/lib/campus";
 import BarreClasse from "../../BarreClasse";
-import { CarteSession, SELECT_SESSION, type SessionResume } from "../../page";
+import { CarteSession, SELECT_SESSION, type SessionResume } from "../../Cartes";
 import { instant } from "@/app/visio/CarteLive";
 import {
   basculerPublication, basculerQuiz, gererQuestion, noterRendu, supprimerCours, supprimerDevoir, supprimerRessource,
 } from "../actions";
 import { AjouterContenu, EditeurQuiz, FormQuestion, LecteurCours, NouveauDevoir, PasserQuiz, RendreDevoir } from "./Outils";
 
-type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ onglet?: string; r?: string; devoir?: string; quiz?: string; modifier?: string }> };
+type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ onglet?: string; r?: string; devoir?: string; quiz?: string; modifier?: string; vue?: string }> };
 
 export async function generateMetadata({ params }: Props) {
   const { id } = await params;
@@ -48,12 +48,16 @@ export default async function CoursPage({ params, searchParams }: Props) {
   const cours = brut as unknown as Cours | null;
   const droit = droitBrut as AccesCours | null;
   if (!cours || !droit) notFound();
-  const enseignant = droit === "enseignant";
+  // Le professeur peut voir son cours exactement comme ses étudiants (?vue=etudiant)
+  const proprietaire = droit === "enseignant";
+  const apercu = proprietaire && q.vue === "etudiant";
+  const enseignant = proprietaire && !apercu;
   const etudiant = droit === "etudiant";
 
   const onglets: { cle: OngletCours; label: string }[] = [...ONGLETS_COURS, ...(enseignant ? [{ cle: "suivi" as const, label: "Suivi des étudiants" }] : [])];
   const onglet = (onglets.find((o) => o.cle === q.onglet)?.cle ?? "contenus") as OngletCours;
-  const base = `/classe/cours/${id}`;
+  // Préfixe des liens internes (garde l'aperçu étudiant d'un onglet à l'autre)
+  const base = `/classe/cours/${id}${apercu ? "?vue=etudiant&" : "?"}`;
 
   const [ressources, devoirs, rendus, quizs, tentatives, questions, sessions] = await Promise.all([
     supabase.from("cours_ressources").select("*").eq("cours_id", id).order("chapitre", { nullsFirst: true }).order("ordre").order("created_at"),
@@ -88,10 +92,12 @@ export default async function CoursPage({ params, searchParams }: Props) {
   return (
     <>
       <BarreClasse retour="/classe" titre="CeFoPExD Campus">
+        {proprietaire && <Link href={apercu ? `/classe/cours/${id}` : `/classe/cours/${id}?vue=etudiant`}><Eye size={15} /> {apercu ? "Revenir à l'espace professeur" : "Voir comme un étudiant"}</Link>}
         {enseignant && <Link href={`/classe/cours/nouveau?id=${id}`}><Pencil size={15} /> Modifier</Link>}
         {enseignant && <Link href={`/classe/programmer?type=cours&cours=${id}`} className="btn-hero-red btn-sm"><CalendarPlus size={15} /> Programmer un direct</Link>}
       </BarreClasse>
       <main className="cv-main">
+        {apercu && <div className="cp-apercu"><Eye size={17} /> Aperçu étudiant : voici votre cours tel que le voient vos étudiants. <Link href={`/classe/cours/${id}`}>Revenir à l&#39;espace professeur</Link></div>}
         <section className="cp-entete" style={{ ["--cp" as string]: cours.couleur }}>
           <div className="cp-entete-texte">
             <span className="cp-kicker"><GraduationCap size={15} /> {cours.filieres?.nom ?? "Toutes filières"}{cours.matieres?.nom ? ` · ${cours.matieres.nom}` : ""}{cours.niveau ? ` · ${cours.niveau}` : ""}</span>
@@ -103,7 +109,7 @@ export default async function CoursPage({ params, searchParams }: Props) {
             <div><strong>{R.length}</strong><span>contenus</span></div>
             <div><strong>{D.length}</strong><span>devoirs</span></div>
             <div><strong>{Q.filter((x) => enseignant || x.publie).length}</strong><span>quiz</span></div>
-            {directs.length > 0 && <Link href={`${base}?onglet=directs`} className="cp-live"><Radio size={16} /> En direct</Link>}
+            {directs.length > 0 && <Link href={`${base}onglet=directs`} className="cp-live"><Radio size={16} /> En direct</Link>}
           </div>
         </section>
 
@@ -119,7 +125,7 @@ export default async function CoursPage({ params, searchParams }: Props) {
 
         <nav className="cp-onglets" aria-label="Rubriques du cours">
           {onglets.map((o) => (
-            <Link key={o.cle} href={`${base}?onglet=${o.cle}`} className={onglet === o.cle ? "is-active" : ""} aria-current={onglet === o.cle ? "page" : undefined}>
+            <Link key={o.cle} href={`${base}onglet=${o.cle}`} className={onglet === o.cle ? "is-active" : ""} aria-current={onglet === o.cle ? "page" : undefined}>
               {o.label}{compteurs[o.cle] ? <b>{compteurs[o.cle]}</b> : null}
             </Link>
           ))}
@@ -182,8 +188,8 @@ function Contenus({ cours, R, enseignant, lecture, base }: { cours: Cours; R: Re
               {enCours.description && <p>{enCours.description}</p>}
             </div>
             <div className="cp-actions">
-              {i > 0 && <Link href={`${base}?r=${ordre[i - 1].id}`} className="btn-hero-ghost btn-sm">← Vidéo précédente</Link>}
-              {i >= 0 && i < ordre.length - 1 && <Link href={`${base}?r=${ordre[i + 1].id}`} className="btn-hero-primary btn-sm">Vidéo suivante →</Link>}
+              {i > 0 && <Link href={`${base}r=${ordre[i - 1].id}`} className="btn-hero-ghost btn-sm">← Vidéo précédente</Link>}
+              {i >= 0 && i < ordre.length - 1 && <Link href={`${base}r=${ordre[i + 1].id}`} className="btn-hero-primary btn-sm">Vidéo suivante →</Link>}
               {enCours.cle && <a href={lien(enCours, true)!} className="btn-hero-ghost btn-sm"><Download size={15} /> Télécharger</a>}
             </div>
           </div>
@@ -213,7 +219,7 @@ function Contenus({ cours, R, enseignant, lecture, base }: { cours: Cours; R: Re
             {R.filter((r) => (r.chapitre ?? "") === ch).map((r) => {
               const Ico = ICONES[r.type];
               const fichier = lien(r);
-              const ouvrir = r.type === "video" || r.type === "texte" ? `${base}?r=${r.id}` : fichier ?? r.url ?? "#";
+              const ouvrir = r.type === "video" || r.type === "texte" ? `${base}r=${r.id}` : fichier ?? r.url ?? "#";
               const externe = r.type !== "video" && r.type !== "texte";
               return (
                 <li key={r.id} className={`cp-ressource is-${r.type} ${enCours?.id === r.id ? "is-active" : ""}`}>
@@ -259,7 +265,7 @@ function Devoirs({ cours, D, RD, enseignant, moi, detail, base }: { cours: strin
     const liste = RD.filter((r) => r.devoir_id === ouvert.id);
     return (
       <section className="cp-bloc">
-        <Link href={`${base}?onglet=devoirs`} className="cp-retour">← Tous les devoirs</Link>
+        <Link href={`${base}onglet=devoirs`} className="cp-retour">← Tous les devoirs</Link>
         <div className="g-card">
           <div className="g-card-head"><h2><ClipboardList size={18} /> {ouvert.titre}</h2><span className="g-status is-pending">{liste.length} rendu{liste.length > 1 ? "s" : ""}</span></div>
           {ouvert.consignes && <p className="cp-consignes">{ouvert.consignes}</p>}
@@ -310,7 +316,7 @@ function Devoirs({ cours, D, RD, enseignant, moi, detail, base }: { cours: strin
               {d.cle && <a href={lien(d)!} target="_blank" rel="noopener noreferrer" className="cp-piece"><Download size={15} /> Sujet : {d.nom_fichier}</a>}
               {enseignant ? (
                 <div className="cp-actions">
-                  <Link href={`${base}?onglet=devoirs&devoir=${d.id}`} className="btn-hero-primary btn-sm"><ListChecks size={15} /> Voir les {nb} travaux rendus</Link>
+                  <Link href={`${base}onglet=devoirs&devoir=${d.id}`} className="btn-hero-primary btn-sm"><ListChecks size={15} /> Voir les {nb} travaux rendus</Link>
                   <ActionForm action={supprimerDevoir} submitLabel="Supprimer" className="cp-inline" submitClassName="cp-lien-btn is-danger">
                     <input type="hidden" name="id" value={d.id} /><input type="hidden" name="cours" value={cours} />
                   </ActionForm>
@@ -355,7 +361,7 @@ async function Quizs({ cours, Q, T, enseignant, moi, ouvert, modifier, base }: {
     const { data: c } = await (await createClient()).from("cours_quiz_corriges").select("reponses").eq("quiz_id", actif.id).maybeSingle();
     return (
       <section className="cp-bloc">
-        <Link href={`${base}?onglet=quiz`} className="cp-retour">← Tous les quiz</Link>
+        <Link href={`${base}onglet=quiz`} className="cp-retour">← Tous les quiz</Link>
         <div className="g-card"><div className="g-card-head"><h2><Pencil size={18} /> Modifier « {actif.titre} »</h2></div>
           <EditeurQuiz cours={cours} quiz={actif} corrige={(c?.reponses as number[][]) ?? []} />
         </div>
@@ -367,7 +373,7 @@ async function Quizs({ cours, Q, T, enseignant, moi, ouvert, modifier, base }: {
     const resultats = T.filter((t) => t.quiz_id === actif.id);
     return (
       <section className="cp-bloc">
-        <Link href={`${base}?onglet=quiz`} className="cp-retour">← Tous les quiz</Link>
+        <Link href={`${base}onglet=quiz`} className="cp-retour">← Tous les quiz</Link>
         <div className="g-card">
           <div className="g-card-head"><h2><HelpCircle size={18} /> {actif.titre}</h2></div>
           {actif.consignes && <p className="cp-consignes">{actif.consignes}</p>}
@@ -402,8 +408,8 @@ async function Quizs({ cours, Q, T, enseignant, moi, ouvert, modifier, base }: {
               <span className="cv-card-meta">{x.questions.length} questions{x.duree_min ? ` · ${x.duree_min} min` : ""} · {x.tentatives_max} tentative{x.tentatives_max > 1 ? "s" : ""}</span>
               {meilleur && <span className="cp-etat is-ok"><CheckCircle2 size={15} /> Meilleur score : {meilleur.score} / {meilleur.total}</span>}
               <div className="cp-actions">
-                <Link href={`${base}?onglet=quiz&quiz=${x.id}`} className="btn-hero-primary btn-sm">{enseignant ? "Résultats et essai" : miennes.length ? "Revoir / repasser" : "Passer le quiz"}</Link>
-                {enseignant && <Link href={`${base}?onglet=quiz&quiz=${x.id}&modifier=1`} className="btn-hero-ghost btn-sm"><Pencil size={14} /> Modifier</Link>}
+                <Link href={`${base}onglet=quiz&quiz=${x.id}`} className="btn-hero-primary btn-sm">{enseignant ? "Résultats et essai" : miennes.length ? "Revoir / repasser" : "Passer le quiz"}</Link>
+                {enseignant && <Link href={`${base}onglet=quiz&quiz=${x.id}&modifier=1`} className="btn-hero-ghost btn-sm"><Pencil size={14} /> Modifier</Link>}
                 {enseignant && (
                   <ActionForm action={basculerQuiz} submitLabel={x.publie ? "Retirer" : "Publier"} className="cp-inline" submitClassName="cp-lien-btn">
                     <input type="hidden" name="id" value={x.id} /><input type="hidden" name="cours" value={cours} /><input type="hidden" name="action" value={x.publie ? "retirer" : "publier"} />
