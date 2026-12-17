@@ -1353,3 +1353,129 @@
 .lv-ouvrir-invites .g-check { font-size: 0.86rem; color: #3A3000; }
 .lv-ouvrir-invites.is-compact { padding: 10px; background: #FFFFFF; border-color: #E3E7F0; }
 .vz-etat .g-actions { justify-content: center; flex-wrap: wrap; }
+
+/* ==========================================================================
+   IMPRESSION : seul le document part à l'imprimante (aucun menu, aucune
+   barre d'icônes, aucune bannière), en vraie mise en page A4.
+   La marge de la feuille est nulle (ce qui supprime aussi l'adresse et la date
+   ajoutées par le navigateur) : les marges sont données par le contenu.
+   ========================================================================== */
+.imp-entete { display: none; }
+@media print {
+  @page { size: A4; margin: 0; }
+  html { scroll-behavior: auto !important; }
+  html, body { background: #fff !important; width: auto !important; height: auto !important; min-height: 0 !important; overflow: visible !important; }
+  body { margin: 0 !important; padding: 0 !important; color: #111; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+  /* Tout l'habillage de l'écran disparaît */
+  .no-print, .app-tabbar, .install-banner, .install-sheet, .appel-entrant, .g-sidebar, .g-topbar, .g-nav-toggle, .g-back,
+  .site-header, .site-footer, .floating-actions, .chat-panel, .doc-toolbar, .apercu-bandeau, .g-tabs, .g-search, .g-filtres, nextjs-portal { display: none !important; }
+  .g-shell, .g-main { display: block !important; min-height: 0 !important; background: #fff !important; }
+  .g-content { display: block !important; max-width: none !important; margin: 0 !important; padding: 12mm 12mm 14mm !important;
+    -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+
+  /* Documents pleine page (documents officiels, affiches, cartes) : la feuille entière, rien d'autre */
+  body:has(.doc-a4, .pt-affiches, .cartes-planche) .g-content { padding: 0 !important; }
+  body:has(.pt-affiches) .g-content > :not(.pt-affiches) { display: none !important; }
+  .doc-page { display: block !important; gap: 0 !important; }
+  .doc-page > :not(.doc-a4, .cartes-planche) { display: none !important; }
+  .doc-a4 { margin: 0 auto !important; box-shadow: none !important; min-height: calc(297mm - 2px) !important; }
+
+  /* En-tête officiel des rapports et fiches */
+  .imp-entete { display: flex !important; align-items: center; gap: 5mm; padding-bottom: 3mm; margin-bottom: 5mm; border-bottom: 0.8mm solid #0B22D6; break-after: avoid; }
+  .imp-entete img { height: 13mm; width: auto; }
+  .imp-entete div { display: flex; flex-direction: column; gap: 0.8mm; }
+  .imp-entete strong { font-family: var(--font-display); font-size: 15pt; color: #050B47; }
+  .imp-entete span, .imp-entete small { font-size: 8.5pt; color: #555; }
+  body:has(.imp-entete) .g-page-head > h1, body:has(.imp-entete) .g-page-head > p { display: none !important; }
+  .g-page-head { margin: 0 0 4mm !important; }
+
+  /* Cartes, statistiques et tableaux sobres */
+  .g-card { box-shadow: none !important; background: #fff !important; border: 1px solid #D5D9E4 !important; border-radius: 2mm !important; padding: 4mm !important; margin: 0 0 4mm !important; }
+  .g-card:not(:has(table)) { break-inside: avoid; }
+  .g-card:has(table), .g-table-wrap, .g-table { break-inside: auto !important; page-break-inside: auto !important; }
+  .g-card-head { margin-bottom: 2mm !important; }
+  .g-card-head h2 { font-size: 11.5pt !important; }
+  .g-stats { display: grid !important; grid-template-columns: repeat(auto-fit, minmax(30mm, 1fr)) !important; gap: 3mm !important; margin: 0 0 4mm !important; }
+  .g-stat { box-shadow: none !important; border: 1px solid #D5D9E4 !important; padding: 3mm !important; break-inside: avoid; }
+  .g-grid-2 { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 4mm !important; }
+  .g-table-wrap { overflow: visible !important; max-height: none !important; }
+  .g-table { width: 100% !important; min-width: 0 !important; border-collapse: collapse !important; font-size: 9pt !important; }
+  .g-table th { background: #EEF1FA !important; color: #050B47 !important; }
+  .g-table th, .g-table td { padding: 1.6mm 2mm !important; border-bottom: 1px solid #DDE1EA !important; }
+  thead { display: table-header-group; }
+  tr, li { break-inside: avoid; }
+  h1, h2, h3 { break-after: avoid; }
+  a { color: inherit !important; text-decoration: none !important; }
+}
+
+/* ---------- Salle : menu « Affichage » de la barre du bas ---------- */
+.vz-pop-menu.vz-affichage { width: min(360px, calc(100vw - 24px)); max-height: min(78vh, 680px); overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px; background: #FFFFFF; color: #0F1535; }
+.lv-aff-tete { display: flex; align-items: center; justify-content: space-between; }
+.lv-aff-tete strong { font-family: var(--font-display); font-size: 0.98rem; }
+.vz-pop-menu .lv-aff-tete button { width: auto; padding: 6px; border-radius: 8px; }
+.lv-aff-note { display: flex; align-items: center; gap: 6px; margin: 0; padding: 8px 10px; border-radius: 10px; background: #FFF6E5; color: #7A4B00; font-size: 0.8rem; }
+.lv-aff-grille { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.vz-pop-menu .lv-aff-grille button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 76px; padding: 10px 8px; border: 1px solid #E3E7F0; border-radius: 12px; background: #F7F8FC; color: #0F1535; font-size: 0.76rem; font-weight: 600; line-height: 1.25; text-align: center; white-space: normal; }
+.vz-pop-menu .lv-aff-grille button:first-child { grid-column: 1 / -1; flex-direction: row; min-height: 52px; }
+.vz-pop-menu .lv-aff-grille button.is-on { border-color: #0B22D6; background: #EEF1FF; color: #0B22D6; box-shadow: inset 0 0 0 1px #0B22D6; }
+.vz-pop-menu .lv-aff-grille button.is-on svg { color: #0B22D6; }
+.vz-pop-menu .lv-aff-grille button:disabled { opacity: 0.5; cursor: not-allowed; }
+.vz-affichage .lv-segment { grid-template-columns: repeat(3, 1fr); background: #F1F3F9; }
+.vz-pop-menu.vz-affichage .lv-segment button { justify-content: center; padding: 8px 4px; color: #3B4266; font-size: 0.78rem; font-weight: 600; }
+.vz-pop-menu.vz-affichage .lv-segment button.is-on { background: #0B22D6; color: #FFFFFF; }
+.lv-aff-liste { display: flex; flex-direction: column; gap: 4px; max-height: 220px; overflow-y: auto; }
+.lv-aff-ligne { display: flex; gap: 4px; }
+.vz-pop-menu .lv-aff-liste button { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 8px 10px; border: 1px solid transparent; border-radius: 10px; font-size: 0.84rem; color: #0F1535; text-align: left; }
+.vz-pop-menu .lv-aff-liste button span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vz-pop-menu .lv-aff-liste button.is-on { border-color: #C9D1FB; background: #EEF1FF; color: #0B22D6; }
+.vz-pop-menu .lv-aff-ligne > button:first-child { flex: 1; }
+.vz-pop-menu .lv-aff-liste .lv-aff-tous { flex: 0 0 auto; width: auto; border-color: #E3E7F0; font-size: 0.76rem; font-weight: 600; white-space: nowrap; }
+.vz-pop-menu .lv-aff-liste .lv-aff-tous.is-on { border-color: #0B22D6; background: #0B22D6; color: #FFFFFF; }
+.vz-pop-menu .lv-aff-liste .lv-aff-tous.is-on svg { color: #FFFFFF; }
+.vz-affichage .lv-impose { display: flex; align-items: flex-start; gap: 10px; cursor: pointer; }
+.vz-affichage .lv-impose input { margin-top: 3px; accent-color: #0B22D6; }
+.vz-affichage .lv-impose span { display: flex; flex-direction: column; gap: 2px; font-size: 0.84rem; color: #0F1535; }
+.vz-affichage .lv-impose small { color: #5A6185; font-size: 0.76rem; }
+.vz-pop-menu .lv-aff-reglages { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 10px; border: 1px solid #E3E7F0; border-radius: 10px; font-weight: 600; color: #0B22D6; }
+/* Sur téléphone : le menu s'ouvre comme une feuille en bas de l'écran */
+@media (max-width: 640px) {
+  .vz-pop-menu.vz-affichage { position: fixed; left: 12px; right: 12px; bottom: calc(76px + env(safe-area-inset-bottom, 0px)); top: auto; width: auto; transform: none; z-index: 80; }
+}
+.vz-btn.is-rec { border-color: #D01B00; background: #FFF1EE; color: #D01B00; }
+.vz-btn.is-rec svg { color: #D01B00; fill: currentColor; }
+
+/* ---------- Salle : boutons de la barre en couleurs douces (une couleur par fonction) ---------- */
+.vz-bar .vz-btn[data-teinte] { --t-fond: #EEF1FF; --t-trait: #D3DAFA; --t-ico: #0B22D6; --t-texte: #0B1C94;
+  background: var(--t-fond); border-color: var(--t-trait); color: var(--t-texte); box-shadow: 0 1px 2px rgba(15, 21, 53, 0.06); }
+.vz-bar .vz-btn[data-teinte] svg { color: var(--t-ico); }
+.vz-bar .vz-btn[data-teinte]:hover { filter: brightness(0.96); border-color: var(--t-ico); }
+.vz-bar .vz-btn[data-teinte="micro"], .vz-bar .vz-btn[data-teinte="camera"] { --t-fond: #E7F6EA; --t-trait: #BFE5C6; --t-ico: #138800; --t-texte: #0E5E00; }
+.vz-bar .vz-btn[data-teinte="reglages"], .vz-bar .vz-btn[data-teinte="plus"] { --t-fond: #EEF0F6; --t-trait: #D6DAE6; --t-ico: #3B4266; --t-texte: #2A3052; }
+.vz-bar .vz-btn[data-teinte="ecran"], .vz-bar .vz-btn[data-teinte="cameras"], .vz-bar .vz-btn[data-teinte="affichage"] { --t-fond: #EAF0FF; --t-trait: #C9D5FB; --t-ico: #0B22D6; --t-texte: #0B1C94; }
+.vz-bar .vz-btn[data-teinte="main"], .vz-bar .vz-btn[data-teinte="reagir"] { --t-fond: #FFF4DC; --t-trait: #F6DDA4; --t-ico: #C27A00; --t-texte: #7A4B00; }
+.vz-bar .vz-btn[data-teinte="chat"], .vz-bar .vz-btn[data-teinte="docs"] { --t-fond: #E2F5F6; --t-trait: #B5E2E6; --t-ico: #0A7C8C; --t-texte: #075A66; }
+.vz-bar .vz-btn[data-teinte="participants"] { --t-fond: #F1ECFF; --t-trait: #D9CEFB; --t-ico: #5B3FD0; --t-texte: #3F2A9C; }
+.vz-bar .vz-btn[data-teinte="enreg"] { --t-fond: #FFF0ED; --t-trait: #F6C9C0; --t-ico: #D01B00; --t-texte: #9E1500; }
+/* Micro ou caméra coupés : rouge, sans ambiguïté */
+.vz-bar .vz-btn[data-teinte][data-lk-enabled="false"] { --t-fond: #FDECEA; --t-trait: #F5C2BA; --t-ico: #B31700; --t-texte: #B31700; }
+/* Actif (panneau ouvert, main levée, enregistrement en cours) : couleur pleine */
+.vz-bar .vz-btn[data-teinte].is-on, .vz-bar .vz-btn[data-teinte].is-rec { background: var(--t-ico); border-color: var(--t-ico); color: #FFFFFF; }
+.vz-bar .vz-btn[data-teinte].is-on svg, .vz-bar .vz-btn[data-teinte].is-rec svg { color: #FFFFFF; }
+.vz-bar .vz-btn[data-teinte]:disabled { opacity: 0.55; filter: none; cursor: not-allowed; }
+.vz-bar .vz-btn.is-leave { background: #FFFFFF; border-color: #F5C2BA; color: #B31700; }
+.vz-bar .vz-btn.is-leave svg { color: #B31700; }
+.vz-bar .vz-btn.is-leave:hover { background: #FDECEA; }
+/* Sur téléphone : une seule ligne de boutons qui défile au doigt ; les menus s'ouvrent en feuille au-dessus */
+@media (max-width: 640px) {
+  .vz-bar { flex-wrap: nowrap; justify-content: flex-start; gap: 6px; padding: 8px 10px; padding-bottom: max(8px, env(safe-area-inset-bottom));
+    overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .vz-bar::-webkit-scrollbar { display: none; }
+  .vz-bar-group { flex: 0 0 auto; flex-wrap: nowrap; }
+  .vz-bar .vz-btn { flex: 0 0 auto; min-width: 58px; height: 56px; padding: 4px 6px; }
+  .vz-bar .vz-btn span { display: block; font-size: 0.64rem; line-height: 1.1; white-space: nowrap; }
+  .vz-bar .vz-pop-menu { position: fixed !important; left: 12px !important; right: 12px !important; top: auto !important;
+    bottom: calc(78px + env(safe-area-inset-bottom, 0px)) !important; transform: none !important; width: auto !important; min-width: 0 !important;
+    max-height: 70vh; overflow-y: auto; z-index: 80; }
+  .vz-bar .vz-pop-menu.vz-reac { display: flex; flex-wrap: wrap; justify-content: center; }
+}

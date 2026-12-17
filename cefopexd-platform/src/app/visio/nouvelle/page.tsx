@@ -59,7 +59,7 @@ export default async function NouvelleReunionPage() {
             <label><input type="radio" name="acces" value="public" /><span><strong>Toute personne ayant le lien</strong><small>Invités extérieurs, avec salle d&#39;attente</small></span></label>
           </fieldset>
           <div className="lv-options">
-            <label className="g-check"><input type="checkbox" name="salle_attente" /> Salle d&#39;attente (j&#39;admets chaque participant)</label>
+            <label className="g-check"><input type="checkbox" name="salle_attente" defaultChecked /> Salle d&#39;attente : j&#39;accepte chaque participant avant son entrée</label>
             <label className="g-check"><input type="checkbox" name="micro_coupe" defaultChecked /> Micros coupés à l&#39;entrée</label>
             <label className="g-check"><input type="checkbox" name="mode_conference" /> Mode conférence (je donne la parole)</label>
             <label className="g-check"><input type="checkbox" name="ecran_tous" /> Tout le monde peut partager son écran</label>

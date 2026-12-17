@@ -9,6 +9,7 @@ import { requireGestion } from "@/lib/session";
 import { categorieAdhesionLabel, dateHeure, familleDuRole, FAMILLES, roleLabel, STATUTS_INSCRIPTION } from "@/lib/roles";
 import { urlsPhotos } from "@/lib/fichiers";
 import { majFiche } from "../actions";
+import EnteteImpression from "@/components/EnteteImpression";
 
 export const metadata: Metadata = { title: "Dossier personnel" };
 type Props = { params: Promise<{ id: string }> };
@@ -43,6 +44,7 @@ export default async function DossierPage({ params }: Props) {
 
   return (
     <>
+      <EnteteImpression titre="Dossier individuel" />
       <div className="g-page-head no-print">
         <Link href="/gestion/registre" className="tv-retour"><ArrowLeft size={16} /> Registre des inscrits</Link>
       </div>

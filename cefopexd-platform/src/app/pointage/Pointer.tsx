@@ -83,6 +83,12 @@ export default function Pointer({ jeton, geo, carte: carteServeur, autoScan }: {
     setEtat("envoi");
     setErreur("");
     setPreuve(null);
+    // QR d'une caméra de salle ou d'une autre page du site : on l'ouvre directement
+    try {
+      const u = new URL(valeur);
+      const site = /(^|\.)cefopexd\.com$/i.test(u.hostname) || u.origin === window.location.origin;
+      if (site && !u.pathname.startsWith("/pointage")) { window.location.href = u.href; return; }
+    } catch { /* pas un lien : code de pointage */ }
     const moment = new Date();
     const jet = jetonDuQR(valeur);
     if (!jetonValide(jet)) {

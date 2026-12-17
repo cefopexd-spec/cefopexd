@@ -8,6 +8,7 @@ import { requireGestion } from "@/lib/session";
 import { roleLabel } from "@/lib/roles";
 import { urlsPhotos } from "@/lib/fichiers";
 import Onglets from "../../Onglets";
+import EnteteImpression from "@/components/EnteteImpression";
 
 export const metadata: Metadata = { title: "Fiche de pointage" };
 
@@ -76,6 +77,7 @@ export default async function FichePointage({ params, searchParams }: Props) {
 
   return (
     <>
+      <EnteteImpression titre="Fiche de pointage" detail={`${x?.prenom ?? ""} ${x?.nom ?? ""} · ${nomMois}`} />
       <div className="g-page-head">
         <Link href={`/gestion/pointage?cat=${x?.categorie ?? "personnel"}`} className="g-back no-print">← Tableau du pointage</Link>
         <div className="pt-fiche-tete">

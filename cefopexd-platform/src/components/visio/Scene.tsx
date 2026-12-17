@@ -19,6 +19,7 @@ function EtatConnexion() {
 import {
   Camera, ChevronLeft, Globe2, ChevronRight, Circle, Copy, Download, ImageUp, Type, FileText, Hand, Hourglass, Info, LayoutGrid, LogOut, Maximize, Megaphone, MessageSquare, MessageSquareOff,
   Mic, MicOff, MonitorUp, MoreVertical, PhoneOff, Presentation, Settings, ShieldCheck, Smile, Square, Users, VideoOff, X,
+  LayoutDashboard, PanelBottom, PanelLeft, PanelRight, PanelTop, Check, Lock, Pin,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { ouvrirAuxInvites } from "@/app/visio/actions";
@@ -42,6 +43,13 @@ type Bulle = { id: number; emoji: string; nom: string; x: number };
 export type Toast = { id: number; texte: string };
 type Panneau = "chat" | "participants" | "documents" | "cameras" | "parametres" | "infos";
 const AFFICHAGE_DEFAUT: Affichage = { disposition: "galerie", bande: "bas", taille: "moyenne", sansVideo: false, miroir: true };
+const DISPOSITIONS = [
+  { cle: "galerie", disposition: "galerie" as const, bande: undefined, libelle: "Mosaïque : tous pareils", Icone: LayoutGrid },
+  { cle: "bas", disposition: "intervenant" as const, bande: "bas" as const, libelle: "Intervenant en grand, autres en bas", Icone: PanelBottom },
+  { cle: "haut", disposition: "intervenant" as const, bande: "haut" as const, libelle: "Intervenant en grand, autres en haut", Icone: PanelTop },
+  { cle: "gauche", disposition: "intervenant" as const, bande: "gauche" as const, libelle: "Intervenant en grand, autres à gauche", Icone: PanelLeft },
+  { cle: "droite", disposition: "intervenant" as const, bande: "droite" as const, libelle: "Intervenant en grand, autres à droite", Icone: PanelRight },
+];
 const CLE_AFFICHAGE = "cefolive-affichage";
 
 /* =============================================
@@ -67,6 +75,7 @@ export default function Scene({ infos, role, chatActif, options }: {
   const [affichage, setAffichageEtat] = useState<Affichage>(AFFICHAGE_DEFAUT);
   const [epingle, setEpingle] = useState<string | null>(null);
   const [menuReac, setMenuReac] = useState(false);
+  const [menuAff, setMenuAff] = useState(false);
   const [menuPlus, setMenuPlus] = useState(false);
   const [menuCtx, setMenuCtx] = useState<{ x: number; y: number; p: Participant } | null>(null);
   const [bulles, setBulles] = useState<Bulle[]>([]);
@@ -268,6 +277,7 @@ export default function Scene({ infos, role, chatActif, options }: {
   const focus = focusCible ?? partage ?? (vue.disposition === "intervenant" && cameras.length > 1 ? orateur : undefined);
   const autres = visibles.filter((t) => t !== focus);
   const vertical = vue.bande === "gauche" || vue.bande === "droite";
+  const verrouAff = !!meta.affichage && !animateur;
 
   const attente = participants.filter((p) => attr(p, "attente") === "1");
   const mains = participants.filter((p) => attr(p, "main"));
@@ -464,9 +474,6 @@ export default function Scene({ infos, role, chatActif, options }: {
               {session && <span className="lv-badge-mode">{meta.mode === "conference" ? "Mode conférence" : "Mode réunion"}</span>}
               {session && meta.attente && animateur && <span className="lv-badge-mode vz-hide-sm"><Hourglass size={12} /> Salle d&#39;attente</span>}
               {animateur && session && <span className="vz-host vz-hide-sm">Animateur</span>}
-              <button type="button" className="vz-chip" disabled={!!meta.affichage && !animateur} title={meta.affichage && !animateur ? "Affichage choisi par l'organisateur" : undefined} onClick={() => changerAffichage({ ...vue, disposition: vue.disposition === "galerie" ? "intervenant" : "galerie" })}>
-                {vue.disposition === "galerie" ? <><Presentation size={14} /> Intervenant</> : <><LayoutGrid size={14} /> Galerie</>}
-              </button>
               <button type="button" className="vz-chip vz-hide-sm" onClick={pleinEcran} aria-label="Plein écran"><Maximize size={14} /></button>
               <button type="button" className="vz-chip" onClick={() => basculer("infos")} aria-label="Informations"><Info size={14} /></button>
             </div>
@@ -534,40 +541,122 @@ export default function Scene({ infos, role, chatActif, options }: {
 
           <footer className="vz-bar">
             <div className="vz-bar-group">
-              <TrackToggle source={Track.Source.Microphone} showIcon disabled={!peutPublier} className="vz-btn" title="Micro"><span>Micro</span></TrackToggle>
-              <TrackToggle source={Track.Source.Camera} showIcon disabled={!peutPublier} className="vz-btn" title="Caméra"><span>Caméra</span></TrackToggle>
+              <TrackToggle source={Track.Source.Microphone} showIcon disabled={!peutPublier} className="vz-btn" data-teinte="micro" title="Micro"><span>Micro</span></TrackToggle>
+              <TrackToggle source={Track.Source.Camera} showIcon disabled={!peutPublier} className="vz-btn" data-teinte="camera" title="Caméra"><span>Caméra</span></TrackToggle>
+              <button type="button" className={`vz-btn ${panneau === "parametres" ? "is-on" : ""}`} onClick={() => basculer("parametres")} data-teinte="reglages" title="Réglages de la caméra, du micro et du haut-parleur">
+                <Settings size={20} /><span>Réglages</span>
+              </button>
               {peutPartager && peutPublier ? (
-                <TrackToggle source={Track.Source.ScreenShare} showIcon captureOptions={{ audio: true, selfBrowserSurface: "include" }} className="vz-btn vz-hide-sm" title="Partager l'écran"><span>Écran</span></TrackToggle>
+                <TrackToggle source={Track.Source.ScreenShare} showIcon captureOptions={{ audio: true, selfBrowserSurface: "include" }} className="vz-btn vz-hide-sm" data-teinte="ecran" title="Partager l'écran"><span>Écran</span></TrackToggle>
               ) : session && (
-                <button type="button" className={`vz-btn vz-hide-sm ${jaiDemande ? "is-on" : ""}`} onClick={demanderEcran} title="Demander à partager son écran">
+                <button type="button" className={`vz-btn vz-hide-sm ${jaiDemande ? "is-on" : ""}`} onClick={demanderEcran} data-teinte="ecran" title="Demander à partager son écran">
                   <MonitorUp size={20} /><span>{jaiDemande ? "Demandé" : "Écran"}</span>
                 </button>
               )}
             </div>
             <div className="vz-bar-group">
               {session && (
-                <button type="button" className={`vz-btn ${mainLevee ? "is-on" : ""}`} onClick={leverMain} title="Lever la main">
+                <button type="button" className={`vz-btn ${mainLevee ? "is-on" : ""}`} onClick={leverMain} data-teinte="main" title="Lever la main">
                   <Hand size={20} /><span>{mainLevee ? "Baisser" : "Main"}</span>
                 </button>
               )}
               <div className="vz-pop">
-                <button type="button" className="vz-btn" onClick={() => setMenuReac((m) => !m)} title="Réactions"><Smile size={20} /><span>Réagir</span></button>
+                <button type="button" className={`vz-btn ${menuAff ? "is-on" : ""}`} onClick={() => { setMenuAff((m) => !m); setMenuPlus(false); setMenuReac(false); }} data-teinte="affichage" title="Affichage : mosaïque, intervenant en grand, position des autres">
+                  <LayoutDashboard size={20} /><span>Affichage</span>
+                </button>
+                {menuAff && (
+                  <div className="vz-pop-menu vz-affichage" role="dialog" aria-label="Affichage">
+                    <div className="lv-aff-tete">
+                      <strong>Affichage</strong>
+                      <button type="button" onClick={() => setMenuAff(false)} aria-label="Fermer"><X size={16} /></button>
+                    </div>
+                    {verrouAff && <p className="lv-aff-note"><Lock size={13} /> L&#39;organisateur a choisi l&#39;affichage pour tous.</p>}
+                    <div className="lv-aff-grille" role="group" aria-label="Disposition">
+                      {DISPOSITIONS.map((d) => {
+                        const actif = d.disposition === "galerie" ? vue.disposition === "galerie" : vue.disposition === "intervenant" && vue.bande === d.bande;
+                        return (
+                          <button key={d.cle} type="button" disabled={verrouAff} className={actif ? "is-on" : ""}
+                            onClick={() => changerAffichage({ ...vue, disposition: d.disposition, bande: d.bande ?? vue.bande })}>
+                            <d.Icone size={22} /><span>{d.libelle}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                    <span className="lv-menu-titre">Taille des vignettes</span>
+                    <div className="lv-segment" role="group" aria-label="Taille des vignettes">
+                      {(["petite", "moyenne", "grande"] as const).map((t) => (
+                        <button key={t} type="button" disabled={verrouAff} className={vue.taille === t ? "is-on" : ""} onClick={() => changerAffichage({ ...vue, taille: t })}>
+                          {t === "petite" ? "Miniatures" : t === "moyenne" ? "Moyennes" : "Grandes"}
+                        </button>
+                      ))}
+                    </div>
+                    <span className="lv-menu-titre">Intervenant en grand écran</span>
+                    <div className="lv-aff-liste">
+                      <button type="button" className={!epingle && !meta.projecteur ? "is-on" : ""} onClick={() => { setEpingle(null); if (animateur && meta.projecteur) void moderer("projecteur"); }}>
+                        <Mic size={15} /><span>Automatique : la personne qui parle</span>{!epingle && !meta.projecteur && <Check size={15} />}
+                      </button>
+                      {cameras.map((t) => {
+                        const id = t.participant.identity;
+                        const nom = (t.participant.name || id) + (id === moi.identity ? " (moi)" : "");
+                        const pourTous = meta.projecteur === id;
+                        return (
+                          <div key={id} className="lv-aff-ligne">
+                            <button type="button" className={epingle === id || pourTous ? "is-on" : ""}
+                              onClick={() => { setEpingle(epingle === id ? null : id); if (vue.disposition === "galerie" && !verrouAff) changerAffichage({ ...vue, disposition: "intervenant" }); }}
+                              title="En grand sur mon écran">
+                              <Pin size={14} /><span>{nom}</span>{(epingle === id || pourTous) && <Check size={15} />}
+                            </button>
+                            {animateur && session && (
+                              <button type="button" className={`lv-aff-tous ${pourTous ? "is-on" : ""}`} onClick={() => moderer("projecteur", pourTous ? undefined : id)}
+                                title={pourTous ? "Retirer l'affichage en grand pour tous" : "Afficher en grand pour tous les participants"}>
+                                <Presentation size={14} /> {pourTous ? "Retirer" : "Pour tous"}
+                              </button>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                    {animateur && session && (
+                      <label className={`lv-impose ${meta.affichage ? "is-on" : ""}`}>
+                        <input type="checkbox" checked={!!meta.affichage} onChange={(e) => void imposerAffichage(e.target.checked ? vue : null)} />
+                        <span><b>Appliquer cet affichage à tous</b><small>{meta.affichage ? "Tout le monde voit la même disposition que vous." : "Sinon, chacun choisit son affichage."}</small></span>
+                      </label>
+                    )}
+                    <button type="button" className="lv-aff-reglages" onClick={() => { setMenuAff(false); setPanneau("parametres"); }}>
+                      <Settings size={15} /> Réglages de la caméra, du micro et du son
+                    </button>
+                  </div>
+                )}
+              </div>
+              <div className="vz-pop">
+                <button type="button" className="vz-btn" onClick={() => setMenuReac((m) => !m)} data-teinte="reagir" title="Réactions"><Smile size={20} /><span>Réagir</span></button>
                 {menuReac && <div className="vz-pop-menu vz-reac">{REACTIONS.map((e) => <button key={e} type="button" onClick={() => reagir(e)}>{e}</button>)}</div>}
               </div>
-              <button type="button" className={`vz-btn ${panneau === "chat" ? "is-on" : ""}`} onClick={() => basculer("chat")} title="Discussion">
+              <button type="button" className={`vz-btn ${panneau === "chat" ? "is-on" : ""}`} onClick={() => basculer("chat")} data-teinte="chat" title="Discussion">
                 <MessageSquare size={20} /><span>Chat</span>{nonLus > 0 && <i className="vz-dot">{nonLus}</i>}
               </button>
-              <button type="button" className={`vz-btn ${panneau === "participants" ? "is-on" : ""}`} onClick={() => basculer("participants")} title="Participants">
+              <button type="button" className={`vz-btn ${panneau === "participants" ? "is-on" : ""}`} onClick={() => basculer("participants")} data-teinte="participants" title="Participants">
                 <Users size={20} /><span>{humains.length}</span>
                 {animateur && attente.length + mains.length + demandesEcran.length + demandesEnreg.length > 0 && <i className="vz-dot">{attente.length + mains.length + demandesEcran.length + demandesEnreg.length}</i>}
               </button>
+              {animateur && session && (
+                <button type="button" className={`vz-btn ${panneau === "cameras" ? "is-on" : ""}`} onClick={() => basculer("cameras")} data-teinte="cameras" title="Caméras (8 téléphones), studio OBS et HDMI">
+                  <Camera size={20} /><span>Caméras</span>
+                </button>
+              )}
+              {peutEnregistrer && (
+                <button type="button" className={`vz-btn ${enregLocalActif ? "is-rec" : ""}`} onClick={basculerEnregistrementLocal}
+                  data-teinte="enreg" title={enregLocalActif ? "Arrêter et enregistrer la vidéo sur cet appareil" : "Enregistrer la réunion sur cet appareil"}>
+                  {enregLocalActif ? <Square size={20} /> : <Circle size={20} />}<span>{enregLocalActif ? "Arrêter" : "Enregistrer"}</span>
+                </button>
+              )}
               {session && (
-                <button type="button" className={`vz-btn vz-hide-sm ${panneau === "documents" ? "is-on" : ""}`} onClick={() => basculer("documents")} title="Documents">
+                <button type="button" className={`vz-btn ${panneau === "documents" ? "is-on" : ""}`} onClick={() => basculer("documents")} data-teinte="docs" title="Documents">
                   <FileText size={20} /><span>Docs</span>
                 </button>
               )}
               <div className="vz-pop">
-                <button type="button" className="vz-btn" onClick={() => setMenuPlus((m) => !m)} title="Plus d'options"><MoreVertical size={20} /><span>Plus</span></button>
+                <button type="button" className="vz-btn" onClick={() => { setMenuPlus((m) => !m); setMenuAff(false); }} data-teinte="plus" title="Plus d'options"><MoreVertical size={20} /><span>Plus</span></button>
                 {menuPlus && (
                   <div className="vz-pop-menu vz-plus" onClick={() => setMenuPlus(false)}>
                     {session && <button type="button" onClick={() => setPanneau("documents")}><FileText size={15} /> Documents et vidéos</button>}
@@ -580,9 +669,6 @@ export default function Scene({ infos, role, chatActif, options }: {
                     {!peutEnregistrer && session && (
                       <button type="button" onClick={demanderEnregistrement}><Circle size={15} /> {jaiDemandeEnreg ? "Annuler ma demande d'enregistrement" : "Demander à enregistrer la réunion"}</button>
                     )}
-                    {peutEnregistrer && (
-                      <button type="button" onClick={basculerEnregistrementLocal}>{enregLocalActif ? <><Square size={15} /> Arrêter et enregistrer la vidéo</> : <><Download size={15} /> Enregistrer sur cet appareil</>}</button>
-                    )}
                     {animateur && session && (
                       <>
                         <span className="lv-menu-titre">Animation</span>
@@ -593,7 +679,6 @@ export default function Scene({ infos, role, chatActif, options }: {
                             notifier(r.ok ? "Réunion ouverte : toute personne ayant le lien entre avec son nom." : r.erreur ?? "Modification impossible.");
                           }}><Globe2 size={15} /> Ouvrir aux invités sans compte</button>
                         )}
-                        <button type="button" onClick={() => setPanneau("cameras")}><Camera size={15} /> Caméras (8) et studio OBS / HDMI</button>
                         <button type="button" onClick={basculerEnregistrement}>{enregistrement ? <><Square size={15} /> Arrêter l&#39;enregistrement</> : <><Circle size={15} /> Enregistrer sur le serveur (replay)</>}</button>
                         {meta.mode === "conference"
                           ? <button type="button" onClick={() => moderer("mode", undefined, { valeur: "reunion" })}><Mic size={15} /> Passer en mode réunion (tout le monde parle)</button>

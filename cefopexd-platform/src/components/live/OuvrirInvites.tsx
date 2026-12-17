@@ -7,7 +7,7 @@ import { ouvrirAuxInvites } from "@/app/visio/actions";
 
 /* Bouton de l'organisateur : la réunion devient accessible à toute personne ayant le lien */
 export default function OuvrirInvites({ id, compact = false, surOk }: { id: string; compact?: boolean; surOk?: (texte: string) => void }) {
-  const [attente, setAttente] = useState(false);
+  const [attente, setAttente] = useState(true);
   const [message, setMessage] = useState<{ ok?: string; erreur?: string }>({});
   const [enCours, demarrer] = useTransition();
   const router = useRouter();

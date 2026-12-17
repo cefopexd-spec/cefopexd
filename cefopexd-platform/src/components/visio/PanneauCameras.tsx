@@ -43,7 +43,7 @@ export default function PanneauCameras({ participants }: { participants: Partici
       const r = await fetch("/api/livekit/camera", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ session: c.session, emplacement: n }) });
       const d = (await r.json()) as { lien?: string; erreur?: string };
       if (!r.ok || !d.lien) throw new Error(d.erreur ?? "Lien impossible.");
-      const image = await QRCode.toDataURL(d.lien, { errorCorrectionLevel: "L", margin: 1, width: 320, color: { dark: "#050B47", light: "#FFFFFF" } });
+      const image = await QRCode.toDataURL(d.lien, { errorCorrectionLevel: "M", margin: 2, width: 360, color: { dark: "#050B47", light: "#FFFFFF" } });
       setQr((q) => ({ ...q, [n]: { lien: d.lien!, image } }));
       return d.lien;
     } catch (e) {

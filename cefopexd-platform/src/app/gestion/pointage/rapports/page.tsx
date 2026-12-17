@@ -4,6 +4,7 @@ import { requireGestion } from "@/lib/session";
 import { roleLabel, serviceParDefaut } from "@/lib/roles";
 import PrintButton from "@/components/PrintButton";
 import Onglets from "../Onglets";
+import EnteteImpression from "@/components/EnteteImpression";
 
 export const metadata: Metadata = { title: "Rapports de pointage" };
 
@@ -35,6 +36,7 @@ export default async function RapportsPointagePage({ searchParams }: Props) {
 
   return (
     <>
+      <EnteteImpression titre="Rapport de pointage" detail={`Du ${new Date(debut).toLocaleDateString("fr-FR")} au ${new Date(fin).toLocaleDateString("fr-FR")}`} />
       <div className="g-page-head">
         <h1>Rapports de pointage</h1>
         <p>Bilan de chaque personne sur la période choisie (92 jours au plus). Exportez-le pour la paie, les conseils de classe ou les archives.</p>

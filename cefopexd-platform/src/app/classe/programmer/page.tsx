@@ -160,7 +160,7 @@ export default async function ProgrammerPage({ searchParams }: Props) {
           <div className="cv-options">
             <label className="g-check"><input type="checkbox" name="micro_coupe_entree" defaultChecked={s ? s.micro_coupe_entree : true} /> Micros coupés à l&#39;entrée</label>
             <label className="g-check"><input type="checkbox" name="camera_coupee_entree" defaultChecked={!!s?.camera_coupee_entree} /> Caméras coupées à l&#39;entrée</label>
-            <label className="g-check"><input type="checkbox" name="salle_attente" defaultChecked={!!s?.salle_attente} /> Salle d&#39;attente : j&#39;admets chaque participant</label>
+            <label className="g-check"><input type="checkbox" name="salle_attente" defaultChecked={s ? !!s.salle_attente : true} /> Salle d&#39;attente : j&#39;accepte chaque participant avant son entrée</label>
             <label className="g-check"><input type="checkbox" name="mode_conference" defaultChecked={s ? !s.participants_parlent : type === "evenement"} /> Mode conférence : seuls les animateurs parlent, la parole se demande en levant la main</label>
             <label className="g-check"><input type="checkbox" name="chat_actif" defaultChecked={s ? s.chat_actif : true} /> Discussion écrite (chat) ouverte aux participants</label>
             <label className="g-check"><input type="checkbox" name="ecran_tous" defaultChecked={s?.partage_ecran === "tous"} /> Tout le monde peut partager son écran</label>

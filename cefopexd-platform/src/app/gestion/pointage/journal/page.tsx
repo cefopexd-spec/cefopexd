@@ -8,6 +8,7 @@ import { requireGestion } from "@/lib/session";
 import { STATUTS_POINTAGE, TYPES_DEMANDE, roleLabel } from "@/lib/roles";
 import Onglets from "../Onglets";
 import { genererRapportJour } from "../actions";
+import EnteteImpression from "@/components/EnteteImpression";
 
 export const metadata: Metadata = { title: "Journal du pointage" };
 
@@ -127,6 +128,7 @@ export default async function JournalPointagePage({ searchParams }: Props) {
 
   return (
     <>
+      <EnteteImpression titre="Journal du pointage" detail={titre} />
       <div className="g-page-head">
         <h1>Journal du pointage</h1>
         <p>Chaque soir à 21 h, le rapport de la journée est enregistré automatiquement et le Directeur Général reçoit une notification. Consultez ici toutes les activités, jour par jour, et les bilans de la semaine, du mois et de l&#39;année.</p>

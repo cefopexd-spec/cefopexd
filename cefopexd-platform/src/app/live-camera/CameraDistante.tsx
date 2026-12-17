@@ -55,6 +55,7 @@ function lireOrdre(texte: string): Partial<Reglages> {
 
 export default function CameraDistante() {
   const [infos, setInfos] = useState<Infos | null | undefined>(undefined);
+  const [erreurLien, setErreurLien] = useState("");
   const [etat, setEtat] = useState<Etat>("pret");
   const [erreur, setErreur] = useState("");
   const [reg, setReg] = useState<Reglages>(DEFAUT);
@@ -84,7 +85,16 @@ export default function CameraDistante() {
     const i = lireLien();
     // Le jeton ne reste pas dans l'historique du navigateur
     if (i) history.replaceState(null, "", window.location.pathname);
-    Promise.resolve().then(() => setInfos(i));
+    const code = new URLSearchParams(window.location.search).get("c");
+    if (i || !code) { Promise.resolve().then(() => setInfos(i)); return; }
+    // Lien court du QR code : on demande le jeton de cette caméra au serveur
+    fetch(`/api/livekit/camera?c=${encodeURIComponent(code)}`, { cache: "no-store" })
+      .then(async (r) => {
+        const d = (await r.json().catch(() => ({}))) as { jeton?: string; url?: string; n?: string; titre?: string; erreur?: string };
+        if (!r.ok || !d.jeton || !d.url) throw new Error(d.erreur ?? "Lien de caméra invalide.");
+        setInfos({ jeton: d.jeton, url: d.url, n: d.n ?? "?", titre: d.titre ?? "" });
+      })
+      .catch((e: Error) => { setErreurLien(e.message); setInfos(null); });
   }, []);
 
   /* ---------- IMAGE : la piste envoyée reste la même, seule sa source change ---------- */
@@ -334,7 +344,7 @@ export default function CameraDistante() {
         <div className="lc-carte">
           <LogoCefoLive taille={56} />
           <h1>Caméra CeFoPExD Live</h1>
-          <p>Ce lien est incomplet. Dans la salle, l&#39;animateur ouvre « Caméras » et affiche le QR code : scannez-le avec l&#39;appareil photo du téléphone.</p>
+          <p>{erreurLien ? `${erreurLien} ` : "Ce lien est incomplet. "}Dans la salle, l&#39;animateur ouvre « Caméras » et affiche le QR code : scannez-le avec l&#39;appareil photo du téléphone.</p>
         </div>
       </div>
     );
