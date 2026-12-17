@@ -41,6 +41,12 @@ export default async function PreInscriptionPage() {
       <section className="section">
         <div className="container form-layout">
           <div style={{ minWidth: 0 }}>
+            {(!profil || ["visiteur", "membre"].includes(profil.role)) && (
+              <p className="form-notice rj-notice">
+                <span>Cette pré-inscription est réservée aux <strong>futurs étudiants</strong>. Personnel, professeur, intervenant, partenaire ou participant ?{" "}
+                <Link href="/adhesion">Créez plutôt votre espace membre</Link> en une minute.</span>
+              </p>
+            )}
             {!profil ? (
               <div className="auth-gate">
                 <span className="auth-gate-ico"><Lock size={22} /></span>

@@ -111,13 +111,8 @@ export default function SupabaseForm({
           {table === "inscriptions" && (
             <a href="/mon-espace" className="btn-hero-primary">Suivre ma demande dans « Mon espace »</a>
           )}
-          <a
-            href={`${CONTACT.whatsapp}?text=${encodeURIComponent(`Bonjour, je viens d'envoyer une demande au CeFoPExD (référence ${receipt.ref}).`)}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="whatsapp-btn"
-          >
-            Prévenir le centre sur WhatsApp
+          <a href="/messagerie" className="cefochat-btn">
+            Écrire au centre sur CeFoPExD Chat (référence {receipt.ref})
           </a>
           <button type="button" className="btn-hero-ghost" onClick={() => setStatus("idle")}>
             Envoyer une autre demande

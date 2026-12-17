@@ -1073,10 +1073,10 @@ h1, h2, h3, h4, h5, h6 {
 .contact-item strong { font-family: var(--font-display); font-size: 0.92rem; }
 .contact-item p, .contact-item a { color: var(--muted); font-size: 0.9rem; text-decoration: none; }
 .contact-ico { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 12px; flex-shrink: 0; }
-.whatsapp-btn {
+.cefochat-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   padding: 12px 18px; border-radius: 12px;
-  background: #1FA855; color: white;
+  background: var(--btn-blue); color: white;
   font-family: var(--font-display); font-weight: 700; font-size: 0.9rem; text-decoration: none;
 }
 
@@ -1456,8 +1456,8 @@ h1, h2, h3, h4, h5, h6 {
   box-shadow: 0 8px 22px rgba(14, 20, 51, 0.22);
   transition: transform 0.25s ease, opacity 0.25s ease, background 0.25s ease;
 }
-.float-whatsapp { width: 50px; height: 50px; background: #25D366; }
-.float-whatsapp:hover { transform: scale(1.06); background: #1EBE5A; }
+.float-cefochat { width: 50px; height: 50px; background: linear-gradient(135deg, #0B22D6, #0B1C94); }
+.float-cefochat:hover { transform: scale(1.06); }
 .float-top {
   width: 40px;
   height: 40px;
@@ -1598,7 +1598,7 @@ h1, h2, h3, h4, h5, h6 {
   .contact-map iframe { height: 280px; }
   .director-letter { padding: 22px; }
   .floating-actions { right: 14px; bottom: 14px; }
-  .float-whatsapp { width: 46px; height: 46px; }
+  .float-cefochat { width: 46px; height: 46px; }
 }
 
 /* =============================================
@@ -2049,7 +2049,7 @@ img, video, iframe { max-width: 100%; }
   .page-intro, .hero-subtitle { color: #2B3352; }
 }
 @media (max-width: 600px) {
-  .float-whatsapp, .float-chat { width: 44px; height: 44px; }
+  .float-cefochat, .float-chat { width: 44px; height: 44px; }
   .float-top { width: 36px; height: 36px; }
 }
 

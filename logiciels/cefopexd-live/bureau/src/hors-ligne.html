@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>CeFoPExD Live — connexion</title>
+<style>
+  body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; font-family: "Segoe UI", system-ui, sans-serif;
+    background: radial-gradient(900px 500px at 80% -10%, rgba(61,91,255,.25), transparent 60%), #070B2E; color: #EEF1FF; text-align: center; }
+  .carte { max-width: 420px; padding: 36px 28px; border-radius: 24px; background: #0F1546; border: 1px solid rgba(255,255,255,.1); }
+  img { width: 96px; height: 96px; border-radius: 24px; }
+  h1 { font-size: 22px; margin: 18px 0 8px; } p { color: #A9B2DB; line-height: 1.6; margin: 0 0 20px; }
+  button { padding: 13px 22px; border-radius: 14px; border: none; font-weight: 700; font-size: 15px; cursor: pointer; color: #fff; background: linear-gradient(135deg,#0B22D6,#3D5BFF); }
+</style>
+</head>
+<body>
+<div class="carte">
+  <img src="icone.png" alt="CeFoPExD Live">
+  <h1>Pas de connexion Internet</h1>
+  <p>CeFoPExD Live a besoin d'Internet pour vos réunions et vos cours en direct. Vérifiez votre réseau, puis réessayez.</p>
+  <button id="essai">Réessayer</button>
+</div>
+<script>
+  const retour = new URLSearchParams(location.search).get("retour") || "https://www.cefopexd.com/visio?source=bureau";
+  const essayer = () => { location.href = retour; };
+  document.getElementById("essai").onclick = essayer;
+  window.addEventListener("online", essayer);
+</script>
+</body>
+</html>

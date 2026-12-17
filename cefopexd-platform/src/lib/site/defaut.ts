@@ -376,7 +376,7 @@ export const SITE_DEFAUT: SiteConfig = {
       titre: "Nous contacter",
       intro: "Une question sur nos formations, l'inscription ou un partenariat ? Notre équipe est à votre écoute.",
       messageTitre: "Bienvenue au CeFoPExD",
-      message: "Que vous soyez futur apprenant, parent, entreprise ou partenaire, nous serons heureux de vous répondre. Laissez-nous un message ci-dessous : il est transmis directement à notre équipe, qui vous répond dans les meilleurs délais. Pour une réponse rapide, appelez-nous ou écrivez-nous sur WhatsApp.",
+      message: "Que vous soyez futur apprenant, parent, entreprise ou partenaire, nous serons heureux de vous répondre. Laissez-nous un message ci-dessous : il est transmis directement à notre équipe, qui vous répond dans les meilleurs délais. Pour une réponse rapide, appelez-nous ou écrivez-nous sur CeFoPExD Chat, la messagerie du centre.",
       titreFormulaire: "Votre message",
       sujets: ["Informations sur une filière", "Inscription", "Formation sur mesure (entreprise)", "Partenariat", "Autre demande"],
       bouton: "Envoyer le message",

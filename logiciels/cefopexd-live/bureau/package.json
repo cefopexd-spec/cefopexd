@@ -1,0 +1,106 @@
+{
+  "name": "cefopexd-live",
+  "productName": "CeFoPExD Live",
+  "version": "1.0.0",
+  "description": "CeFoPExD Live — la visioconférence du CeFoPExD (Centre de Formation Professionnelle d'Excellence de Dévikinmé)",
+  "author": {
+    "name": "CeFoPExD",
+    "url": "https://www.cefopexd.com"
+  },
+  "homepage": "https://www.cefopexd.com/logiciels",
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "src/main.js",
+  "scripts": {
+    "demarrer": "electron .",
+    "windows": "electron-builder --win --x64",
+    "linux": "electron-builder --linux",
+    "mac": "electron-builder --mac"
+  },
+  "devDependencies": {
+    "electron": "^39.0.0",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "com.cefopexd.live",
+    "productName": "CeFoPExD Live",
+    "copyright": "© CeFoPExD — Centre de Formation Professionnelle d'Excellence de Dévikinmé",
+    "artifactName": "CeFoPExD-Live-${os}-${arch}-${version}.${ext}",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "protocols": [
+      {
+        "name": "CeFoPExD Live",
+        "schemes": [
+          "cefopexd-live"
+        ]
+      }
+    ],
+    "publish": null,
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "CeFoPExD-Live-Windows-x64-${version}.${ext}",
+      "legalTrademarks": "CeFoPExD Live"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": "always",
+      "createStartMenuShortcut": true,
+      "shortcutName": "CeFoPExD Live",
+      "uninstallDisplayName": "CeFoPExD Live",
+      "installerLanguages": [
+        "fr_FR"
+      ],
+      "language": "1036"
+    },
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "category": "Education;Network;VideoConference",
+      "maintainer": "CeFoPExD <info@cefopexd.com>",
+      "vendor": "CeFoPExD",
+      "synopsis": "La visioconférence du CeFoPExD",
+      "artifactName": "CeFoPExD-Live-Linux-${arch}-${version}.${ext}",
+      "desktop": {
+        "entry": {
+          "StartupWMClass": "CeFoPExD Live"
+        }
+      }
+    },
+    "deb": {
+      "artifactName": "CeFoPExD-Live-Linux-amd64-${version}.${ext}"
+    },
+    "mac": {
+      "target": [
+        "dmg"
+      ],
+      "category": "public.app-category.education",
+      "artifactName": "CeFoPExD-Live-macOS-${arch}-${version}.${ext}",
+      "extendInfo": {
+        "NSCameraUsageDescription": "CeFoPExD Live utilise la caméra pour les réunions et les cours en direct.",
+        "NSMicrophoneUsageDescription": "CeFoPExD Live utilise le micro pour les réunions et les cours en direct."
+      }
+    }
+  },
+  "allowScripts": {
+    "electron@39.8.10": true,
+    "electron-winstaller@5.4.0": true
+  }
+}

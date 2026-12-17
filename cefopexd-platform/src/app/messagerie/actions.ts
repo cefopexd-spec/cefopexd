@@ -2,7 +2,10 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { getSession, nomComplet, roleActif } from "@/lib/session";
+import { getSession, nomComplet, type ProfilDb } from "@/lib/session";
+
+/* Toute personne ayant un compte complété (validé ou en attente) peut discuter */
+const peutDiscuter = (p: ProfilDb | null) => !!p && p.profil_complet && p.statut !== "refuse";
 
 export type Etat = { erreur?: string; ok?: string };
 const t = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
@@ -14,7 +17,10 @@ const t = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
    ============================================= */
 export async function creerConversation(_: Etat, fd: FormData): Promise<Etat> {
   const { supabase, user, profil } = await getSession();
-  if (!user || !roleActif(profil)) return { erreur: "Votre compte doit être validé pour utiliser la messagerie." };
+  if (!user || !peutDiscuter(profil)) return { erreur: "Complétez votre profil pour utiliser la messagerie." };
+  if (profil!.statut !== "valide" && (fd.getAll("membres").length > 1 || t(fd, "titre"))) {
+    return { erreur: "Les groupes sont réservés aux comptes validés. Vous pouvez écrire directement à une personne ou à l'accueil du centre." };
+  }
 
   const membres = [...new Set(fd.getAll("membres").map(String).filter((m) => m && m !== user.id))];
   const titre = t(fd, "titre");
@@ -119,7 +125,7 @@ export async function supprimerConversation(_: Etat, fd: FormData): Promise<Etat
    ============================================= */
 export async function lancerAppel(conversationId: string, type: "audio" | "video"): Promise<{ id?: string; erreur?: string }> {
   const { supabase, user, profil } = await getSession();
-  if (!user || !roleActif(profil)) return { erreur: "Compte non validé." };
+  if (!user || !peutDiscuter(profil)) return { erreur: "Complétez votre profil pour passer un appel." };
   // Un appel encore en sonnerie ou en cours dans la discussion ? On le rejoint.
   const { data: actif } = await supabase.from("appels").select("id").eq("conversation_id", conversationId).in("statut", ["sonnerie", "en_cours"])
     .gte("debut", new Date(Date.now() - 4 * 3600 * 1000).toISOString()).limit(1).maybeSingle();
@@ -127,4 +133,24 @@ export async function lancerAppel(conversationId: string, type: "audio" | "video
   const { data, error } = await supabase.from("appels").insert({ conversation_id: conversationId, type, lance_par: user.id }).select("id").single();
   if (error || !data) return { erreur: error?.message ?? "Appel impossible." };
   return { id: data.id };
+}
+
+/* « Écrire au CeFoPExD » : discussion avec l'accueil (secrétariat, administration) */
+export async function ouvrirAccueil(): Promise<void> {
+  const { supabase, user, profil } = await getSession();
+  if (!user) redirect("/connexion?next=/messagerie");
+  if (!peutDiscuter(profil)) redirect("/rejoindre?next=/messagerie");
+  const { data, error } = await supabase.rpc("contacter_centre", { p_message: null });
+  if (error || !data) redirect("/messagerie?erreur=accueil");
+  revalidatePath("/messagerie");
+  redirect(`/messagerie/${data}`);
+}
+
+/* Rappeler depuis l'historique des appels de CeFoPExD Chat */
+export async function rappeler(fd: FormData): Promise<void> {
+  const conversation = String(fd.get("conversation") ?? "");
+  const type = fd.get("type") === "video" ? "video" : "audio";
+  const r = await lancerAppel(conversation, type);
+  if (!r.id) redirect(`/messagerie/${conversation}`);
+  redirect(`/messagerie/appel/${r.id}?type=${type}`);
 }

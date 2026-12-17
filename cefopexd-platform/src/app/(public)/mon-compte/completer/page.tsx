@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { UserRoundCheck } from "lucide-react";
+import Link from "next/link";
+import { UserRoundCheck, Users } from "lucide-react";
 import PageHeader from "@/components/PageHeader";
 import ActionForm from "@/components/forms/ActionForm";
 import { Field, TextAreaField } from "@/components/forms/SupabaseForm";
@@ -32,6 +33,8 @@ export default async function CompleterProfilPage({ searchParams }: Props) {
       />
       <section className="section">
         <div className="container form-layout">
+          <div style={{ minWidth: 0 }}>
+          <p className="form-notice rj-notice"><Users size={20} /><span>Vous êtes personnel, professeur, intervenant ou partenaire ? <Link href="/adhesion">Faites plutôt une adhésion simple</Link> : votre espace est ouvert tout de suite.</span></p>
           <ActionForm action={completerProfil} submitLabel="Enregistrer mon profil">
             <input type="hidden" name="next" value={suite} />
             <h2 className="form-section-title">1. Votre identité</h2>
@@ -62,6 +65,7 @@ export default async function CompleterProfilPage({ searchParams }: Props) {
               />
             </div>
           </ActionForm>
+          </div>
 
           <aside className="form-aside">
             <h2 className="block-title">Et ensuite ?</h2>

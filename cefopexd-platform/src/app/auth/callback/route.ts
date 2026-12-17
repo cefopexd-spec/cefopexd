@@ -2,11 +2,16 @@ import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 import { COOKIE_IDENTITE, lireIdentite } from "@/lib/identite";
+import { COOKIE_ADHESION, appliquerAdhesion, lireAdhesion } from "@/lib/adhesion";
+import { signalerAdhesion } from "@/lib/adhesion-notif";
 
 /* =============================================
    RETOUR DE GOOGLE : échange le code contre une session,
    puis renvoie l'utilisateur vers la page demandée.
    Le compte est créé automatiquement à la première connexion.
+   - Adhésion simple (cookie) : le membre obtient tout de suite son espace.
+   - Création « étudiant » (cookie d'identité) : le profil est ensuite complété.
+   - Sans indication : la personne choisit son parcours (/rejoindre).
    ============================================= */
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url);
@@ -19,14 +24,29 @@ export async function GET(request: Request) {
     const supabase = await createClient();
     const { error } = await supabase.auth.exchangeCodeForSession(code);
     if (!error) {
-      // Première connexion : le profil doit d'abord être complété
       const { data: { user } } = await supabase.auth.getUser();
       const { data: profil } = user
-        ? await supabase.from("profils").select("profil_complet").eq("id", user.id).maybeSingle()
+        ? await supabase.from("profils").select("profil_complet, role").eq("id", user.id).maybeSingle()
         : { data: null };
-
-      // Identité saisie avant Google (création de compte) : enregistrée dans le profil
       const magasin = await cookies();
+
+      // Adhésion simple saisie avant Google
+      const adhesion = lireAdhesion(magasin.get(COOKIE_ADHESION)?.value);
+      if (adhesion) {
+        magasin.delete(COOKIE_ADHESION);
+        if (user && profil && ["visiteur", "membre"].includes(profil.role)) {
+          const { data, error: erreurAdhesion } = await appliquerAdhesion(supabase, adhesion);
+          if (!erreurAdhesion) {
+            await signalerAdhesion(adhesion, (data as { demande?: string | null } | null)?.demande ?? null);
+            return NextResponse.redirect(`${origin}/mon-espace?bienvenue=membre`);
+          }
+          console.error("Adhésion non enregistrée :", erreurAdhesion.message);
+        } else if (profil?.profil_complet) {
+          return NextResponse.redirect(`${origin}${safeNext}`);
+        }
+      }
+
+      // Identité saisie avant Google (création de compte étudiant) : enregistrée dans le profil
       const identite = lireIdentite(magasin.get(COOKIE_IDENTITE)?.value);
       if (identite) {
         magasin.delete(COOKIE_IDENTITE);
@@ -36,7 +56,10 @@ export async function GET(request: Request) {
         }
       }
       if (profil && !profil.profil_complet) {
-        return NextResponse.redirect(`${origin}/mon-compte/completer?next=${encodeURIComponent(safeNext)}`);
+        const destination = identite || safeNext.startsWith("/inscription")
+          ? `/mon-compte/completer?next=${encodeURIComponent(safeNext)}`
+          : `/rejoindre?next=${encodeURIComponent(safeNext)}`;
+        return NextResponse.redirect(`${origin}${destination}`);
       }
       return NextResponse.redirect(`${origin}${safeNext}`);
     }

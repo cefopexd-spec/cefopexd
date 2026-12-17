@@ -33,6 +33,6 @@ export async function POST(req: NextRequest) {
     if (taille > LIMITE_R2) return NextResponse.json({ erreur: "Fichier trop volumineux (500 Mo maximum)." }, { status: 413 });
     return NextResponse.json({ stockage: "r2", cle, url: await lienEnvoiR2(cle, mime), type: mime });
   }
-  if (taille > LIMITE_SUPABASE) return NextResponse.json({ erreur: "Fichier trop volumineux (50 Mo maximum sans Cloudflare R2)." }, { status: 413 });
+  if (taille > LIMITE_SUPABASE) return NextResponse.json({ erreur: "Fichier trop volumineux (50 Mo maximum pour le moment)." }, { status: 413 });
   return NextResponse.json({ stockage: "supabase", cle, bucket: "messagerie", type: mime });
 }

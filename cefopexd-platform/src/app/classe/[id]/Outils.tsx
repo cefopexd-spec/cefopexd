@@ -6,7 +6,7 @@ import { Check, Copy, Loader2, Share2, Upload } from "lucide-react";
 import { envoyerFichier } from "@/lib/envoi-fichier";
 import { enregistrerSupport } from "../actions";
 
-/* Copier / partager le lien de la session (WhatsApp, e-mail, SMS…) */
+/* Copier / partager le lien de la session (CeFoPExD Chat, e-mail, SMS…) */
 export function PartagerLien({ chemin, titre }: { chemin: string; titre: string }) {
   const [copie, setCopie] = useState(false);
   const url = () => `${window.location.origin}${chemin}`;
@@ -16,7 +16,7 @@ export function PartagerLien({ chemin, titre }: { chemin: string; titre: string 
     window.setTimeout(() => setCopie(false), 2000);
   };
   const partager = () => {
-    if (navigator.share) navigator.share({ title: titre, text: `Rejoignez « ${titre} » sur la classe virtuelle du CeFoPExD`, url: url() }).catch(() => {});
+    if (navigator.share) navigator.share({ title: titre, text: `Rejoignez « ${titre} » sur CeFoPExD Live, la visioconférence du CeFoPExD`, url: url() }).catch(() => {});
     else copier();
   };
   return (

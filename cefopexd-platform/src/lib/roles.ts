@@ -3,14 +3,14 @@
    ============================================= */
 
 export type Role =
-  | "visiteur" | "candidat" | "apprenant" | "parent" | "professeur"
+  | "visiteur" | "candidat" | "membre" | "apprenant" | "parent" | "professeur"
   | "surveillant" | "comptable" | "secretaire" | "webmaster" | "admin" | "pedagogique"
   | "dg" | "fondateur" | "principal";
 
 /* =============================================
    ORGANIGRAMME DU CENTRE : chaque rôle appartient à une famille
    ============================================= */
-export type Famille = "direction" | "administration" | "enseignants" | "apprenants" | "public";
+export type Famille = "direction" | "administration" | "enseignants" | "apprenants" | "communaute" | "public";
 
 export const ROLES: { value: Role; label: string; famille: Famille; mission: string }[] = [
   // Direction
@@ -28,6 +28,8 @@ export const ROLES: { value: Role; label: string; famille: Famille; mission: str
   // Apprenants & familles
   { value: "apprenant", label: "Apprenant (matricule)", famille: "apprenants", mission: "Son espace : présences, annonces, demandes de permission, messagerie." },
   { value: "parent", label: "Parent / tuteur", famille: "apprenants", mission: "Suivi de son enfant : présences, annonces, demandes, échanges avec le centre." },
+  // Communauté (adhésion simple)
+  { value: "membre", label: "Membre de la communauté", famille: "communaute", mission: "Adhérent : intervenant, partenaire, participant aux cours, colloques et événements ; messagerie et espace personnel." },
   // Public
   { value: "candidat", label: "Candidat (nouvel inscrit)", famille: "public", mission: "A déposé une pré-inscription : suit sa demande jusqu'à la validation." },
   { value: "visiteur", label: "Visiteur", famille: "public", mission: "Compte créé, sans accès particulier." },
@@ -41,6 +43,7 @@ export const FAMILLES: { cle: Famille; label: string; aide: string }[] = [
   { cle: "administration", label: "Administration & services", aide: "Administration, secrétariat, comptabilité, surveillance, site" },
   { cle: "enseignants", label: "Corps enseignant", aide: "Professeurs et formateurs" },
   { cle: "apprenants", label: "Apprenants & familles", aide: "Apprenants inscrits et leurs parents" },
+  { cle: "communaute", label: "Membres & intervenants", aide: "Adhérents : intervenants, partenaires, participants, anciens étudiants" },
   { cle: "public", label: "Candidats & visiteurs", aide: "Nouveaux inscrits en attente et visiteurs" },
 ];
 export const familleDuRole = (r: string): Famille => ROLES.find((x) => x.value === r)?.famille ?? "public";
@@ -103,9 +106,37 @@ export const CATEGORIES_MEMBRES: { key: string; label: string; roles: string[] }
   { key: "professeurs", label: "Professeurs", roles: ["professeur"] },
   { key: "apprenants", label: "Étudiants / apprenants", roles: ["apprenant"] },
   { key: "parents", label: "Parents & tuteurs", roles: ["parent"] },
+  { key: "communaute", label: "Membres & intervenants", roles: ["membre"] },
   { key: "autres", label: "Autres membres", roles: ["visiteur", "candidat"] },
 ];
-export const categorieMembre = (role: string) => CATEGORIES_MEMBRES.find((c) => c.roles.includes(role)) ?? CATEGORIES_MEMBRES[5];
+export const categorieMembre = (role: string) => CATEGORIES_MEMBRES.find((c) => c.roles.includes(role)) ?? CATEGORIES_MEMBRES[CATEGORIES_MEMBRES.length - 1];
+
+/* =============================================
+   ADHÉSION SIMPLE (personnel, professeurs, intervenants, partenaires…)
+   Les étudiants passent, eux, par la pré-inscription.
+   ============================================= */
+export const CATEGORIES_ADHESION: { value: string; label: string; aide: string; icone: string }[] = [
+  { value: "personnel", label: "Personnel du centre", aide: "Administration, secrétariat, services. La Direction confirme ensuite votre poste.", icone: "briefcase" },
+  { value: "professeur", label: "Professeur / formateur", aide: "Vous enseignez au centre ou souhaitez y donner des cours. La Direction confirme votre accès.", icone: "presentation" },
+  { value: "intervenant", label: "Intervenant / conférencier", aide: "Colloques, séminaires, ateliers, masterclass.", icone: "mic" },
+  { value: "partenaire", label: "Partenaire / entreprise", aide: "Entreprise, ONG, institution, établissement partenaire.", icone: "handshake" },
+  { value: "participant", label: "Participant aux événements", aide: "Cours ouverts, programmes, conférences et activités du centre.", icone: "ticket" },
+  { value: "ancien", label: "Ancien étudiant", aide: "Restez en lien avec le centre et son réseau.", icone: "graduation-cap" },
+  { value: "parent", label: "Parent / tuteur", aide: "Suivi d'un apprenant inscrit au centre.", icone: "users" },
+  { value: "autre", label: "Autre", aide: "Toute autre personne souhaitant rejoindre la plateforme.", icone: "user" },
+];
+export const categorieAdhesionLabel = (v: string | null | undefined) => CATEGORIES_ADHESION.find((c) => c.value === v)?.label ?? "—";
+
+export const INTERETS_ADHESION: { value: string; label: string }[] = [
+  { value: "cours", label: "Cours en ligne" },
+  { value: "colloques", label: "Colloques & conférences" },
+  { value: "evenements", label: "Événements & directs" },
+  { value: "programmes", label: "Programmes & projets" },
+  { value: "formations", label: "Formations courtes" },
+  { value: "enseigner", label: "Enseigner / intervenir" },
+  { value: "partenariat", label: "Partenariat" },
+  { value: "reseau", label: "Réseau & messagerie" },
+];
 
 /* Services (départements) du personnel pour le pointage */
 export const SERVICES_PERSONNEL = [

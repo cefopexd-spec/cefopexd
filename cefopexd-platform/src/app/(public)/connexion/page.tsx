@@ -1,24 +1,24 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { CheckCircle, KeyRound, LogIn, ShieldCheck, UserPlus } from "lucide-react";
+import { ArrowRight, GraduationCap, KeyRound, LogIn, MessagesSquare, MonitorPlay, ShieldCheck, Users } from "lucide-react";
 import ActionForm from "@/components/forms/ActionForm";
 import { Field } from "@/components/forms/SupabaseForm";
 import { seConnecterPersonnel } from "./actions";
 import PageHeader from "@/components/PageHeader";
 import GoogleButton from "@/components/auth/GoogleButton";
-import CreationCompte from "@/components/auth/CreationCompte";
 import { getProfil } from "@/lib/auth";
 
 export const metadata: Metadata = {
   title: "Connexion",
-  description: "Connectez-vous à votre espace CeFoPExD avec votre compte Google.",
+  description: "Connectez-vous à votre espace CeFoPExD, ou rejoignez la plateforme comme étudiant ou comme membre.",
 };
 
 type Props = { searchParams: Promise<{ next?: string; erreur?: string }> };
 
 /* =============================================
-   CONNEXION / CRÉATION DE COMPTE AVEC GOOGLE
+   CONNEXION (Google ou e-mail + mot de passe)
+   et accès aux deux parcours d'inscription
    ============================================= */
 export default async function ConnexionPage({ searchParams }: Props) {
   const { next, erreur } = await searchParams;
@@ -31,7 +31,7 @@ export default async function ConnexionPage({ searchParams }: Props) {
     <>
       <PageHeader
         title="Connexion à votre espace"
-        intro="Créez votre compte en quelques secondes avec votre identité et votre compte Google, ou reconnectez-vous si vous en avez déjà un."
+        intro="Retrouvez votre espace, votre messagerie et vos cours en ligne. Nouveau ? Rejoignez la plateforme en tant qu'étudiant ou en tant que membre."
         crumbs={[{ label: "Connexion" }]}
       />
       <section className="section">
@@ -39,50 +39,54 @@ export default async function ConnexionPage({ searchParams }: Props) {
           <div className="auth-card">
             {erreur && (
               <p className="google-error" role="alert">
-                La connexion n&#39;a pas abouti. Réessayez, ou contactez-nous si le problème persiste.
+                {erreur === "lien"
+                  ? "Ce lien de confirmation n'est plus valide. Connectez-vous, ou recommencez votre inscription."
+                  : "La connexion n'a pas abouti. Réessayez, ou contactez-nous si le problème persiste."}
               </p>
             )}
-            <h2><UserPlus size={22} /> Créer mon compte</h2>
-            <p className="auth-lead">
-              Renseignez votre identité, puis continuez avec Google : aucun mot de passe à retenir.
+            <h2><LogIn size={22} /> Se connecter</h2>
+            <GoogleButton next={safeNext} label="Continuer avec Google" />
+
+            <div className="auth-separateur"><span>ou avec votre e-mail</span></div>
+            <ActionForm action={seConnecterPersonnel} submitLabel="Se connecter" className="g-form" submitClassName="btn-hero-primary form-submit">
+              <input type="hidden" name="next" value={next ?? ""} />
+              <Field label="E-mail ou pseudo" name="identifiant" required autoComplete="username" />
+              <Field label="Mot de passe" name="mot_de_passe" type="password" required autoComplete="current-password" />
+            </ActionForm>
+            <p className="auth-small">
+              <KeyRound size={15} />
+              <span>Personnel du centre : utilisez l&#39;e-mail ou le pseudo et le mot de passe reçus de la Direction.</span>
             </p>
-            <CreationCompte next={safeNext} />
-
-            <div className="auth-separateur"><span>ou</span></div>
-
-            <h2><LogIn size={22} /> J&#39;ai déjà un compte</h2>
-            <GoogleButton next={safeNext} label="Me connecter avec Google" />
             <p className="auth-small">
               <ShieldCheck size={15} />
               <span>
                 En continuant, vous acceptez nos <Link href="/conditions-utilisation">conditions d&#39;utilisation</Link> et
-                notre <Link href="/confidentialite">politique de confidentialité</Link>. Nous recevons uniquement votre nom,
-                votre e-mail et votre photo de profil Google.
+                notre <Link href="/confidentialite">politique de confidentialité</Link>.
               </span>
             </p>
-
-            {/* Personnel : comptes créés par le Directeur Général */}
-            <details className="staff-login">
-              <summary><KeyRound size={16} /> Personnel du centre : connexion par identifiant</summary>
-              <p className="auth-small">Utilisez l&#39;e-mail ou le pseudo et le mot de passe reçus de la direction.</p>
-              <ActionForm action={seConnecterPersonnel} submitLabel="Se connecter" className="g-form" submitClassName="btn-hero-primary btn-sm">
-                <input type="hidden" name="next" value={next ?? ""} />
-                <Field label="E-mail ou pseudo" name="identifiant" required autoComplete="username" />
-                <Field label="Mot de passe" name="mot_de_passe" type="password" required autoComplete="current-password" />
-              </ActionForm>
-            </details>
           </div>
 
-          <aside className="form-aside">
-            <h2 className="block-title">Avec votre compte</h2>
-            <ul className="check-list">
-              {[
-                "Déposez votre pré-inscription en ligne en quelques minutes.",
-                "Retrouvez vos demandes et leur statut dans « Mon espace ».",
-                "Reconnectez-vous à tout moment avec votre compte Google.",
-              ].map((item) => (
-                <li key={item}><CheckCircle size={18} />{item}</li>
-              ))}
+          <aside className="auth-nouveau">
+            <h2 className="block-title">Nouveau sur la plateforme ?</h2>
+            <Link href="/inscription/formulaire" className="auth-parcours is-etudiant">
+              <span className="auth-parcours-ico"><GraduationCap size={22} /></span>
+              <span>
+                <strong>Je suis étudiant / futur apprenant</strong>
+                <small>Pré-inscription en ligne, dossier étudié avant l&#39;inscription définitive.</small>
+              </span>
+              <ArrowRight size={18} />
+            </Link>
+            <Link href="/adhesion" className="auth-parcours is-membre">
+              <span className="auth-parcours-ico"><Users size={22} /></span>
+              <span>
+                <strong>Personnel, professeur ou autre membre</strong>
+                <small>Inscription simple : votre espace est ouvert tout de suite.</small>
+              </span>
+              <ArrowRight size={18} />
+            </Link>
+            <ul className="auth-inclus">
+              <li><MessagesSquare size={16} /> Messagerie, appels audio et vidéo</li>
+              <li><MonitorPlay size={16} /> Cours en ligne, colloques et directs</li>
             </ul>
           </aside>
         </div>

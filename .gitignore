@@ -41,3 +41,20 @@ supabase/.branches
 supabase/.temp
 **/supabase/.branches
 **/supabase/.temp
+
+# Logiciels CeFoPExD
+# Clé de signature du centre : JAMAIS sur GitHub (à sauvegarder sur une clé USB)
+logiciels/signature/
+*.jks
+*.keystore
+# Fichiers fabriqués (publiés comme versions GitHub, pas dans le code)
+/Logiciels CeFoPExD/
+logiciels/**/dist/
+logiciels/**/*.log
+logiciels/cefopexd-live/android/android/app/build/
+logiciels/cefopexd-live/android/android/.gradle/
+logiciels/cefopexd-live/android/android/build/
+logiciels/cefopexd-live/android/android/local.properties
+logiciels/cefopexd-live/android/android/app/src/main/assets/public/
+# Ressources nécessaires à la fabrication des applications
+!logiciels/cefopexd-live/bureau/build/

@@ -5,8 +5,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import SocialIcons from "@/components/SocialIcons";
-import { createClient } from "@/lib/supabase/client";
-import { Menu, X, ChevronDown, Search, LogIn, LogOut, Phone, Mail, UserRound } from "lucide-react";
+import { Menu, X, ChevronDown, Search, LogIn, Phone, Mail, UserRound, Bell } from "lucide-react";
+import MenuApp from "@/components/app/MenuApp";
+import { useCompteApp } from "@/components/app/CompteApp";
 import { Icone } from "@/lib/site/icones";
 import { nonOptimise } from "@/lib/site/images";
 import type { SiteConfig } from "@/lib/site/types";
@@ -40,27 +41,11 @@ export default function Header({ site }: { site: EnteteData }) {
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
   const [searchOpen, setSearchOpen]     = useState(false);
   const [searchQuery, setSearchQuery]   = useState("");
-  const [mobileExpanded, setMobileExpanded] = useState<string | null>(null);
-  const [compte, setCompte] = useState<{ prenom: string; photo: string | null } | null>(null);
+  const { compte, notifications } = useCompteApp();
   const pathname = usePathname();
   const dropdownRef = useRef<HTMLElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  /* Compte Google connecté : affiché à la place de « Se connecter » */
-  useEffect(() => {
-    const supabase = createClient();
-    type MaybeUser = { user_metadata?: Record<string, string>; email?: string } | null;
-    const apply = (user: MaybeUser) => {
-      if (!user) return setCompte(null);
-      const meta = user.user_metadata ?? {};
-      const nom = meta.full_name || meta.name || user.email || "";
-      setCompte({ prenom: meta.given_name || nom.split(" ")[0], photo: meta.avatar_url || meta.picture || null });
-    };
-    supabase.auth.getUser().then(({ data }) => apply(data.user));
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => apply(session?.user ?? null));
-    return () => listener.subscription.unsubscribe();
-  }, []);
 
   /* Écoute du scroll */
   useEffect(() => {
@@ -187,6 +172,14 @@ export default function Header({ site }: { site: EnteteData }) {
                 </button>
               )}
 
+              {/* Notifications (téléphone) */}
+              {compte && (
+                <Link href="/mon-espace#notifications" className="header-icon-btn show-mobile header-cloche" aria-label={notifications ? `${notifications} notification(s) non lue(s)` : "Notifications"}>
+                  <Bell size={19} />
+                  {!!notifications && <i className="app-badge">{notifications > 99 ? "99+" : notifications}</i>}
+                </Link>
+              )}
+
               {/* Connexion (ou accès à l'espace personnel si connecté) */}
               {compte ? (
                 <Link href="/mon-espace" className="header-login header-account" aria-label="Mon espace">
@@ -216,8 +209,8 @@ export default function Header({ site }: { site: EnteteData }) {
               <button
                 onClick={() => setMobileOpen(!mobileOpen)}
                 aria-label={mobileOpen ? "Fermer le menu" : "Ouvrir le menu"}
-                className="header-icon-btn show-mobile"
-                style={{ borderRadius: "12px" }}
+                className="header-icon-btn show-mobile header-burger"
+                aria-expanded={mobileOpen}
               >
                 {mobileOpen ? <X size={20} /> : <Menu size={20} />}
               </button>
@@ -303,170 +296,18 @@ export default function Header({ site }: { site: EnteteData }) {
         </div>
       </header>
 
-      {/* ========== MENU MOBILE (panneau latéral) ========== */}
-      {/* Overlay */}
-      <div
-        onClick={() => setMobileOpen(false)}
-        style={{
-          position: "fixed",
-          inset: 0,
-          background: "rgba(5,11,71,0.55)",
-          zIndex: 90,
-          opacity: mobileOpen ? 1 : 0,
-          pointerEvents: mobileOpen ? "auto" : "none",
-          transition: "opacity 0.3s ease",
-          backdropFilter: "blur(2px)",
-        }}
+      {/* ========== MENU DE L'APPLICATION (téléphone et tablette) ========== */}
+      <MenuApp
+        ouvert={mobileOpen}
+        fermer={() => setMobileOpen(false)}
+        liens={NAV_ITEMS}
+        logo={site.logo}
+        nom={site.nom}
+        telephones={site.telephones}
+        email={site.email}
+        reseaux={site.reseaux}
+        estActif={isActive}
       />
-
-      {/* Panneau */}
-      <div
-        style={{
-          position: "fixed",
-          top: 0,
-          right: 0,
-          bottom: 0,
-          width: "310px",
-          maxWidth: "88vw",
-          background: "white",
-          zIndex: 100,
-          transform: mobileOpen ? "translateX(0)" : "translateX(100%)",
-          transition: "transform 0.35s cubic-bezier(0.4, 0, 0.2, 1)",
-          overflowY: "auto",
-          boxShadow: "-8px 0 32px rgba(5,11,71,0.2)",
-          display: "flex",
-          flexDirection: "column",
-        }}
-        aria-hidden={!mobileOpen}
-      >
-        {/* En-tête panneau : logo sur fond blanc + bande 4 couleurs */}
-        <div style={{
-          position: "relative",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          padding: "18px 20px",
-          borderBottom: "1px solid var(--border)",
-        }}>
-          <Link href="/" style={{ position: "relative", width: "150px", height: "42px" }} onClick={() => setMobileOpen(false)}>
-            <Image src={site.logo} unoptimized={nonOptimise(site.logo)} alt={`Logo ${site.nom}`} fill sizes="150px" style={{ objectFit: "contain", objectPosition: "left center" }} />
-          </Link>
-          <button
-            onClick={() => setMobileOpen(false)}
-            aria-label="Fermer le menu"
-            className="header-icon-btn"
-            style={{ width: "36px", height: "36px", borderRadius: "10px" }}
-          >
-            <X size={18} />
-          </button>
-        </div>
-
-        {/* Liens du menu mobile */}
-        <nav style={{ flex: 1, padding: "12px" }}>
-          {NAV_ITEMS.map((item) => {
-            const active = isActive(item.href);
-            const rowStyle: React.CSSProperties = {
-              width: "100%",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              gap: "12px",
-              padding: "12px 14px",
-              marginBottom: "2px",
-              borderRadius: "12px",
-              border: "none",
-              background: active ? "var(--primary-dark)" : "transparent",
-              cursor: "pointer",
-              fontWeight: 600,
-              fontSize: "0.95rem",
-              color: active ? "white" : "var(--text)",
-              fontFamily: "var(--font-display)",
-              textAlign: "left",
-              textDecoration: "none",
-            };
-            return (
-              <div key={item.label}>
-                {item.children ? (
-                  <>
-                    <button
-                      onClick={() => setMobileExpanded(mobileExpanded === item.label ? null : item.label)}
-                      style={rowStyle}
-                      aria-expanded={mobileExpanded === item.label}
-                    >
-                      <span style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-                        <Icone nom={item.icone} size={17} />
-                        {item.label}
-                      </span>
-                      <ChevronDown
-                        size={16}
-                        style={{
-                          transition: "transform 0.2s",
-                          transform: mobileExpanded === item.label ? "rotate(180deg)" : "rotate(0deg)",
-                        }}
-                      />
-                    </button>
-                    {mobileExpanded === item.label && (
-                      <div style={{ padding: "4px 0 8px 12px" }}>
-                        {item.children.map((child) => (
-                          <Link
-                            key={child.href}
-                            href={child.href}
-                            className={`dropdown-link ${isActive(child.href) ? "is-active" : ""}`}
-                            onClick={() => setMobileOpen(false)}
-                          >
-                            <span className="dropdown-icon"><Icone nom={child.icone} size={16} /></span>
-                            {child.label}
-                          </Link>
-                        ))}
-                      </div>
-                    )}
-                  </>
-                ) : (
-                  <Link href={item.href} style={{ ...rowStyle, justifyContent: "flex-start" }} onClick={() => setMobileOpen(false)}>
-                    <Icone nom={item.icone} size={17} />
-                    {item.label}
-                  </Link>
-                )}
-              </div>
-            );
-          })}
-        </nav>
-
-        {/* Footer du panneau */}
-        <div style={{ padding: "20px", borderTop: "1px solid var(--border)", display: "flex", flexDirection: "column", gap: "12px" }}>
-          <Link
-            href={compte ? "/mon-espace" : "/connexion"}
-            className="header-login"
-            style={{ justifyContent: "center", padding: "12px", width: "auto", height: "auto" }}
-            onClick={() => setMobileOpen(false)}
-          >
-            {compte ? <><UserRound size={16} /> Mon espace ({compte.prenom})</> : <><LogIn size={16} /> Se connecter avec Google</>}
-          </Link>
-          {compte && (
-            <form action="/auth/deconnexion" method="post">
-              <button type="submit" className="btn-logout" style={{ width: "100%", justifyContent: "center", padding: "12px" }}>
-                <LogOut size={16} /> Se déconnecter
-              </button>
-            </form>
-          )}
-          {entete.boutonCta?.label && (
-            <Link
-              href={entete.boutonCta.href || "/"}
-              className="header-cta"
-              style={{ justifyContent: "center", padding: "12px" }}
-              onClick={() => setMobileOpen(false)}
-            >
-              {entete.boutonCta.label}
-            </Link>
-          )}
-          <div style={{ display: "flex", justifyContent: "center" }}>
-            <SocialIcons reseaux={site.reseaux} variant="light" size={15} />
-          </div>
-          <div style={{ textAlign: "center", color: "var(--muted)", fontSize: "0.78rem" }}>
-            {site.telephones.map((t) => <div key={t}>📞 {t}</div>)}
-          </div>
-        </div>
-      </div>
     </>
   );
 }

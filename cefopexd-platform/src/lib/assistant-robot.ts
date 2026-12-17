@@ -72,7 +72,7 @@ const rarete = (m: string) => Math.log(1 + PASSAGES.length / (FREQUENCE.get(m) ?
 
 const CONTACTS = `- Téléphone : ${CONTACT.telephones.map((t) => `[${t}](tel:${t.replace(/\s/g, "")})`).join(" / ")}
 - E-mail : [${CONTACT.email}](mailto:${CONTACT.email})
-- [Écrire sur WhatsApp](${CONTACT.whatsapp})
+- [Écrire au centre sur CeFoPExD Chat](/messagerie), la messagerie du CeFoPExD
 - Ou la page [Contact](/contact)`;
 
 const INTENTIONS: { motif: RegExp; reponse: string }[] = [
@@ -85,7 +85,7 @@ const INTENTIONS: { motif: RegExp; reponse: string }[] = [
     reponse: "Avec plaisir ! N'hésitez pas si vous avez une autre question.",
   },
   {
-    motif: /(contact|telephone|numero|appeler|joindre|whatsapp|mail|email)/,
+    motif: /(contact|telephone|numero|appeler|joindre|whatsapp|cefochat|messagerie|mail|email)/,
     reponse: `Vous pouvez joindre le CeFoPExD :\n${CONTACTS}`,
   },
   {

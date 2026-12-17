@@ -235,7 +235,7 @@ export const ONGLETS: Onglet[] = [
       { t: "texte", k: "slogan", l: "Slogan (bande au-dessus du bas de page)" },
       { t: "texte", k: "copyright", l: "Mention de droits", aide: "{annee} est remplacé par l'année en cours." },
       { t: "liste", k: "liensLegaux", l: "Liens du bas de page", titreItem: "label", champs: LIEN, nouveau: { label: "Nouveau lien", href: "/" } },
-      { t: "oui", k: "whatsappFlottant", l: "Bouton WhatsApp flottant" },
+      { t: "oui", k: "whatsappFlottant", l: "Bouton CeFoPExD Chat flottant (messagerie du centre)" },
       { t: "oui", k: "assistant", l: "Assistant de discussion (robot)" },
     ],
   },
@@ -426,7 +426,7 @@ export const ONGLETS: Onglet[] = [
   },
   {
     cle: "contact", l: "Coordonnées", icone: "phone",
-    aide: "Adresse, téléphones, e-mail, WhatsApp, carte et horaires, utilisés partout sur le site et sur les documents.",
+    aide: "Adresse, téléphones, e-mail, carte et horaires, utilisés partout sur le site et sur les documents.",
     champs: [
       { t: "texte", k: "localisation", l: "Localité" },
       { t: "texte", k: "adresse", l: "Adresse" },
@@ -445,7 +445,7 @@ export const ONGLETS: Onglet[] = [
       {
         t: "liste", k: "", l: "Réseaux", titreItem: "reseau", ajout: "Ajouter un réseau",
         champs: [
-          { t: "choix", k: "reseau", l: "Réseau", options: [{ v: "facebook", l: "Facebook" }, { v: "instagram", l: "Instagram" }, { v: "tiktok", l: "TikTok" }, { v: "youtube", l: "YouTube" }, { v: "linkedin", l: "LinkedIn" }, { v: "x", l: "X (Twitter)" }, { v: "whatsapp", l: "WhatsApp" }] },
+          { t: "choix", k: "reseau", l: "Réseau", options: [{ v: "facebook", l: "Facebook" }, { v: "instagram", l: "Instagram" }, { v: "tiktok", l: "TikTok" }, { v: "youtube", l: "YouTube" }, { v: "linkedin", l: "LinkedIn" }, { v: "x", l: "X (Twitter)" }] },
           { t: "texte", k: "url", l: "Lien de la page" },
           { t: "oui", k: "visible", l: "Visible" },
         ],

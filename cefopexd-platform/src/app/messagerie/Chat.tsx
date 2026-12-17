@@ -15,7 +15,7 @@ import { Avatar } from "./ListeConversations";
 import { useEnLigne } from "./Presence";
 
 /* =============================================
-   DISCUSSION EN DIRECT (façon WhatsApp)
+   DISCUSSION EN DIRECT (CeFoPExD Chat)
    Texte, photos, vidéos, documents, notes vocales, réponses, réactions,
    modification et suppression, accusés de lecture, « écrit… », appels, directs.
    ============================================= */

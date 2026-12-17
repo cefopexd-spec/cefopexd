@@ -35,7 +35,7 @@ export default async function ConversationPage({ params }: Props) {
     <div className="chat-main has-thread">
       <ListeConversations
         conversations={conversations} personnes={personnes} actif={id} moi={user.id}
-        gereGroupes={!!role && ["dg", "admin", "secretaire", "pedagogique"].includes(role)} filieres={filieres ?? []}
+        gereGroupes={!!role && ["dg", "admin", "secretaire", "pedagogique"].includes(role)} filieres={filieres ?? []} valide={profil.statut === "valide"}
       />
       <Discussion
         conversation={{ id, titre: resume.titre, type: conv.type, description: conv.description, annonce: !!conv.annonce, categorie: conv.categorie, creePar: conv.cree_par, sourdine: resume.sourdine }}

@@ -20,6 +20,11 @@ export type ProfilDb = {
   motif: string | null;
   role: Role;
   fonction?: string | null;
+  parcours?: string | null;
+  categorie_membre?: string | null;
+  organisation?: string | null;
+  interets?: string[] | null;
+  acces_demande?: string | null;
   sections: string[] | null;
   statut: "en_attente" | "valide" | "refuse";
   profil_complet: boolean;
@@ -43,7 +48,7 @@ export const roleActif = (profil: ProfilDb | null): Role | null =>
 export async function requireProfil(next: string) {
   const session = await getSession();
   if (!session.user) redirect(`/connexion?next=${encodeURIComponent(next)}`);
-  if (!session.profil?.profil_complet) redirect(`/mon-compte/completer?next=${encodeURIComponent(next)}`);
+  if (!session.profil?.profil_complet) redirect(`/rejoindre?next=${encodeURIComponent(next)}`);
   return session as typeof session & { profil: ProfilDb };
 }
 

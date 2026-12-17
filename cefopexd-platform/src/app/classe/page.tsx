@@ -8,7 +8,7 @@ import { livekitConfig } from "@/lib/livekit";
 import BarreClasse from "./BarreClasse";
 import { activerCle } from "./actions";
 
-export const metadata = { title: "Classe virtuelle" };
+export const metadata = { title: "Cours en ligne" };
 
 export type SessionResume = {
   id: string; titre: string; type: string; statut: string; debut: string; duree_min: number; acces: string;
@@ -18,7 +18,7 @@ export type SessionResume = {
 export const SELECT_SESSION = "id, titre, type, statut, debut, duree_min, acces, description, animateur_id, filieres(nom), matieres(nom), animateur_nom";
 
 /* =============================================
-   ACCUEIL DE LA CLASSE VIRTUELLE : en direct, à venir, replays
+   CEFOPEXD CAMPUS : cours en direct, à venir, clés d'accès, replays
    ============================================= */
 export default async function ClassePage() {
   const { supabase, user, profil } = await requireProfil("/classe");
@@ -41,17 +41,19 @@ export default async function ClassePage() {
   return (
     <>
       <BarreClasse retour={personnel ? "/gestion" : "/mon-espace"}>
-        {personnel && <Link href="/classe/programmer" className="btn-hero-red btn-sm"><CalendarPlus size={16} /> Programmer</Link>}
+        <Link href="/visio"><Video size={16} /> CeFoPExD Live</Link>
+        {personnel && <Link href="/classe/programmer?type=cours" className="btn-hero-red btn-sm"><CalendarPlus size={16} /> Programmer un cours</Link>}
       </BarreClasse>
       <main className="cv-main">
         {!livekitConfig() && (
-          <div className="form-error" role="alert">La vidéo n&#39;est pas encore activée sur le serveur : ajoutez les clés LiveKit Cloud dans Vercel (voir le guide de déploiement).</div>
+          <div className="form-error" role="alert">CeFoPExD Live n&#39;est pas encore activé sur le serveur : la visioconférence ouvrira très bientôt.</div>
         )}
 
         <section className="cv-hero">
           <div>
-            <h1>Classe virtuelle</h1>
-            <p>Cours en ligne en direct, réunions et grands événements du CeFoPExD : vidéo, partage d&#39;écran, discussion, mains levées, depuis n&#39;importe où dans le monde.</p>
+            <span className="cv-hero-kicker">CeFoPExD Campus</span>
+            <h1>Les cours en ligne du CeFoPExD</h1>
+            <p>Suivez vos cours en direct sur CeFoPExD Live, retrouvez les supports et les replays, activez votre clé d&#39;accès aux formations en ligne, depuis n&#39;importe où dans le monde.</p>
           </div>
           <div className="cv-hero-stats">
             <div><strong>{direct.length}</strong><span>en direct</span></div>

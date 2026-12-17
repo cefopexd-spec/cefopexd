@@ -8,9 +8,9 @@ export default function manifest(): MetadataRoute.Manifest {
     id: "/",
     name: "CeFoPExD — Centre de Formation Professionnelle d'Excellence",
     short_name: "CeFoPExD",
-    description: "Inscriptions, scolarité, messagerie et gestion du CeFoPExD.",
+    description: "Inscriptions, scolarité, CeFoPExD Chat, CeFoPExD Live et CeFoPExD Campus.",
     lang: "fr",
-    start_url: "/mon-espace?source=application",
+    start_url: "/?source=application",
     scope: "/",
     display: "standalone",
     orientation: "portrait",
@@ -23,9 +23,10 @@ export default function manifest(): MetadataRoute.Manifest {
       { src: "/icons/maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
     shortcuts: [
-      { name: "Messagerie", url: "/messagerie", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
+      { name: "CeFoPExD Chat", short_name: "Chat", url: "/messagerie", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
+      { name: "CeFoPExD Live", short_name: "Live", url: "/visio", icons: [{ src: "/live/cefolive-192.png", sizes: "192x192" }] },
+      { name: "CeFoPExD Campus", short_name: "Campus", url: "/classe", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
       { name: "Mon espace", url: "/mon-espace", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
-      { name: "Gestion", url: "/gestion", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
     ],
   };
 }

@@ -1,0 +1,17 @@
+{
+  "appId": "com.cefopexd.live",
+  "appName": "CeFoPExD Live",
+  "webDir": "www",
+  "server": {
+    "url": "https://www.cefopexd.com/visio?source=android",
+    "allowNavigation": ["www.cefopexd.com", "cefopexd.com"],
+    "errorPath": "hors-ligne.html"
+  },
+  "android": {
+    "appendUserAgent": "CeFoPExDLive/1.0.0 (Android)",
+    "backgroundColor": "#070B2E",
+    "allowMixedContent": false,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false
+  }
+}

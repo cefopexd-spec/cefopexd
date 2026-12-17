@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, CalendarCheck, CalendarClock, FileText, FolderOpen, KeyRound, LayoutDashboard, LogOut, Mail, MessageSquare, MessagesSquare, QrCode, Users, Video } from "lucide-react";
+import { ArrowRight, BadgeCheck, CalendarCheck, CalendarClock, CalendarDays, FileText, FolderOpen, GraduationCap, Headset, KeyRound, LayoutDashboard, LogOut, Mail, MessageSquare, MessagesSquare, PartyPopper, QrCode, ShieldCheck, Users, Video } from "lucide-react";
 import FileUpload from "@/components/forms/FileUpload";
 import ListeDocuments, { type DocumentDb } from "@/components/ListeDocuments";
 import { TextAreaField } from "@/components/forms/SupabaseForm";
@@ -10,9 +10,10 @@ import ActionForm from "@/components/forms/ActionForm";
 import Notifications, { type Notification } from "@/components/Notifications";
 import { Field } from "@/components/forms/SupabaseForm";
 import { nomComplet, requireProfil, roleActif } from "@/lib/session";
-import { CATEGORIES_DOCUMENT, ROLES_PERSONNEL, STATUTS_INSCRIPTION, dateHeure, roleLabel, typeLabel } from "@/lib/roles";
+import { CATEGORIES_DOCUMENT, INTERETS_ADHESION, ROLES_PERSONNEL, STATUTS_INSCRIPTION, categorieAdhesionLabel, dateHeure, roleLabel, typeLabel } from "@/lib/roles";
 import { ajouterDocuments, changerMotDePasse, modifierProfil } from "../mon-compte/actions";
 import { deposerDemande, lierEnfant } from "./actions";
+import { ouvrirAccueil } from "@/app/messagerie/actions";
 
 export const metadata: Metadata = { title: "Mon espace", robots: { index: false } };
 
@@ -26,7 +27,10 @@ type Presence = { apprenant_id: string; jour: string; statut: string; motif: str
 /* =============================================
    ESPACE PERSONNEL — adapté au rôle attribué par le DG
    ============================================= */
-export default async function MonEspacePage() {
+type Props = { searchParams: Promise<{ bienvenue?: string }> };
+
+export default async function MonEspacePage({ searchParams }: Props) {
+  const { bienvenue } = await searchParams;
   const { supabase, user, profil } = await requireProfil("/mon-espace");
   const role = roleActif(profil);
   const estPersonnel = !!role && ROLES_PERSONNEL.includes(role);
@@ -54,6 +58,16 @@ export default async function MonEspacePage() {
     urlsPhotos(supabase, [profil.photo_path]),
   ]);
   const maPhoto = (profil.photo_path && photos.get(profil.photo_path)) || profil.photo_url;
+  const estMembre = profil.role === "membre" || profil.parcours === "membre";
+  const pointage = !!role && (estPersonnel || role === "apprenant");
+  const raccourcis = [
+    { href: "/messagerie", label: "Messagerie", detail: "Discussions & appels", Ico: MessagesSquare, ton: "is-bleu" },
+    { href: "/classe", label: "Cours en ligne", detail: "Directs & visioconférences", Ico: Video, ton: "is-rouge" },
+    { href: "/informations/evenements", label: "Événements", detail: "Colloques & programmes", Ico: CalendarDays, ton: "is-orange" },
+    ...(pointage ? [{ href: "/pointage", label: "Pointage", detail: "Présence & permissions", Ico: QrCode, ton: "is-vert" }] : []),
+    ...(estPersonnel ? [{ href: "/gestion", label: "Gestion", detail: roleLabel(role!), Ico: LayoutDashboard, ton: "is-nuit" }] : []),
+    { href: "/mon-espace/messages", label: "Annonces", detail: "Messages du centre", Ico: MessageSquare, ton: "is-vert" },
+  ];
 
   return (
     <>
@@ -71,6 +85,54 @@ export default async function MonEspacePage() {
         <div className="container space-layout">
           {/* ---- Colonne principale ---- */}
           <div className="space-main">
+            {bienvenue === "membre" && (
+              <div className="espace-bienvenue" role="status">
+                <PartyPopper size={22} />
+                <div>
+                  <strong>Bienvenue dans la communauté du CeFoPExD !</strong>
+                  <p>Votre espace est prêt : messagerie, cours en ligne, événements. Installez l&#39;application sur votre téléphone pour la retrouver en un geste.</p>
+                </div>
+              </div>
+            )}
+
+            <nav className="espace-raccourcis" aria-label="Accès rapides">
+              {raccourcis.map(({ href, label, detail, Ico, ton }) => (
+                <Link key={href} href={href} className={`espace-tuile ${ton}`}>
+                  <span className="espace-tuile-ico"><Ico size={22} /></span>
+                  <strong>{label}</strong>
+                  <small>{detail}</small>
+                </Link>
+              ))}
+            </nav>
+
+            {profil.acces_demande && (
+              <div className="form-notice">
+                <ShieldCheck size={20} />
+                <div>
+                  <strong>Accès « {categorieAdhesionLabel(profil.acces_demande)} » en cours de vérification</strong>
+                  <p>Votre espace membre est déjà ouvert. La Direction vérifie votre poste puis ouvrira vos rubriques (gestion, classes, pointage).</p>
+                </div>
+              </div>
+            )}
+
+            {estMembre && (
+              <div className="g-card">
+                <div className="g-card-head"><h2><BadgeCheck size={18} /> Mon adhésion</h2></div>
+                <div className="g-kv">
+                  <div><span>Profil</span><strong>{categorieAdhesionLabel(profil.categorie_membre)}</strong></div>
+                  <div><span>Activité</span><strong>{profil.fonction ?? "—"}</strong></div>
+                  <div><span>Structure</span><strong>{profil.organisation ?? "—"}</strong></div>
+                </div>
+                {(profil.interets ?? []).length > 0 && (
+                  <p className="espace-interets">
+                    {(profil.interets ?? []).map((i) => <span key={i}>{INTERETS_ADHESION.find((x) => x.value === i)?.label ?? i}</span>)}
+                  </p>
+                )}
+                <form action={ouvrirAccueil}>
+                  <button type="submit" className="g-link-btn"><Headset size={15} /> Une question ? Écrire à l&#39;accueil du centre</button>
+                </form>
+              </div>
+            )}
             {profil.statut === "en_attente" && (
               <div className="form-notice">
                 <Users size={20} />
@@ -89,7 +151,7 @@ export default async function MonEspacePage() {
               </Link>
             )}
 
-            <Notifications items={(notifications ?? []) as Notification[]} />
+            <div id="notifications" style={{ scrollMarginTop: "calc(var(--header-h) + 12px)" }}><Notifications items={(notifications ?? []) as Notification[]} /></div>
 
             {/* Scolarité de l'apprenant */}
             {monDossier && (
@@ -133,7 +195,14 @@ export default async function MonEspacePage() {
               </div>
             )}
 
-            {/* Pré-inscriptions */}
+            {/* Pré-inscriptions (étudiants) */}
+            {estMembre && !(demandes ?? []).length ? (
+              <Link href="/inscription/formulaire" className="espace-formation">
+                <GraduationCap size={20} />
+                <span><strong>Vous souhaitez suivre une formation diplômante ?</strong><small>Déposez une pré-inscription : votre dossier sera étudié par l&#39;équipe d&#39;admission.</small></span>
+                <ArrowRight size={18} />
+              </Link>
+            ) : (
             <div className="g-card">
               <div className="g-card-head">
                 <h2><FileText size={18} /> Mes pré-inscriptions</h2>
@@ -159,6 +228,7 @@ export default async function MonEspacePage() {
                 <p className="g-empty">Aucune pré-inscription pour le moment.</p>
               )}
             </div>
+            )}
 
             {/* Permissions, absences, retards */}
             {peutDemander && (
@@ -272,7 +342,7 @@ export default async function MonEspacePage() {
             <span className="profile-mail">@{profil.pseudo}</span>
             <span className="profile-mail"><Mail size={14} /> {profil.email}</span>
             <span className="profile-badge">{role ? profil.fonction || roleLabel(profil.role) : profil.role === "candidat" ? roleLabel("candidat") : "En attente de validation"}</span>
-            {role && (
+            {profil.statut !== "refuse" && (
               <Link href="/messagerie" className="btn-hero-primary" style={{ width: "100%" }}>
                 <MessagesSquare size={16} /> Messagerie & appels
               </Link>

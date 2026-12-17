@@ -408,7 +408,7 @@ export const SECTIONS: Record<string, Section> = {
       {
         type: "cta",
         title: "Vous ne trouvez pas votre réponse ?",
-        text: "Notre équipe vous répond par téléphone, par e-mail ou sur WhatsApp.",
+        text: "Notre équipe vous répond par téléphone, par e-mail ou sur CeFoPExD Chat, la messagerie du centre.",
         primary: { label: "Nous contacter", href: "/contact" },
         secondary: { label: "Toutes les questions", href: "/informations/faq" },
       },
@@ -678,7 +678,7 @@ export const SECTIONS: Record<string, Section> = {
         title: "8. Responsabilité",
         paragraphs: [
           "Le CeFoPExD veille à l'exactitude des informations publiées, qui peuvent toutefois évoluer (filières, calendrier, conditions d'admission). Seules les informations confirmées par l'équipe du centre font foi.",
-          "Le site peut contenir des liens vers des sites tiers (Google, réseaux sociaux, WhatsApp) dont le CeFoPExD ne contrôle pas le contenu.",
+          "Le site peut contenir des liens vers des sites tiers (réseaux sociaux, services de connexion) dont le CeFoPExD ne contrôle pas le contenu.",
         ],
       },
       {

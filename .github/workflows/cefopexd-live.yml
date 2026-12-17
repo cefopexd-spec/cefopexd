@@ -1,0 +1,95 @@
+# =============================================
+# CEFOPEXD LIVE — fabrication et publication des logiciels
+# Se déclenche quand on publie une étiquette « cefopexd-live-v1.2.3 ».
+# Produit : Windows (.exe), Linux (.AppImage et .deb), macOS (.dmg) et, si la clé est fournie, Android (.apk).
+# Les fichiers sont joints à la version GitHub : la page cefopexd.com/logiciels les propose aussitôt.
+# =============================================
+name: CeFoPExD Live
+
+on:
+  push:
+    tags: ["cefopexd-live-v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  bureau:
+    name: Bureau (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            cible: --win --x64
+          - os: ubuntu-latest
+            cible: --linux AppImage deb --x64
+          - os: macos-latest
+            cible: --mac dmg --universal
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: logiciels/cefopexd-live/bureau
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Version tirée de l'étiquette
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: bash
+        run: npm version --no-git-tag-version --allow-same-version "${GITHUB_REF_NAME#cefopexd-live-v}"
+      - run: npm ci
+      - name: Fabrication
+        run: npx electron-builder ${{ matrix.cible }} --publish never
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+      - uses: softprops/action-gh-release@v2
+        if: startsWith(github.ref, 'refs/tags/')
+        with:
+          name: CeFoPExD Live ${{ github.ref_name }}
+          files: |
+            logiciels/cefopexd-live/bureau/dist/*.exe
+            logiciels/cefopexd-live/bureau/dist/*.AppImage
+            logiciels/cefopexd-live/bureau/dist/*.deb
+            logiciels/cefopexd-live/bureau/dist/*.dmg
+
+  android:
+    name: Android
+    runs-on: ubuntu-latest
+    env:
+      CLE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+    defaults:
+      run:
+        working-directory: logiciels/cefopexd-live/android
+    steps:
+      - uses: actions/checkout@v4
+      - name: Clé de signature absente
+        if: env.CLE == ''
+        run: echo "Secret ANDROID_KEYSTORE_BASE64 non défini — l'APK est fabriqué sur l'ordinateur du centre."
+      - uses: actions/setup-node@v4
+        if: env.CLE != ''
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        if: env.CLE != ''
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Fabrication de l'APK signé
+        if: env.CLE != ''
+        shell: bash
+        run: |
+          mkdir -p ../../signature
+          echo "$CLE" | base64 -d > ../../signature/cefopexd-android.jks
+          printf "storeFile=%s\nstorePassword=%s\nkeyAlias=cefopexd\nkeyPassword=%s\n" "$PWD/../../signature/cefopexd-android.jks" "${{ secrets.ANDROID_KEYSTORE_PASSWORD }}" "${{ secrets.ANDROID_KEYSTORE_PASSWORD }}" > ../../signature/android.properties
+          npm ci
+          npx cap sync android
+          cd android && ./gradlew assembleRelease --no-daemon
+          cp app/build/outputs/apk/release/app-release.apk "../CeFoPExD-Live-Android-${GITHUB_REF_NAME#cefopexd-live-v}.apk"
+      - uses: softprops/action-gh-release@v2
+        if: env.CLE != '' && startsWith(github.ref, 'refs/tags/')
+        with:
+          name: CeFoPExD Live ${{ github.ref_name }}
+          files: logiciels/cefopexd-live/android/*.apk

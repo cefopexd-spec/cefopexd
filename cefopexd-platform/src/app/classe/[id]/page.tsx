@@ -66,7 +66,7 @@ export default async function SessionPage({ params, searchParams }: Props) {
 
   return (
     <>
-      <BarreClasse retour={user ? "/classe" : "/"} titre={TYPES_SESSION[s.type]} />
+      <BarreClasse retour={user ? (s.type === "cours" ? "/classe" : "/visio") : "/"} titre={TYPES_SESSION[s.type]} />
       <main className="cv-main cv-narrow">
         {ok && <div className="form-ok" role="status">Session enregistrée. Les participants concernés ont été prévenus.</div>}
         <section className={`cv-session ${s.statut === "en_direct" ? "is-live" : ""}`}>
@@ -106,7 +106,14 @@ export default async function SessionPage({ params, searchParams }: Props) {
             ) : (
               <p className="g-empty">La salle ouvrira 30 minutes avant le début.</p>
             )}
-            <PartagerLien chemin={`/classe/${id}`} titre={s.titre} />
+            {s.code && (
+              <p className="cv-code">
+                <span>Code CeFoPExD Live</span>
+                <strong>{s.code}</strong>
+                <small>À saisir dans « Rejoindre avec un code », sur le site ou dans l&#39;application.</small>
+              </p>
+            )}
+            <PartagerLien chemin={s.code ? `/visio/rejoindre?code=${s.code}` : `/classe/${id}`} titre={s.titre} />
           </div>
         </section>
 

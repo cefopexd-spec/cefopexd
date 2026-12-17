@@ -2,10 +2,10 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { BellOff, Megaphone, Search, Shield, Users, X } from "lucide-react";
+import { BellOff, Headset, Megaphone, MessageSquarePlus, Phone, Search, Shield, Users, X } from "lucide-react";
 import ActionForm from "@/components/forms/ActionForm";
 import { CATEGORIES_MEMBRES, categorieMembre, roleLabel } from "@/lib/roles";
-import { creerConversation, groupeOfficiel } from "./actions";
+import { creerConversation, groupeOfficiel, ouvrirAccueil } from "./actions";
 import { nomPersonne, type ConversationResume, type Personne } from "./donnees";
 import { useEnLigne } from "./Presence";
 
@@ -20,8 +20,9 @@ const FILTRES = [
    COLONNE DE GAUCHE : recherche, filtres, discussions, nouvelle discussion
    ============================================= */
 export default function ListeConversations({
-  conversations, personnes, actif, moi, gereGroupes, filieres,
+  conversations, personnes, actif, moi, gereGroupes, filieres, valide = true,
 }: {
+  valide?: boolean;
   conversations: ConversationResume[];
   personnes: Personne[];
   actif?: string;
@@ -41,12 +42,19 @@ export default function ListeConversations({
 
   return (
     <aside className={`chat-list ${actif ? "has-active" : ""}`}>
+      <nav className="chat-onglets" aria-label="Sections de CeFoPExD Chat">
+        <Link href="/messagerie" className="is-active" aria-current="page">Discussions</Link>
+        <Link href="/messagerie/appels"><Phone size={14} /> Appels</Link>
+      </nav>
       <div className="chat-list-head">
         <div className="chat-search"><Search size={15} /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Rechercher une discussion" aria-label="Rechercher" /></div>
         <div className="chat-new-btns">
           <button type="button" className="btn-hero-primary btn-sm" onClick={() => setNouveau("direct")}>+ Discussion</button>
-          <button type="button" className="btn-hero-ghost btn-sm" onClick={() => setNouveau("groupe")}><Users size={14} /> Groupe</button>
+          {valide && <button type="button" className="btn-hero-ghost btn-sm" onClick={() => setNouveau("groupe")}><Users size={14} /> Groupe</button>}
         </div>
+        <form action={ouvrirAccueil}>
+          <button type="submit" className="chat-accueil-btn"><Headset size={16} /> Écrire au CeFoPExD <small>Accueil & secrétariat</small></button>
+        </form>
         <div className="chat-filters">
           {FILTRES.map((f) => (
             <button key={f.key} type="button" className={filtre === f.key ? "is-active" : ""} onClick={() => setFiltre(f.key)}>{f.label}</button>
@@ -83,6 +91,9 @@ export default function ListeConversations({
           );
         })}
       </nav>
+      {!nouveau && (
+        <button type="button" className="chat-fab" onClick={() => setNouveau("direct")} aria-label="Nouvelle discussion"><MessageSquarePlus size={24} /></button>
+      )}
     </aside>
   );
 }

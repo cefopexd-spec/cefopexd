@@ -2,8 +2,12 @@ import type { Metadata, Viewport } from "next";
 import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import "./studio.css";
+import "./app-mobile.css";
+import "./live.css";
 import AppInstall from "@/components/AppInstall";
 import AppelsEntrants from "@/components/AppelsEntrants";
+import { FournisseurCompteApp } from "@/components/app/CompteApp";
+import BarreOnglets from "@/components/app/BarreOnglets";
 
 /* Polices Google : Plus Jakarta Sans (titres) + Inter (texte) */
 const inter = Inter({
@@ -83,9 +87,12 @@ export default function RootLayout({
         />
       </head>
       <body className={inter.className}>
-        {children}
-        <AppInstall />
-        <AppelsEntrants />
+        <FournisseurCompteApp>
+          {children}
+          <BarreOnglets />
+          <AppInstall />
+          <AppelsEntrants />
+        </FournisseurCompteApp>
       </body>
     </html>
   );

@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Mail, MapPin, MessageSquareText, Navigation, Phone } from "lucide-react";
+import { Mail, MapPin, MessageSquareText, MessagesSquare, Navigation, Phone } from "lucide-react";
 import PageHeader from "@/components/PageHeader";
-import SocialIcons, { WhatsappIcon } from "@/components/SocialIcons";
+import SocialIcons from "@/components/SocialIcons";
+import { CEFOCHAT } from "@/lib/marques";
 import SupabaseForm, { Field, SelectField, TextAreaField } from "@/components/forms/SupabaseForm";
 import { getSite } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Contact",
-  description: "Une question ? Contactez l'équipe du CeFoPExD par téléphone, e-mail, WhatsApp ou via le formulaire.",
+  description: "Une question ? Contactez l'équipe du CeFoPExD par téléphone, e-mail, sur CeFoPExD Chat ou via le formulaire.",
 };
 
 
@@ -40,9 +41,9 @@ export default async function ContactPage() {
               <span className="contact-ico" style={{ background: "rgba(10,31,232,0.08)", color: "var(--primary)" }}><Mail size={20} /></span>
               <div><small>Écrivez-nous</small><strong>{CONTACT.email}</strong></div>
             </a>
-            <a href={CONTACT.whatsapp} target="_blank" rel="noopener noreferrer" className="contact-quick-item">
-              <span className="contact-ico" style={{ background: "rgba(37,211,102,0.12)", color: "#128C4A" }}><WhatsappIcon size={20} /></span>
-              <div><small>Discutez avec nous</small><strong>WhatsApp</strong></div>
+            <a href={CEFOCHAT.href} className="contact-quick-item">
+              <span className="contact-ico" style={{ background: "rgba(11,34,214,0.1)", color: "var(--btn-blue)" }}><MessagesSquare size={20} /></span>
+              <div><small>Discutez avec nous</small><strong>{CEFOCHAT.nom}</strong></div>
             </a>
             <a href={CONTACT.itineraire} target="_blank" rel="noopener noreferrer" className="contact-quick-item">
               <span className="contact-ico" style={{ background: "rgba(34,192,3,0.12)", color: "var(--green-text)" }}><MapPin size={20} /></span>

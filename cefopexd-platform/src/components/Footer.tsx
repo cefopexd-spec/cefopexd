@@ -3,8 +3,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState, useEffect } from "react";
-import { MapPin, Phone, Mail, ArrowUp, Navigation, Clock } from "lucide-react";
-import SocialIcons, { WhatsappIcon } from "@/components/SocialIcons";
+import { MapPin, Phone, Mail, ArrowUp, Navigation, Clock, MessagesSquare } from "lucide-react";
+import SocialIcons from "@/components/SocialIcons";
+import { CEFOCHAT } from "@/lib/marques";
 import ChatWidget from "@/components/ChatWidget";
 import type { SiteConfig } from "@/lib/site/types";
 import { nonOptimise } from "@/lib/site/images";
@@ -99,7 +100,7 @@ export default function Footer({ site }: { site: PiedData }) {
         </div>
       </footer>
 
-      {/* ========== BOUTONS FLOTTANTS : WhatsApp + assistant + retour en haut ========== */}
+      {/* ========== BOUTONS FLOTTANTS : CeFoPExD Chat + assistant + retour en haut ========== */}
       <div className="floating-actions">
         <button
           onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
@@ -109,17 +110,10 @@ export default function Footer({ site }: { site: PiedData }) {
           <ArrowUp size={18} />
         </button>
         {pied.assistant && <ChatWidget />}
-        {pied.whatsappFlottant && contact.whatsapp && (
-          <a
-            href={contact.whatsapp}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Discuter sur WhatsApp"
-            title="Discuter sur WhatsApp"
-            className="float-btn float-whatsapp"
-          >
-            <WhatsappIcon size={22} />
-          </a>
+        {pied.whatsappFlottant && (
+          <Link href={CEFOCHAT.href} aria-label={`Écrire au centre sur ${CEFOCHAT.nom}`} title={`${CEFOCHAT.nom} — ${CEFOCHAT.slogan}`} className="float-btn float-cefochat">
+            <MessagesSquare size={22} />
+          </Link>
         )}
       </div>
     </>

@@ -18,7 +18,7 @@ export function livekitConfig() {
 }
 
 export const MESSAGE_LIVEKIT_MANQUANT =
-  "La classe virtuelle n'est pas encore activée : ajoutez LIVEKIT_URL, LIVEKIT_API_KEY et LIVEKIT_API_SECRET dans Vercel.";
+  "CeFoPExD Live n'est pas encore activé sur le serveur : la visioconférence ouvrira très bientôt.";
 
 export function salleService() {
   const c = livekitConfig();
@@ -89,7 +89,7 @@ export async function demarrerEnregistrement(salle: string, cle: string) {
   const egress = egressService();
   const r2 = r2Config();
   if (!egress) throw new Error(MESSAGE_LIVEKIT_MANQUANT);
-  if (!r2) throw new Error("L'enregistrement nécessite Cloudflare R2 (variables R2_… dans Vercel).");
+  if (!r2) throw new Error("L'enregistrement des sessions n'est pas encore activé sur le serveur.");
   const sortie = new EncodedFileOutput({
     fileType: EncodedFileType.MP4,
     filepath: cle,

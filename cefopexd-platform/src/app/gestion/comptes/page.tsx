@@ -5,7 +5,7 @@ import { Field } from "@/components/forms/SupabaseForm";
 import { requireGestion, nomComplet } from "@/lib/session";
 import {
   FAMILLES, ROLES, ROLES_RESPONSABLES, SECTIONS_GESTION, dateHeure, droitsDuRole, familleDuRole, roleLabel,
-  rolesDeFamille, typeLabel, type Famille, type Role,
+  categorieAdhesionLabel, rolesDeFamille, typeLabel, type Famille, type Role,
 } from "@/lib/roles";
 import { urlsPhotos } from "@/lib/fichiers";
 import { adminClient } from "@/lib/supabase/admin";
@@ -19,10 +19,12 @@ type Profil = {
   lieu_naissance: string | null; telephone: string | null; type_demandeur: string | null; motif: string | null;
   role: Role; statut: string; sections: string[] | null; profil_complet: boolean; created_at: string;
   photo_path: string | null; photo_url: string | null; valide_le: string | null; fonction?: string | null;
+  categorie_membre?: string | null; organisation?: string | null; acces_demande?: string | null; parcours?: string | null;
 };
 
 const FILTRES: { key: string; label: string }[] = [
   { key: "attente", label: "À valider" },
+  { key: "demandes", label: "Demandes d'accès" },
   ...FAMILLES.map((f) => ({ key: f.cle as string, label: f.label })),
   { key: "refuse", label: "Refusés" },
   { key: "tous", label: "Tous" },
@@ -47,6 +49,7 @@ export default async function ComptesPage({ searchParams }: Props) {
 
   const dansFiltre = (p: Profil, cle: string) => {
     if (cle === "attente") return p.statut === "en_attente";
+    if (cle === "demandes") return !!p.acces_demande;
     if (cle === "refuse") return p.statut === "refuse";
     if (cle === "tous") return true;
     return p.statut === "valide" && familleDuRole(p.role) === cle
@@ -167,7 +170,15 @@ export default async function ComptesPage({ searchParams }: Props) {
 
               <div className="g-kv">
                 <div><span>Poste</span><strong>{roleLabel(p.role)}</strong></div>
-                <div><span>Se présente comme</span><strong>{typeLabel(p.type_demandeur)}</strong></div>
+                {p.parcours === "membre" ? (
+                  <>
+                    <div><span>Adhésion</span><strong>{categorieAdhesionLabel(p.categorie_membre)}</strong></div>
+                    <div><span>Activité</span><strong>{p.fonction ?? "—"}{p.organisation ? ` · ${p.organisation}` : ""}</strong></div>
+                  </>
+                ) : (
+                  <div><span>Se présente comme</span><strong>{typeLabel(p.type_demandeur)}</strong></div>
+                )}
+                {p.acces_demande && <div><span>Accès demandé</span><strong className="g-acces-demande">{categorieAdhesionLabel(p.acces_demande)} — à confirmer</strong></div>}
                 <div><span>Naissance</span><strong>{p.date_naissance ? new Date(p.date_naissance).toLocaleDateString("fr-FR") : "—"} {p.lieu_naissance ? `à ${p.lieu_naissance}` : ""}</strong></div>
                 <div><span>Téléphone</span><strong>{p.telephone ?? "—"}</strong></div>
               </div>
