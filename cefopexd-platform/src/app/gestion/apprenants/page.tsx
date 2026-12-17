@@ -34,6 +34,9 @@ export default async function ApprenantsPage({ searchParams }: Props) {
       <div className="g-page-head">
         <h1>Apprenants</h1>
         <p>Tous les apprenants inscrits, avec leur matricule attribué automatiquement.</p>
+        <div className="g-actions">
+          <Link href="/gestion/apprenants/cartes" className="btn-hero-ghost btn-sm">Imprimer les cartes d&#39;étudiant</Link>
+        </div>
       </div>
 
       <form className="g-search">
@@ -76,7 +79,7 @@ export default async function ApprenantsPage({ searchParams }: Props) {
       {peutModifier && (
         <details className="g-card g-details">
           <summary>Ajouter un apprenant manuellement</summary>
-          <p className="field-hint">Les inscriptions validées par le DG créent automatiquement l&#39;apprenant. Utilisez ce formulaire pour les inscriptions faites directement au centre.</p>
+          <p className="field-hint">Les inscriptions validées par la Direction créent automatiquement l&#39;apprenant. Utilisez ce formulaire pour les inscriptions faites directement au centre.</p>
           <ActionForm action={creerApprenant} submitLabel="Créer l'apprenant" className="g-form" submitClassName="btn-hero-primary btn-sm">
             <ApprenantChamps filieres={filieres ?? []} />
           </ActionForm>

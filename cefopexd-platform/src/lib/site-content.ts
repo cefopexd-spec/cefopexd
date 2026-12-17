@@ -36,8 +36,8 @@ export const SOCIAL = {
 };
 
 export const DIRECTEUR = {
-  nom: "Monsieur D'ALMEIDA Blaise",
-  fonction: "Directeur Général du CeFoPExD",
+  nom: "Monsieur D'ALMEIDA Blaise Pascal",
+  fonction: "Président Fondateur du CeFoPExD",
   extrait:
     "Bienvenue au CeFoPExD. Notre ambition est claire : offrir à chaque jeune une formation exigeante, concrète et tournée vers l'emploi, afin qu'il devienne non seulement un professionnel compétent, mais aussi un créateur d'opportunités pour lui-même et pour sa communauté.",
   message: [
@@ -60,6 +60,9 @@ export type Block =
   | { type: "cards"; title?: string; items: { title: string; desc: string; href?: string; image?: string; color?: string }[] }
   | { type: "faq"; title: string; items: { q: string; a: string }[] }
   | { type: "gallery"; title?: string; images: { src: string; alt: string }[] }
+  | { type: "image"; src: string; alt: string; legende?: string }
+  | { type: "video"; url: string; titre?: string }
+  | { type: "boutons"; items: { label: string; href: string; style?: string }[] }
   | { type: "pending"; text: string }
   | { type: "director" }
   | { type: "cta"; title: string; text: string; primary: Link; secondary?: Link };
@@ -103,7 +106,7 @@ const COLORS = {
 };
 
 /* ---------- Filières ---------- */
-const FILIERES: Record<string, Page & { color: string; duree?: string; skills?: string[]; jobs?: string[] }> = {
+export const FILIERES: Record<string, Page & { color: string; duree?: string; skills?: string[]; jobs?: string[] }> = {
   informatique: {
     title: "Informatique appliquée",
     color: COLORS.blue,
@@ -117,7 +120,7 @@ const FILIERES: Record<string, Page & { color: string; duree?: string; skills?: 
   mecatronique: {
     title: "Mécatronique",
     color: COLORS.red,
-    image: "https://images.unsplash.com/photo-1565372195458-9de0b320ef04?w=1200&q=80",
+    image: "/images/filiere-mecatronique-atelier.jpg",
     intro: "Au croisement de la mécanique, de l'électronique et de l'informatique, la mécatronique forme des techniciens polyvalents de l'industrie.",
     duree: "2 ans",
     skills: ["Mécanique et lecture de plans", "Électronique et électrotechnique", "Automatismes et automates programmables", "Robotique de base", "Maintenance industrielle"],
@@ -166,6 +169,9 @@ const FILIERES: Record<string, Page & { color: string; duree?: string; skills?: 
   },
 };
 
+/* Blocs propres à chaque filière, avant ajout des blocs générés (repris par le Studio) */
+export const BLOCS_FILIERES: Record<string, Block[]> = Object.fromEntries(Object.entries(FILIERES).map(([k, f]) => [k, [...f.blocks]]));
+
 // Pages détaillées des filières : compétences, débouchés, durée
 for (const f of Object.values(FILIERES)) {
   const detail: Block[] = [];
@@ -210,7 +216,7 @@ export const SECTIONS: Record<string, Section> = {
         ],
       },
       "mot-du-dg": {
-        title: "Mot du Directeur Général",
+        title: "Mot du Président Fondateur",
         intro: "Le message de la direction aux apprenants, aux parents et aux partenaires du CeFoPExD.",
         blocks: [{ type: "director" }, CTA_INSCRIPTION],
       },

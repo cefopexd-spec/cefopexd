@@ -19,7 +19,7 @@ export default async function ReglagesPointagePage() {
   const [{ data: r }, { data: filieres }, { data: personnel }] = await Promise.all([
     supabase.from("pointage_reglages").select("*").eq("id", 1).single(),
     supabase.from("filieres").select("id, nom, departement, heure_debut, heure_fin").order("nom"),
-    supabase.from("profils").select("id, nom, prenom, role, service").eq("statut", "valide").in("role", ROLES_PERSONNEL).order("nom"),
+    supabase.from("profils").select("id, nom, prenom, role, service").eq("statut", "valide").in("role", [...ROLES_PERSONNEL, "fondateur"]).order("nom"),
   ]);
   const hm = (v: string | null | undefined) => (v ? v.slice(0, 5) : "");
 

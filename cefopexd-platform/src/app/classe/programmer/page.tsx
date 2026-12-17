@@ -30,7 +30,7 @@ export default async function ProgrammerPage({ searchParams }: Props) {
   const s = session.data;
   if (p.id && !s) redirect("/classe");
   const membres = (annuaire ?? []) as Membre[];
-  const personnel = membres.filter((m) => ROLES_PERSONNEL.includes(m.role as never));
+  const personnel = membres.filter((m) => [...ROLES_PERSONNEL, "fondateur"].includes(m.role as never));
   const coanim = new Set((participants.data ?? []).filter((x) => x.role === "coanimateur").map((x) => x.profil_id));
   const invites = new Set((participants.data ?? []).filter((x) => x.role === "invite").map((x) => x.profil_id));
   const nom = (m: Membre) => [m.prenom, m.nom].filter(Boolean).join(" ") || m.pseudo;

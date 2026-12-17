@@ -42,7 +42,7 @@ export default async function MonPointagePage() {
     minutes: lignes.reduce((s, l) => s + (l.statut === "retard" ? l.retard_min : 0), 0),
     absences: lignes.filter((l) => l.statut === "absent").length,
   };
-  const borne = !!role && ["dg", "admin", "secretaire"].includes(role);
+  const borne = !!role && ["dg", "admin", "secretaire", "surveillant"].includes(role);
 
   return (
     <div className="pt-page">

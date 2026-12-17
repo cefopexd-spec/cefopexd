@@ -12,7 +12,7 @@ export const metadata = { title: "Borne de pointage" };
 export default async function BornePage() {
   const { supabase, profil } = await requireProfil("/pointage/borne");
   const role = roleActif(profil);
-  if (!role || !["dg", "admin", "secretaire"].includes(role)) redirect("/pointage?borne=refusee");
+  if (!role || !["dg", "admin", "secretaire", "surveillant"].includes(role)) redirect("/pointage?borne=refusee");
 
   const aujourdhui = new Date().toLocaleDateString("en-CA", { timeZone: "Africa/Lome" });
   const [{ data: profils }, { data: apprenants }, { data: pointages }] = await Promise.all([

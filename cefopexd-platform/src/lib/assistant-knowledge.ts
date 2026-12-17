@@ -29,6 +29,11 @@ function blockToText(block: Block): string {
       return "[Information pas encore publiée sur le site : orienter vers le contact.]";
     case "director":
       return `Message de ${DIRECTEUR.nom}, ${DIRECTEUR.fonction} :\n${DIRECTEUR.message.join("\n")}`;
+    case "image":
+      return block.legende ?? "";
+    case "video":
+      return block.titre ? `Vidéo : ${block.titre}` : "";
+    case "boutons":
     case "cta":
     case "gallery":
       return "";
@@ -45,7 +50,7 @@ export function buildKnowledge(): string {
 
   parts.push(`## Informations générales
 Nom : CeFoPExD — Centre de Formation Professionnelle d'Excellence de Dévikinmé.
-Directeur Général : ${DIRECTEUR.nom}.
+Président Fondateur : ${DIRECTEUR.nom}.
 Localisation : ${CONTACT.localisation}. Adresse : ${CONTACT.adresse}.
 Téléphones : ${CONTACT.telephones.join(" / ")}.
 E-mail : ${CONTACT.email}.

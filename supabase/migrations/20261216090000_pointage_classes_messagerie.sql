@@ -8,15 +8,10 @@
 CREATE EXTENSION IF NOT EXISTS pgcrypto WITH SCHEMA extensions;
 
 -- -------------------------------------------------------------
--- 1. RÔLE « FONDATEUR », SERVICES DU PERSONNEL, DÉPARTEMENTS
+-- 1. SERVICES DU PERSONNEL, DÉPARTEMENTS
+--    (les rôles de l'organigramme sont définis par 20261107090000_organigramme.sql ;
+--     a_role() donne au Président Fondateur et à l'accès principal les droits « dg »)
 -- -------------------------------------------------------------
-ALTER TABLE public.profils DROP CONSTRAINT IF EXISTS profils_role_check;
-ALTER TABLE public.profils ADD CONSTRAINT profils_role_check
-  CHECK (role IN ('visiteur', 'apprenant', 'parent', 'professeur', 'secretaire', 'pedagogique', 'admin', 'dg', 'fondateur'));
-
-ALTER TABLE public.messages DROP CONSTRAINT IF EXISTS messages_cible_role_check;
-ALTER TABLE public.messages ADD CONSTRAINT messages_cible_role_check
-  CHECK (cible_role IN ('apprenant', 'parent', 'professeur', 'secretaire', 'pedagogique', 'admin', 'dg', 'fondateur', 'tous'));
 
 -- Service (département) du membre du personnel, pour le pointage
 ALTER TABLE public.profils ADD COLUMN IF NOT EXISTS service TEXT;
@@ -35,21 +30,16 @@ UPDATE public.filieres SET departement = CASE slug
     ELSE 'Autres formations' END
   WHERE departement IS NULL;
 
-CREATE OR REPLACE FUNCTION public.est_personnel() RETURNS BOOLEAN
-LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
-  SELECT public.a_role(ARRAY['dg', 'admin', 'secretaire', 'pedagogique', 'professeur', 'fondateur'])
-$$;
-
--- Les demandes peuvent aussi être traitées par l'administration ; nouveaux types pour le personnel
+-- Les demandes peuvent aussi être traitées par l'administration ; nouveaux types pour le personnel (congé, mission)
 ALTER TABLE public.demandes DROP CONSTRAINT IF EXISTS demandes_type_check;
 ALTER TABLE public.demandes ADD CONSTRAINT demandes_type_check
   CHECK (type IN ('permission', 'absence', 'retard', 'conge', 'mission', 'autre'));
 DROP POLICY IF EXISTS "Demandes : traitement" ON public.demandes;
 CREATE POLICY "Demandes : traitement" ON public.demandes FOR UPDATE TO authenticated
-  USING (public.a_role(ARRAY['dg', 'admin', 'secretaire'])) WITH CHECK (public.a_role(ARRAY['dg', 'admin', 'secretaire']));
+  USING (public.a_role(ARRAY['dg', 'admin', 'secretaire', 'surveillant'])) WITH CHECK (public.a_role(ARRAY['dg', 'admin', 'secretaire', 'surveillant']));
 DROP POLICY IF EXISTS "Demandes : lecture" ON public.demandes;
 CREATE POLICY "Demandes : lecture" ON public.demandes FOR SELECT TO authenticated
-  USING (demandeur_id = auth.uid() OR public.a_role(ARRAY['dg', 'admin', 'secretaire', 'pedagogique', 'fondateur']));
+  USING (demandeur_id = auth.uid() OR public.a_role(ARRAY['dg', 'admin', 'secretaire', 'pedagogique', 'surveillant']));
 
 -- Le pointage alimente la table des présences : pas de notification « appel enregistré » au DG à chaque scan
 CREATE OR REPLACE FUNCTION public.notifier_appel() RETURNS TRIGGER
@@ -97,7 +87,7 @@ ALTER TABLE public.pointage_secret ENABLE ROW LEVEL SECURITY;
 -- Qui voit le pointage de tout le monde ? Qui le corrige ? Qui affiche la borne ?
 CREATE OR REPLACE FUNCTION public.peut_voir_pointage() RETURNS BOOLEAN
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
-  SELECT public.a_role(ARRAY['dg', 'admin', 'secretaire', 'pedagogique', 'fondateur'])
+  SELECT public.a_role(ARRAY['dg', 'admin', 'secretaire', 'pedagogique', 'surveillant'])
 $$;
 CREATE OR REPLACE FUNCTION public.peut_gerer_pointage() RETURNS BOOLEAN
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
@@ -105,7 +95,7 @@ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
 $$;
 CREATE OR REPLACE FUNCTION public.peut_afficher_borne() RETURNS BOOLEAN
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
-  SELECT public.a_role(ARRAY['dg', 'admin', 'secretaire'])
+  SELECT public.a_role(ARRAY['dg', 'admin', 'secretaire', 'surveillant'])
 $$;
 
 DROP POLICY IF EXISTS "Réglages pointage : lecture" ON public.pointage_reglages;
@@ -226,7 +216,7 @@ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
   SELECT p.id, public.code_badge('P', p.id), p.nom, p.prenom, COALESCE(p.service, p.role), NULL::TEXT
   FROM public.profils p
   WHERE public.peut_afficher_borne() AND p_categorie = 'personnel' AND p.statut = 'valide'
-    AND p.role IN ('dg', 'admin', 'secretaire', 'pedagogique', 'professeur', 'fondateur')
+    AND p.role IN ('dg', 'fondateur', 'admin', 'secretaire', 'pedagogique', 'professeur', 'comptable', 'surveillant', 'webmaster')
   UNION ALL
   SELECT a.id, public.code_badge('A', a.id), a.nom, a.prenom, f.nom, a.matricule
   FROM public.apprenants a LEFT JOIN public.filieres f ON f.id = a.filiere_id
@@ -385,7 +375,7 @@ BEGIN
     RETURN public.enregistrer_pointage(v_profil, v_id, 'badge', NULL, NULL, 'Borne');
   END IF;
   IF EXISTS (SELECT 1 FROM public.profils WHERE id = v_id AND statut = 'valide'
-             AND role IN ('dg', 'admin', 'secretaire', 'pedagogique', 'professeur', 'fondateur')) THEN
+             AND role IN ('dg', 'fondateur', 'admin', 'secretaire', 'pedagogique', 'professeur', 'comptable', 'surveillant', 'webmaster')) THEN
     RETURN public.enregistrer_pointage(v_id, NULL, 'badge', NULL, NULL, 'Borne');
   END IF;
   SELECT id INTO v_profil FROM public.apprenants WHERE profil_id = v_id AND statut = 'actif' LIMIT 1;
@@ -413,7 +403,7 @@ RETURNS TABLE (
            (SELECT heure_debut_personnel FROM r) AS debut
     FROM public.profils p
     WHERE p_categorie IN ('personnel', 'tous') AND p.statut = 'valide'
-      AND p.role IN ('dg', 'admin', 'secretaire', 'pedagogique', 'professeur', 'fondateur')
+      AND p.role IN ('dg', 'fondateur', 'admin', 'secretaire', 'pedagogique', 'professeur', 'comptable', 'surveillant', 'webmaster')
     UNION ALL
     SELECT a.id, 'apprenant', a.profil_id, a.id, a.nom, a.prenom, a.matricule, 'apprenant', NULL,
            a.filiere_id, f.nom, f.departement, COALESCE(f.heure_debut, (SELECT heure_debut_apprenants FROM r))
@@ -486,7 +476,7 @@ GRANT EXECUTE ON FUNCTION public.bilan_pointage(DATE, DATE, TEXT) TO authenticat
 CREATE OR REPLACE FUNCTION public.renouveler_secret_pointage() RETURNS VOID
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
 BEGIN
-  IF NOT public.a_role(ARRAY['dg']) THEN RAISE EXCEPTION 'Action réservée au Directeur Général.'; END IF;
+  IF NOT public.a_role(ARRAY['dg']) THEN RAISE EXCEPTION 'Action réservée à la Direction.'; END IF;
   UPDATE public.pointage_secret SET secret = encode(extensions.gen_random_bytes(32), 'hex') WHERE id = 1;
 END $$;
 GRANT EXECUTE ON FUNCTION public.renouveler_secret_pointage() TO authenticated;
@@ -688,7 +678,7 @@ BEGIN
     UNION SELECT u.profil_id FROM public.cles_utilisations u JOIN public.cles_acces c ON c.id = u.cle_id
       WHERE NEW.acces = 'filiere' AND c.actif AND (c.portee = 'toutes' OR c.filiere_id = NEW.filiere_id)
     UNION SELECT p.id FROM public.profils p
-      WHERE p.statut = 'valide' AND ((NEW.acces = 'personnel' AND p.role IN ('dg', 'admin', 'secretaire', 'pedagogique', 'professeur', 'fondateur'))
+      WHERE p.statut = 'valide' AND ((NEW.acces = 'personnel' AND p.role IN ('dg', 'fondateur', 'admin', 'secretaire', 'pedagogique', 'professeur', 'comptable', 'surveillant', 'webmaster'))
                                      OR NEW.acces IN ('membres', 'public'))
     UNION SELECT m.profil_id FROM public.conversation_membres m WHERE NEW.acces = 'groupe' AND m.conversation_id = NEW.conversation_id
     UNION SELECT sp.profil_id FROM public.session_participants sp WHERE sp.session_id = NEW.id
@@ -996,11 +986,11 @@ BEGIN
   END IF;
 
   INSERT INTO public.conversation_membres (conversation_id, profil_id, role)
-  SELECT v_conv, x.id, CASE WHEN x.id = auth.uid() OR x.role IN ('dg', 'admin') THEN 'admin' ELSE 'membre' END
+  SELECT v_conv, x.id, CASE WHEN x.id = auth.uid() OR x.role IN ('dg', 'fondateur', 'admin') THEN 'admin' ELSE 'membre' END
   FROM (
     SELECT p.id, p.role FROM public.profils p WHERE p.statut = 'valide' AND (
-      (p_categorie = 'personnel' AND p.role IN ('dg', 'admin', 'secretaire', 'pedagogique', 'professeur', 'fondateur'))
-      OR (p_categorie = 'administration' AND p.role IN ('dg', 'admin', 'secretaire', 'pedagogique', 'fondateur'))
+      (p_categorie = 'personnel' AND p.role IN ('dg', 'fondateur', 'admin', 'secretaire', 'pedagogique', 'professeur', 'comptable', 'surveillant', 'webmaster'))
+      OR (p_categorie = 'administration' AND p.role IN ('dg', 'fondateur', 'admin', 'secretaire', 'pedagogique', 'comptable', 'surveillant', 'webmaster'))
       OR (p_categorie = 'fondateurs' AND p.role IN ('dg', 'fondateur'))
       OR (p_categorie = 'professeurs' AND p.role IN ('dg', 'pedagogique', 'professeur'))
       OR (p_categorie = 'apprenants' AND (p.role IN ('dg', 'admin', 'pedagogique') OR EXISTS (SELECT 1 FROM public.apprenants a WHERE a.profil_id = p.id AND a.statut = 'actif')))
