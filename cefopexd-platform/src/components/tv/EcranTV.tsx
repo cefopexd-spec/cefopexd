@@ -3,12 +3,17 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
-import { CheckSquare, Clapperboard, Eye, Megaphone, Maximize2, Minimize2, Play, Radio, Repeat, Settings2, Upload } from "lucide-react";
+import {
+  CheckSquare, Clapperboard, Download, Eye, Loader2, Megaphone, Maximize2, Minimize2, Pause, PictureInPicture2, Play, Radio, Repeat,
+  RotateCcw, RotateCw, Settings2, SkipBack, SkipForward, Upload,
+} from "lucide-react";
+import InteractionsTV from "./InteractionsTV";
+import type { PiloteComposition } from "./LecteurComposition";
 import { usePleinEcran } from "@/lib/plein-ecran";
 import { createClient } from "@/lib/supabase/client";
 import { PartagerLien } from "@/app/classe/[id]/Outils";
 import {
-  CATEGORIES_TV, ETIQUETTES, TV, dureeComposition, sourceContenu, texteDureeTV,
+  CATEGORIES_TV, ETIQUETTES, TV, dureeComposition, lienMediaTV, sourceContenu, texteDureeTV,
   MUSIQUE_DEFAUT, scenesAJouer, type ContenuTV, type DirectTV as Direct, type MessageBandeau,
 } from "@/lib/tv";
 import LecteurComposition from "./LecteurComposition";
@@ -62,8 +67,8 @@ function Miniature({ c }: { c: ContenuTV }) {
 }
 
 export default function EcranTV({
-  contenus, bandeau, directs, initial, peutProposer, admin = false,
-}: { contenus: ContenuTV[]; bandeau: MessageBandeau[]; directs: Direct[]; initial?: string | null; peutProposer: boolean; admin?: boolean }) {
+  contenus, bandeau, directs, initial, peutProposer, admin = false, moi = null,
+}: { contenus: ContenuTV[]; bandeau: MessageBandeau[]; directs: Direct[]; initial?: string | null; peutProposer: boolean; admin?: boolean; moi?: string | null }) {
   const enDirect = directs.find((d) => d.statut === "en_direct") ?? null;
   const [courant, setCourant] = useState<string>(() =>
     initial && contenus.some((c) => c.id === initial) ? initial : enDirect ? `direct:${enDirect.id}` : contenus[0]?.id ?? "");
@@ -84,12 +89,29 @@ export default function EcranTV({
     createClient().rpc("tv_vue", { p_id: contenu.id }).then(() => {}, () => {});
   }, [contenu]);
 
-  const suivant = useCallback(() => {
-    if (!continu || !contenus.length) return;
+  const src = contenu ? sourceContenu(contenu) : null;
+  const scenes = useMemo(() => scenesAJouer(contenu?.composition), [contenu]);
+  // Habillage de la vidéo ; sans réglage de son, une musique de pub est ajoutée automatiquement
+  const habillage = useMemo(() => {
+    const c = contenu?.composition;
+    return { modele: c?.modele, theme: c?.theme, contacts: c?.contacts, defilant: c?.defilant, musique: c?.musique ?? MUSIQUE_DEFAUT };
+  }, [contenu]);
+
+  // Lecture : suivant / précédent, pause, vitesse, mini-lecteur, téléchargement
+  const video = useRef<HTMLVideoElement>(null);
+  const pilote = useRef<PiloteComposition | null>(null);
+  const [enLecture, setEnLecture] = useState(true);
+  const [vitesse, setVitesse] = useState(1);
+  const [mini, setMini] = useState(false);
+  const [export_, setExport] = useState<number | null>(null);
+  const [erreurDl, setErreurDl] = useState("");
+  const aller = useCallback((pas: number) => {
+    if (!contenus.length) return;
     const ordre = liste.length ? liste : contenus;
     const i = ordre.findIndex((c) => c.id === courant);
-    setCourant(ordre[(i + 1) % ordre.length].id);
-  }, [continu, contenus, liste, courant]);
+    setCourant(ordre[(Math.max(i, 0) + pas + ordre.length) % ordre.length].id);
+  }, [contenus, liste, courant]);
+  const suivant = useCallback(() => { if (continu) aller(1); }, [continu, aller]);
 
   // Images : affichées 10 secondes en lecture continue
   useEffect(() => {
@@ -100,18 +122,48 @@ export default function EcranTV({
 
   const choisir = (id: string) => {
     setCourant(id);
-    ecran.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (!mini) ecran.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+  useEffect(() => { if (video.current) video.current.playbackRate = vitesse; }, [vitesse, courant]);
+  const basculerLecture = () => {
+    const v = video.current;
+    if (v) { if (v.paused) void v.play().catch(() => {}); else v.pause(); return; }
+    pilote.current?.basculer();
+  };
+  const deplacer = (s: number) => {
+    const v = video.current;
+    if (v) { v.currentTime = Math.min(Math.max(0, v.currentTime + s), Number.isFinite(v.duration) ? v.duration : v.currentTime + s); return; }
+    pilote.current?.deplacer(s);
+  };
+  const telecharger = async () => {
+    if (!contenu) return;
+    setErreurDl("");
+    const nom = contenu.titre.replace(/[^\p{L}\p{N} _-]+/gu, "").trim() || "CeFoPExD-TV";
+    if (contenu.type !== "composition") {
+      const a = document.createElement("a");
+      a.href = contenu.fichier_cle ? lienMediaTV(contenu.fichier_cle, contenu.fichier_stockage, contenu.fichier_nom, true) : (src ?? "");
+      a.download = contenu.fichier_nom ?? nom;
+      a.rel = "noopener";
+      document.body.appendChild(a); a.click(); a.remove();
+      return;
+    }
+    // Vidéo produite au Studio : fabriquée en fichier vidéo sur l'appareil, avec sa musique
+    try {
+      setExport(0);
+      const { exporterComposition } = await import("./moteur");
+      const blob = await exporterComposition(scenes, (p) => setExport(Math.round(p)), habillage);
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = `${nom}.${blob.type.includes("mp4") ? "mp4" : "webm"}`;
+      document.body.appendChild(a); a.click(); a.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 60000);
+    } catch (e) {
+      setErreurDl(e instanceof Error ? e.message : "Téléchargement impossible.");
+    } finally { setExport(null); }
   };
   // Plein écran réel ; sur iPhone et dans l'application, le lecteur couvre tout l'écran (fond noir)
   const { plein, css: pleinCss, basculer: pleinEcran } = usePleinEcran(ecran);
 
-  const src = contenu ? sourceContenu(contenu) : null;
-  const scenes = useMemo(() => scenesAJouer(contenu?.composition), [contenu]);
-  // Habillage de la vidéo ; sans réglage de son, une musique de pub est ajoutée automatiquement
-  const habillage = useMemo(() => {
-    const c = contenu?.composition;
-    return { modele: c?.modele, theme: c?.theme, contacts: c?.contacts, defilant: c?.defilant, musique: c?.musique ?? MUSIQUE_DEFAUT };
-  }, [contenu]);
 
   return (
     <div className="tv-page">
@@ -131,17 +183,42 @@ export default function EcranTV({
       <Bandeau messages={bandeau} position="haut" />
 
       <section className="tv-scene" aria-label="Écran de CeFoPExD TV">
-        <div className={`tv-ecran ${pleinCss ? "is-plein" : ""}`} ref={ecran}>
+        {mini && <div className="tv-ecran-place" aria-hidden><button type="button" onClick={() => setMini(false)}><Maximize2 size={18} /> Agrandir le lecteur</button></div>}
+        <div className={`tv-ecran ${pleinCss ? "is-plein" : ""} ${mini && !plein ? "is-mini" : ""}`} ref={ecran}>
           {direct ? <DirectTV key={direct.id} direct={direct} />
-            : contenu?.type === "composition" ? <LecteurComposition key={contenu.id} scenes={scenes} habillage={habillage} onFin={suivant} />
-            : contenu?.type === "video" && src ? <video key={contenu.id} src={src} controls autoPlay playsInline onEnded={suivant} className="tv-video" />
+            : contenu?.type === "composition" ? <LecteurComposition key={contenu.id} scenes={scenes} habillage={habillage} onFin={suivant} vitesse={vitesse} piloteRef={pilote} onLecture={setEnLecture} controles={false} />
+            : contenu?.type === "video" && src ? <video key={contenu.id} ref={video} src={src} controls autoPlay playsInline onEnded={suivant} onPlay={() => setEnLecture(true)} onPause={() => setEnLecture(false)} className="tv-video" />
             : contenu?.type === "image" && src ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img key={contenu.id} src={src} alt={contenu.titre} className="tv-image" />
             ) : <div className="tv-direct-attente"><Clapperboard size={30} /><p>La programmation arrive bientôt.</p></div>}
           {direct && <span className="tv-live-badge"><Radio size={14} /> EN DIRECT</span>}
+          {mini && !plein && <button type="button" className="tv-mini-agrandir" onClick={() => setMini(false)} aria-label="Agrandir le lecteur"><Maximize2 size={16} /></button>}
           <button type="button" className="tv-plein" onClick={pleinEcran} aria-label={plein ? "Quitter le plein écran" : "Plein écran"}>{plein ? <Minimize2 size={18} /> : <Maximize2 size={18} />}</button>
         </div>
+
+        {!direct && contenu && (
+          <div className="tv-commandes" role="toolbar" aria-label="Commandes du lecteur">
+            <button type="button" onClick={() => aller(-1)} aria-label="Vidéo précédente" title="Précédente"><SkipBack size={18} /></button>
+            {contenu.type !== "image" && <button type="button" onClick={() => deplacer(-10)} aria-label="Reculer de 10 secondes" title="Reculer 10 s"><RotateCcw size={18} /><small>10</small></button>}
+            {contenu.type !== "image" && <button type="button" className="is-principal" onClick={basculerLecture} aria-label={enLecture ? "Pause" : "Lecture"}>{enLecture ? <Pause size={22} /> : <Play size={22} />}</button>}
+            {contenu.type !== "image" && <button type="button" onClick={() => deplacer(10)} aria-label="Avancer de 10 secondes" title="Avancer 10 s"><RotateCw size={18} /><small>10</small></button>}
+            <button type="button" onClick={() => aller(1)} aria-label="Vidéo suivante" title="Suivante"><SkipForward size={18} /></button>
+            {contenu.type !== "image" && (
+              <label className="tv-vitesse" title="Vitesse de lecture">
+                <span>Vitesse</span>
+                <select value={vitesse} onChange={(e) => setVitesse(Number(e.target.value))}>
+                  {[0.5, 0.75, 1, 1.25, 1.5, 2].map((v) => <option key={v} value={v}>{v === 1 ? "Normale" : `×${v}`}</option>)}
+                </select>
+              </label>
+            )}
+            <span className="tv-commandes-sep" />
+            <button type="button" onClick={() => setMini((m) => !m)} aria-pressed={mini} title={mini ? "Agrandir" : "Réduire (mini-lecteur)"}>{mini ? <Maximize2 size={18} /> : <PictureInPicture2 size={18} />}<span>{mini ? "Agrandir" : "Réduire"}</span></button>
+            <button type="button" onClick={pleinEcran} title="Plein écran">{plein ? <Minimize2 size={18} /> : <Maximize2 size={18} />}<span>Plein écran</span></button>
+            <button type="button" onClick={telecharger} disabled={export_ !== null} title="Télécharger la vidéo">{export_ !== null ? <><Loader2 size={18} className="spin" /><span>{export_}%</span></> : <><Download size={18} /><span>Télécharger</span></>}</button>
+          </div>
+        )}
+        {erreurDl && <p className="tv-inter-erreur" role="alert">{erreurDl}</p>}
 
         <div className="tv-infos">
           <div className="tv-infos-tete">
@@ -159,6 +236,7 @@ export default function EcranTV({
             <label className="tv-continu"><input type="checkbox" checked={continu} onChange={(e) => setContinu(e.target.checked)} /> <Repeat size={14} /> Lecture continue</label>
             {contenu && !direct && <span className="tv-vues"><Eye size={14} /> {contenu.vues + 1} vues</span>}
           </div>
+          {contenu && !direct && <InteractionsTV key={contenu.id} contenu={contenu.id} moi={moi} gestion={admin} />}
           <div className="tv-partage">
             <span className="tv-partage-titre">Partager</span>
             <PartagerLien compact chemin={direct ? "/tv" : contenu ? `/tv?v=${contenu.id}` : "/tv"} titre={direct ? `${direct.titre} — en direct sur ${TV.nom}` : contenu?.titre ?? TV.nom} />

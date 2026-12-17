@@ -8,9 +8,15 @@ import { Musique } from "./musique";
 
 /* Lecteur d'une composition (vidéo produite à partir de textes, d'images et de vidéos),
    avec son habillage (modèle, thème, contacts, texte défilant) et sa musique */
+/* Commandes extérieures (barre de la TV) */
+export type PiloteComposition = { basculer: () => void; relancer: () => void; deplacer: (s: number) => void; temps: () => number; duree: number };
+
 export default function LecteurComposition({
-  scenes, habillage = {}, auto = true, boucle = false, onFin, controles = true, muet = false,
-}: { scenes: Scene[]; habillage?: Habillage; auto?: boolean; boucle?: boolean; onFin?: () => void; controles?: boolean; muet?: boolean }) {
+  scenes, habillage = {}, auto = true, boucle = false, onFin, controles = true, muet = false, vitesse = 1, piloteRef, onLecture,
+}: {
+  scenes: Scene[]; habillage?: Habillage; auto?: boolean; boucle?: boolean; onFin?: () => void; controles?: boolean; muet?: boolean;
+  vitesse?: number; piloteRef?: React.RefObject<PiloteComposition | null>; onLecture?: (enLecture: boolean) => void;
+}) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const medias = useRef<Medias | null>(null);
   const temps = useRef(0);
@@ -22,6 +28,9 @@ export default function LecteurComposition({
   const [pret, setPret] = useState(false);
   const [tour, setTour] = useState(0); // chaque relecture relance la musique
   const total = dureeTotale(scenes);
+  const vitesseRef = useRef(vitesse);
+  useEffect(() => { vitesseRef.current = vitesse; }, [vitesse]);
+  useEffect(() => { onLecture?.(lecture); }, [lecture, onLecture]);
 
   useEffect(() => { finRef.current = onFin; }, [onFin]);
   useEffect(() => { habRef.current = habillage; }, [habillage]);
@@ -86,7 +95,7 @@ export default function LecteurComposition({
     const image = (maintenant: number) => {
       const dt = (maintenant - avant) / 1000;
       avant = maintenant;
-      if (lecture) temps.current += dt;
+      if (lecture) temps.current += dt * vitesseRef.current;
       if (temps.current >= total) {
         if (boucle) { temps.current = 0; setTour((x) => x + 1); }
         else {
@@ -107,6 +116,17 @@ export default function LecteurComposition({
   }, [pret, lecture, scenes, total, boucle]);
 
   const relancer = () => { temps.current = 0; setTour((x) => x + 1); setLecture(true); };
+  useEffect(() => {
+    if (!piloteRef) return;
+    piloteRef.current = {
+      basculer: () => (temps.current >= total ? relancer() : setLecture((l) => !l)),
+      relancer,
+      deplacer: (s) => { temps.current = Math.min(Math.max(0, temps.current + s), Math.max(0, total - 0.05)); },
+      temps: () => temps.current,
+      duree: total,
+    };
+    return () => { piloteRef.current = null; };
+  });
 
   return (
     <div className="tv-compo">

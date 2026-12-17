@@ -3015,7 +3015,7 @@ a.g-stat:hover { border-color: #DCE2FB; box-shadow: var(--shadow-md); }
    LIGNE DES PLATEFORMES (sous le menu) : TV, Live, Chat, Logiciels
    ============================================= */
 .header-plateformes { background: linear-gradient(180deg, #F7F8FE, #FFFFFF); border-bottom: 1px solid var(--border); }
-.header-plateformes .container { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; padding-top: 7px; padding-bottom: 7px; }
+.header-plateformes .container { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; padding-top: 7px; padding-bottom: 7px; }
 .plat-lien {
   --plat: #0B22D6; --plat-fond: #EEF1FF;
   display: flex; align-items: center; gap: 10px; min-width: 0; padding: 6px 12px; border-radius: 14px;
@@ -3037,14 +3037,14 @@ a.g-stat:hover { border-color: #DCE2FB; box-shadow: var(--shadow-md); }
 @media (max-width: 1100px) {
   .plat-texte small { display: none; }
 }
-/* Téléphone et tablette : 4 boutons côte à côte, icône au-dessus du nom */
+/* Téléphone et tablette : 5 boutons côte à côte, icône au-dessus du nom */
 @media (max-width: 1023px) {
   .header-plateformes .container { gap: 6px; padding: 6px 10px; }
   .plat-lien { flex-direction: column; justify-content: center; gap: 3px; padding: 5px 4px; border-radius: 12px; }
   .plat-ico { width: 28px; height: 28px; border-radius: 9px; }
   .plat-ico svg { width: 16px; height: 16px; }
   .plat-texte { align-items: center; }
-  .plat-texte strong { font-size: .74rem; }
+  .plat-texte strong { font-size: .7rem; }
   .plat-long { display: none; }
   .plat-court { display: inline; }
 }

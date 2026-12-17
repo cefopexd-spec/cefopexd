@@ -32,7 +32,7 @@ export default async function TVPage({ searchParams }: Props) {
   const liste = ((contenus ?? []) as ContenuTV[]).sort((a, b) => Number(b.etiquette === "une") - Number(a.etiquette === "une"));
   return (
     <main className="tv-main">
-      <EcranTV contenus={liste} bandeau={(bandeau ?? []) as MessageBandeau[]} directs={(directs ?? []) as DirectTV[]} initial={v ?? null} peutProposer={peutProposer && !admin} admin={admin} />
+      <EcranTV contenus={liste} bandeau={(bandeau ?? []) as MessageBandeau[]} directs={(directs ?? []) as DirectTV[]} initial={v ?? null} peutProposer={peutProposer && !admin} admin={admin} moi={profil?.statut === "valide" ? profil.id : null} />
     </main>
   );
 }

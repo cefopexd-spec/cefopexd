@@ -1713,3 +1713,109 @@ html.pe-actif .app-tabbar, html.pe-actif .install-banner { display: none !import
   .tv-ecran { border-radius: 0; box-shadow: none; }
 }
 .cv-replay .cp-lecteur { border-radius: 12px; overflow: hidden; }
+
+/* ==========================================================================
+   CEFOPEXD TV — commandes du lecteur, mini-lecteur, j'aime, commentaires, abonnement
+   ========================================================================== */
+.tv-commandes { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px; border-radius: 14px; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.1); }
+.tv-commandes button { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 42px; height: 42px; padding: 0 12px; border: 0; border-radius: 11px; background: rgba(255, 255, 255, 0.08); color: #fff; font: inherit; font-size: 0.84rem; font-weight: 700; cursor: pointer; transition: background 0.15s; }
+.tv-commandes button:hover:not(:disabled) { background: rgba(255, 255, 255, 0.18); }
+.tv-commandes button:disabled { opacity: 0.7; cursor: progress; }
+.tv-commandes button small { position: absolute; font-size: 0.55rem; font-weight: 800; top: 50%; left: 50%; transform: translate(-50%, -40%); }
+.tv-commandes button.is-principal { width: 52px; height: 52px; border-radius: 50%; background: var(--logo-red, #E0262F); }
+.tv-commandes button.is-principal:hover { background: #B3121B; }
+.tv-commandes button[aria-pressed="true"] { background: #0B22D6; }
+.tv-commandes-sep { flex: 1; }
+.tv-vitesse { display: inline-flex; align-items: center; gap: 6px; height: 42px; padding: 0 10px; border-radius: 11px; background: rgba(255, 255, 255, 0.08); font-size: 0.8rem; color: rgba(255, 255, 255, 0.8); }
+.tv-vitesse select { border: 0; background: transparent; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+.tv-vitesse option { color: #050B47; }
+@media (max-width: 640px) {
+  .tv-commandes { justify-content: center; }
+  .tv-commandes button span { display: none; }
+  .tv-commandes-sep { flex-basis: 100%; height: 0; }
+}
+
+/* Mini-lecteur flottant (« Réduire ») */
+.tv-ecran.is-mini { position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 950; width: min(360px, 70vw); aspect-ratio: 16 / 9; border-radius: 14px; box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55); }
+@media (max-width: 1023px) { .tv-ecran.is-mini { bottom: calc(86px + env(safe-area-inset-bottom)); } }
+.tv-ecran.is-mini .tv-plein { display: none; }
+.tv-mini-agrandir { position: absolute; top: 8px; right: 8px; z-index: 4; width: 32px; height: 32px; display: grid; place-items: center; border: 0; border-radius: 50%; background: rgba(5, 11, 71, 0.8); color: #fff; cursor: pointer; }
+.tv-ecran-place { aspect-ratio: 16 / 9; display: grid; place-items: center; border-radius: 16px; border: 2px dashed rgba(255, 255, 255, 0.2); background: rgba(255, 255, 255, 0.03); }
+.tv-ecran-place button { display: inline-flex; align-items: center; gap: 8px; padding: 12px 18px; border: 0; border-radius: 999px; background: #0B22D6; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+
+.tv-inter { display: flex; flex-direction: column; gap: 10px; flex: 1 1 100%; }
+.tv-inter-boutons { display: flex; flex-wrap: wrap; gap: 8px; }
+.tv-inter-btn { display: inline-flex; align-items: center; gap: 7px; padding: 9px 14px; border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 999px; background: rgba(255, 255, 255, 0.06); color: #fff; font: inherit; font-size: 0.86rem; font-weight: 700; cursor: pointer; }
+.tv-inter-btn:hover { background: rgba(255, 255, 255, 0.14); }
+.tv-inter-btn b { padding: 1px 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.14); font-size: 0.76rem; }
+.tv-inter-btn.is-on { background: rgba(11, 34, 214, 0.35); border-color: #5F74FF; }
+.tv-inter-btn.is-coeur { background: rgba(224, 38, 47, 0.25); border-color: #FF6B72; color: #FFC2C5; }
+.tv-inter-btn.is-rouge { background: #E0262F; border-color: #E0262F; }
+.tv-inter-btn.is-rouge:hover { background: #B3121B; }
+.tv-inter-btn.is-abonne { background: rgba(34, 197, 94, 0.2); border-color: #4ADE80; }
+.tv-inter-erreur { margin: 0; padding: 8px 12px; border-radius: 10px; background: rgba(224, 38, 47, 0.18); color: #FFB4B8; font-size: 0.86rem; }
+.tv-commentaires { display: flex; flex-direction: column; gap: 12px; padding: 14px; border-radius: 14px; background: rgba(255, 255, 255, 0.05); }
+.tv-com-form { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; }
+.tv-com-form textarea { flex: 1; min-width: 220px; padding: 10px 12px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.18); background: rgba(0, 0, 0, 0.25); color: #fff; font: inherit; resize: vertical; }
+.tv-com-connexion { margin: 0; color: rgba(255, 255, 255, 0.8); }
+.tv-com-connexion a { color: #9DB0FF; font-weight: 700; }
+.tv-com-liste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; max-height: 420px; overflow-y: auto; }
+.tv-com-liste li { display: flex; gap: 10px; align-items: flex-start; }
+.tv-com-liste li > div { flex: 1; min-width: 0; }
+.tv-com-liste p { margin: 0; }
+.tv-com-liste small { color: rgba(255, 255, 255, 0.55); font-size: 0.76rem; margin-left: 6px; }
+.tv-com-texte { white-space: pre-line; color: rgba(255, 255, 255, 0.88); line-height: 1.5; overflow-wrap: anywhere; }
+.tv-com-avatar { flex-shrink: 0; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; background: linear-gradient(135deg, #0B22D6, #E0262F); font-weight: 800; }
+.tv-com-suppr { border: 0; background: transparent; color: rgba(255, 255, 255, 0.5); cursor: pointer; padding: 4px; }
+.tv-com-suppr:hover { color: #FF8A8F; }
+
+/* ==========================================================================
+   GRANDS ÉCRANS (iMac 24-27 pouces, écrans 2K / 4K, téléviseurs)
+   Le site s'élargit et le texte grandit en proportion, au lieu de rester
+   une bande étroite au milieu de l'écran.
+   ========================================================================== */
+@media (min-width: 1500px) {
+  html { font-size: 17px; }
+  .container { max-width: min(1440px, 90vw); }
+  .header-container { max-width: min(1520px, 92vw); }
+  .cv-main, .lv-page, .av-page { max-width: min(1440px, 90vw); }
+  .pt-main { max-width: min(1320px, 90vw); }
+  .g-content { max-width: min(1600px, 100%); }
+  .tv-scene { max-width: min(1500px, 90vw); }
+  .tv-directs, .tv-programme-tete, .tv-grille { max-width: min(1700px, 94vw); }
+}
+@media (min-width: 1900px) {
+  html { font-size: 18px; }
+  .container { max-width: min(1680px, 88vw); }
+  .header-container { max-width: min(1760px, 92vw); }
+  .cv-main, .lv-page, .av-page { max-width: min(1680px, 88vw); }
+  .pt-main { max-width: min(1500px, 88vw); }
+  .g-content { max-width: none; padding: 32px 40px; }
+  .tv-scene { max-width: min(1720px, 88vw); }
+  .tv-directs, .tv-programme-tete, .tv-grille { max-width: min(2000px, 94vw); }
+  .tv-grille { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+}
+@media (min-width: 2400px) {
+  html { font-size: 20px; }
+  .container { max-width: min(2080px, 86vw); }
+  .header-container { max-width: min(2200px, 90vw); }
+  .cv-main, .lv-page, .av-page { max-width: min(2080px, 86vw); }
+  .pt-main { max-width: min(1800px, 86vw); }
+  .tv-scene { max-width: min(2100px, 86vw); }
+  .tv-directs, .tv-programme-tete, .tv-grille { max-width: min(2400px, 92vw); }
+  .tv-grille { grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); }
+}
+@media (min-width: 3200px) {
+  html { font-size: 24px; }
+  .container, .cv-main, .lv-page, .av-page { max-width: min(2800px, 86vw); }
+  .header-container { max-width: min(2960px, 90vw); }
+  .tv-scene { max-width: min(2800px, 86vw); }
+}
+/* L'écran TV tient dans la hauteur de la fenêtre (commandes visibles), en 16:9 */
+@media (min-width: 641px) {
+  .tv-ecran:not(.is-plein):not(.is-mini):not(:fullscreen), .tv-ecran-place { width: 100%; max-width: calc((100dvh - 190px) * 16 / 9); margin-inline: auto; }
+  .tv-commandes { width: 100%; max-width: calc((100dvh - 190px) * 16 / 9); margin-inline: auto; }
+}
+/* Téléphone : la rangée de filtres défile au lieu d'élargir la page */
+.tv-programme-tete > *, .tv-filtres { min-width: 0; max-width: 100%; }
+.tv-page { max-width: 100vw; overflow-x: clip; }

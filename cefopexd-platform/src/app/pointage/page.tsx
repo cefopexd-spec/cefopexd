@@ -7,7 +7,7 @@ import { nomComplet, requireProfil, roleActif } from "@/lib/session";
 import { ROLES_PERSONNEL, STATUTS_POINTAGE, TYPES_DEMANDE, dateHeure } from "@/lib/roles";
 import { deposerDemande } from "../(public)/mon-espace/actions";
 import Pointer from "./Pointer";
-import { carteDuMembre } from "./carte";
+import { carteDuMembre, estApprenantPointage } from "./carte";
 
 export const metadata = { title: "Mon pointage" };
 
@@ -29,12 +29,13 @@ export default async function MonPointagePage({ searchParams }: Props) {
   const debutMois = `${aujourdhui.slice(0, 8)}01`;
 
   const [{ data: apprenant }, { data: reglages }, { data: badge }, { data: demandes }] = await Promise.all([
-    supabase.from("apprenants").select("id, filieres(nom)").eq("profil_id", user.id).eq("statut", "actif").maybeSingle(),
+    supabase.from("apprenants").select("id, filieres(nom)").eq("profil_id", user.id).in("statut", ["actif", "suspendu"]).limit(1).maybeSingle(),
     supabase.from("pointage_reglages").select("*").eq("id", 1).maybeSingle(),
     supabase.rpc("mon_badge"),
     supabase.from("demandes").select("id, type, date_debut, date_fin, statut, motif, reponse, created_at").eq("demandeur_id", user.id).order("created_at", { ascending: false }).limit(10),
   ]);
-  const categorie = estPersonnel ? "personnel" : apprenant ? "apprenant" : null;
+  // Un pré-inscrit ou un compte « apprenant » sans dossier pointe aussi (dossier provisoire créé au scan)
+  const categorie = estPersonnel ? "personnel" : apprenant || (await estApprenantPointage(supabase, user.id, role)) ? "apprenant" : null;
   const personne = estPersonnel ? user.id : apprenant?.id;
   const { data: historique } = categorie && personne
     ? await supabase.rpc("statuts_pointage", { p_debut: debutMois, p_fin: aujourdhui, p_categorie: categorie, p_personne: personne })
@@ -69,7 +70,7 @@ export default async function MonPointagePage({ searchParams }: Props) {
               {" "}· heure prévue {auj.heure_prevue?.slice(0, 5)}
             </p>
           ) : (
-            <p>{categorie ? "Pointez à votre arrivée et à votre départ." : "Votre compte n'est rattaché ni au personnel ni à un dossier apprenant : adressez-vous au secrétariat."}</p>
+            <p>{categorie ? "Pointez à votre arrivée et à votre départ." : "Votre compte n'est relié à aucun dossier : faites votre pré-inscription ou demandez au secrétariat de valider votre compte."}</p>
           )}
         </div>
         {categorie && <Pointer geo={!!reglages?.geo_actif} carte={carte} autoScan={scan === "1"} />}

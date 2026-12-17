@@ -130,7 +130,11 @@ export async function validerInscription(id: string) {
     ? await supabase.from("filieres").select("id").eq("slug", slug).maybeSingle()
     : await supabase.from("filieres").select("id").eq("nom", ins.filiere).maybeSingle();
 
-  const { data: apprenant, error: errApp } = await supabase.from("apprenants").insert({
+  // Dossier provisoire créé au pointage (pré-inscrit) : il est complété au lieu d’être doublé
+  const { data: provisoire } = ins.user_id && ins.type_demandeur !== "parent"
+    ? await supabase.from("apprenants").select("id").eq("provisoire", true).or(`inscription_id.eq.${ins.id},profil_id.eq.${ins.user_id}`).limit(1).maybeSingle()
+    : { data: null };
+  const fiche = {
     profil_id: ins.type_demandeur === "parent" ? null : ins.user_id,
     inscription_id: ins.id,
     nom: ins.nom,
@@ -150,7 +154,11 @@ export async function validerInscription(id: string) {
     tuteur_telephone: d.tuteur_telephone,
     tuteur_email: d.tuteur_email,
     photo_path: ins.photo_path,
-  }).select("id").single();
+    ...(provisoire ? { provisoire: false } : {}),
+  };
+  const { data: apprenant, error: errApp } = provisoire
+    ? await supabase.from("apprenants").update(fiche).eq("id", provisoire.id).select("id").single()
+    : await supabase.from("apprenants").insert(fiche).select("id").single();
   if (errApp || !apprenant) throw new Error("Création de l'apprenant impossible : " + errApp?.message);
 
   await supabase.from("inscriptions").update({ statut: "valide", apprenant_id: apprenant.id }).eq("id", id);
