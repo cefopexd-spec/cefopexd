@@ -27,7 +27,8 @@ export type EnteteData = {
 /* Plateformes du centre (ligne sous le menu, aux couleurs du logo) */
 const PLATEFORMES = [
   { label: "CeFoPExD TV", court: "TV", sous: "La chaîne du centre", href: "/tv", icone: "monitor", ton: "rouge" },
-  { label: "CeFoPExD Live", court: "Live", sous: "Cours et réunions en direct", href: "/visio", icone: "video", ton: "orange" },
+  { label: "CeFoPExD Visio", court: "Visio", sous: "Réunions et directs en visioconférence", href: "/visio", icone: "video", ton: "orange" },
+  { label: "CeFoPExD Campus", court: "Campus", sous: "Cours en ligne par filière", href: "/classe", icone: "graduation-cap", ton: "bleu" },
   { label: "CeFoPExD Chat", court: "Chat", sous: "Messagerie du centre", href: "/messagerie", icone: "message-circle", ton: "vert" },
   { label: "Logiciels", court: "Logiciels", sous: "Applications à télécharger", href: "/logiciels", icone: "download", ton: "bleu" },
 ];

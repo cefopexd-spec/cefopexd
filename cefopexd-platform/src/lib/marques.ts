@@ -10,7 +10,7 @@ export const CEFOCHAT = {
 };
 
 export const CEFOLIVE = {
-  nom: "CeFoPExD Live",
+  nom: "CeFoPExD Visio",
   slogan: "La visioconférence du CeFoPExD",
   description: "Réunions, cours en ligne, conférences et grands événements en direct.",
   href: "/visio",

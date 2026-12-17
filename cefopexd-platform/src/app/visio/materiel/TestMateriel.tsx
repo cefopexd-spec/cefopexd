@@ -61,7 +61,7 @@ export default function TestMateriel() {
     } catch (e) {
       const nom = e instanceof DOMException ? e.name : "";
       setErreur(nom === "NotAllowedError"
-        ? "Accès refusé : autorisez la caméra et le micro pour CeFoPExD Live (icône à gauche de l'adresse, ou réglages de l'application)."
+        ? "Accès refusé : autorisez la caméra et le micro pour CeFoPExD Visio (icône à gauche de l'adresse, ou réglages de l'application)."
         : nom === "NotFoundError" ? "Aucune caméra ou aucun micro détecté sur cet appareil." : "Impossible d'accéder à la caméra ou au micro.");
     }
   }, [arreter, camera, micro]);
@@ -99,7 +99,7 @@ export default function TestMateriel() {
   return (
     <section className="lv-panneau lv-test">
       <h1><Camera size={22} /> Tester caméra et micro</h1>
-      <p>Vérifiez votre matériel avant d&#39;entrer dans une réunion CeFoPExD Live.</p>
+      <p>Vérifiez votre matériel avant d&#39;entrer dans une réunion CeFoPExD Visio.</p>
 
       <div className="lv-test-video">
         <video ref={video} autoPlay playsInline muted />

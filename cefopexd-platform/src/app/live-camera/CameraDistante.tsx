@@ -343,7 +343,7 @@ export default function CameraDistante() {
       <div className="lc-page">
         <div className="lc-carte">
           <LogoCefoLive taille={56} />
-          <h1>Caméra CeFoPExD Live</h1>
+          <h1>Caméra CeFoPExD Visio</h1>
           <p>{erreurLien ? `${erreurLien} ` : "Ce lien est incomplet. "}Dans la salle, l&#39;animateur ouvre « Caméras » et affiche le QR code : scannez-le avec l&#39;appareil photo du téléphone.</p>
         </div>
       </div>

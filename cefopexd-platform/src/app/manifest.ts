@@ -8,7 +8,7 @@ export default function manifest(): MetadataRoute.Manifest {
     id: "/",
     name: "CeFoPExD — Centre de Formation Professionnelle d'Excellence",
     short_name: "CeFoPExD",
-    description: "Inscriptions, scolarité, CeFoPExD Chat, CeFoPExD Live et CeFoPExD Campus.",
+    description: "Inscriptions, scolarité, CeFoPExD Chat, CeFoPExD Visio et CeFoPExD Campus.",
     lang: "fr",
     start_url: "/?source=application",
     scope: "/",
@@ -24,7 +24,7 @@ export default function manifest(): MetadataRoute.Manifest {
     ],
     shortcuts: [
       { name: "CeFoPExD Chat", short_name: "Chat", url: "/messagerie", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
-      { name: "CeFoPExD Live", short_name: "Live", url: "/visio", icons: [{ src: "/live/cefolive-192.png", sizes: "192x192" }] },
+      { name: "CeFoPExD Visio", short_name: "Visio", url: "/visio", icons: [{ src: "/live/cefolive-192.png", sizes: "192x192" }] },
       { name: "CeFoPExD Campus", short_name: "Campus", url: "/classe", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
       { name: "Mon espace", url: "/mon-espace", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
     ],

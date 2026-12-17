@@ -37,7 +37,7 @@ export async function emailsDesProfils(ids: string[]): Promise<string[]> {
   return (data ?? []).map((p) => p.email).filter(Boolean);
 }
 
-/* Adresses e-mail des publics cochés lors de la création d'un lien CeFoPExD Live */
+/* Adresses e-mail des publics cochés lors de la création d'un lien CeFoPExD Visio */
 export async function emailsDesPublics(publics: string[]): Promise<string[]> {
   const client = admin();
   if (!client || publics.length === 0) return [];

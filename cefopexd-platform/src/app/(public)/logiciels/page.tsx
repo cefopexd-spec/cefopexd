@@ -8,7 +8,7 @@ import Recommande from "./Recommande";
 
 export const metadata: Metadata = {
   title: "Logiciels CeFoPExD",
-  description: "Téléchargez les logiciels du CeFoPExD : CeFoPExD Live (visioconférence) pour Windows, Android, Linux et Chromebook, et l'application du centre.",
+  description: "Téléchargez les logiciels du CeFoPExD : CeFoPExD Visio (visioconférence) pour Windows, Android, Linux et Chromebook, et l'application du centre.",
 };
 export const revalidate = 1800;
 
@@ -26,7 +26,7 @@ export default async function LogicielsPage() {
     <>
       <PageHeader
         title="Logiciels CeFoPExD"
-        intro="Des logiciels conçus et signés par le centre : la visioconférence CeFoPExD Live et l'application du CeFoPExD, pour ordinateur, téléphone, tablette et Chromebook."
+        intro="Des logiciels conçus et signés par le centre : la visioconférence CeFoPExD Visio et l'application du CeFoPExD, pour ordinateur, téléphone, tablette et Chromebook."
         crumbs={[{ label: "Logiciels" }]}
       />
       <section className="section">

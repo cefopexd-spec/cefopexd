@@ -26,7 +26,7 @@ export const identiteAppareil = (compte: string, appareil?: string | null) => {
 export const compteDe = (identite: string) => identite.split(".")[0];
 
 export const MESSAGE_LIVEKIT_MANQUANT =
-  "CeFoPExD Live n'est pas encore activé sur le serveur : la visioconférence ouvrira très bientôt.";
+  "CeFoPExD Visio n'est pas encore activé sur le serveur : la visioconférence ouvrira très bientôt.";
 
 export function salleService() {
   const c = livekitConfig();

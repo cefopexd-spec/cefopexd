@@ -30,7 +30,7 @@ const SERIES = [
   { cle: "personnel", nom: "Personnel", couleur: "#00b894" },
   { cle: "autres", nom: "Parents et membres", couleur: "#f2a600" },
 ] as const;
-const SOURCES: Record<string, string> = { web: "Navigateur", application: "Application installée", android: "CeFoPExD Live Android", bureau: "CeFoPExD Live ordinateur" };
+const SOURCES: Record<string, string> = { web: "Navigateur", application: "Application installée", android: "CeFoPExD Visio Android", bureau: "CeFoPExD Visio ordinateur" };
 const APPAREILS: Record<string, string> = { mobile: "Téléphone", tablette: "Tablette", ordinateur: "Ordinateur", inconnu: "Inconnu" };
 const nf = (n: number | null | undefined) => (n ?? 0).toLocaleString("fr-FR");
 

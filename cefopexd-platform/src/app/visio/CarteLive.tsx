@@ -31,7 +31,7 @@ export function aVenir(liste: SessionLive[]) {
 
 export const TONS: Record<string, string> = { cours: "is-vert", reunion: "is-bleu", evenement: "is-orange", direct: "is-rouge" };
 
-/* Carte d'une session CeFoPExD Live */
+/* Carte d'une session CeFoPExD Visio */
 export default function CarteLive({ s }: { s: SessionLive }) {
   const direct = s.statut === "en_direct";
   return (

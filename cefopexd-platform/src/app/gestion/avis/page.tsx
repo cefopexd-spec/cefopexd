@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Avis et commentaires" };
 type Props = { searchParams: Promise<{ statut?: string; cible?: string }> };
 type Avis = { id: string; created_at: string; nom: string; qualite: string | null; cible: string; note: number; commentaire: string | null; statut: string; reponse: string | null; profil_id: string | null };
 
-const CIBLES: Record<string, string> = { site: "Le site", application: "L'application", "cefopexd-live": "CeFoPExD Live", formation: "Une formation", centre: "Le centre" };
+const CIBLES: Record<string, string> = { site: "Le site", application: "L'application", "cefopexd-live": "CeFoPExD Visio", formation: "Une formation", centre: "Le centre" };
 const etoiles = (n: number) => "★".repeat(n) + "☆".repeat(5 - n);
 
 /* =============================================

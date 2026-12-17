@@ -129,7 +129,7 @@ export class Presentateur {
     // Pied : titre, auteur, page
     ctx.fillStyle = "#F4F6FA"; ctx.fillRect(0, H - 60, W, 60);
     ctx.fillStyle = "#4A5175"; ctx.font = "500 24px system-ui, sans-serif"; ctx.textBaseline = "middle"; ctx.textAlign = "left";
-    ctx.fillText(`CeFoPExD Live · ${c.nom} · présenté par ${this.auteur}`, 28, H - 30, W - 300);
+    ctx.fillText(`CeFoPExD Visio · ${c.nom} · présenté par ${this.auteur}`, 28, H - 30, W - 300);
     if (c.genre === "pdf") { ctx.textAlign = "right"; ctx.fillText(`Page ${c.page} / ${c.pages}`, W - 28, H - 30); }
   }
 

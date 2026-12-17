@@ -6,7 +6,7 @@ export const metadata: Metadata = {
 };
 
 /* =============================================
-   CEFOPEXD CAMPUS — les cours en ligne du centre (les salles en direct sont celles de CeFoPExD Live)
+   CEFOPEXD CAMPUS — les cours en ligne du centre (les salles en direct sont celles de CeFoPExD Visio)
    ============================================= */
 export default function ClasseLayout({ children }: { children: React.ReactNode }) {
   return <div className="cv-app">{children}</div>;

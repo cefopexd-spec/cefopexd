@@ -54,7 +54,7 @@ export default function FormAvis() {
       <label><span>Votre avis porte sur</span>
         <select name="cible" defaultValue="centre">
           <option value="centre">Le centre</option><option value="formation">Une formation</option><option value="site">Le site</option>
-          <option value="application">L&#39;application CeFoPExD</option><option value="cefopexd-live">CeFoPExD Live</option>
+          <option value="application">L&#39;application CeFoPExD</option><option value="cefopexd-live">CeFoPExD Visio</option>
         </select>
       </label>
       <label><span>Commentaire</span><textarea name="commentaire" rows={4} maxLength={2000} placeholder="Votre expérience, vos suggestions…" /></label>

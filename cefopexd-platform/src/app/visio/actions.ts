@@ -69,7 +69,7 @@ export async function diffuserInvitation(_: Etat, fd: FormData): Promise<Etat> {
   const lien = `/visio/rejoindre?code=${s.code}`;
   const quand = new Date(s.debut).toLocaleString("fr-FR", { dateStyle: "full", timeStyle: "short", timeZone: "Africa/Lome" });
   const texte = [
-    `${nomComplet(profil)} vous invite à « ${s.titre} » sur CeFoPExD Live.`,
+    `${nomComplet(profil)} vous invite à « ${s.titre} » sur CeFoPExD Visio.`,
     `Quand : ${quand} (heure de Lomé) · ${texteDuree(s.duree_min)}`,
     `Code de la réunion : ${s.code}`,
   ].join("\n");
@@ -96,7 +96,7 @@ export async function diffuserInvitation(_: Etat, fd: FormData): Promise<Etat> {
   const mails = [...(fd.get("email_publics") === "on" && publics.length ? await emailsDesPublics(publics) : []), ...externes]
     .filter((m) => m && m.toLowerCase() !== (user.email ?? "").toLowerCase());
   if (mails.length) {
-    const n = await envoyerEmail([...new Set(mails)], `Invitation CeFoPExD Live : ${s.titre}`, texte, lien);
+    const n = await envoyerEmail([...new Set(mails)], `Invitation CeFoPExD Visio : ${s.titre}`, texte, lien);
     bilan.push(`${n || mails.length} e-mail(s)`);
   }
   revalidatePath(`/visio/prete/${s.id}`);

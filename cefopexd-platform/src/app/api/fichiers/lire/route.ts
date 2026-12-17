@@ -30,6 +30,10 @@ export async function GET(req: NextRequest) {
   } else if (contexte === "conversation") {
     const { data } = await supabase.from("conversations").select("id").eq("id", id).maybeSingle();
     autorise = !!data;
+  } else if (contexte === "cours") {
+    // Contenus du professeur : tout le cours ; travail d'un étudiant : lui-même et l'enseignant
+    const { data } = await supabase.rpc("acces_fichier_partage", { p_chemin: cle, p_ecriture: false });
+    autorise = data === true;
   } else if (contexte === "session" || contexte === "enregistrements") {
     const { data: acces } = await supabase.rpc("acces_session", { p_session: id });
     autorise = acces === "animateur" || acces === "participant" || ["dg", "admin", "pedagogique", "fondateur"].includes(role ?? "");

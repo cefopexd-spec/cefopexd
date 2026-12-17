@@ -11,7 +11,7 @@ export const revalidate = 300;
 
 type Avis = { id: string; created_at: string; nom: string; qualite: string | null; cible: string; note: number; commentaire: string | null; reponse: string | null };
 type Resume = { total: number; moyenne: number; repartition: Record<string, number> };
-const CIBLES: Record<string, string> = { site: "Le site", application: "L'application", "cefopexd-live": "CeFoPExD Live", formation: "Une formation", centre: "Le centre" };
+const CIBLES: Record<string, string> = { site: "Le site", application: "L'application", "cefopexd-live": "CeFoPExD Visio", formation: "Une formation", centre: "Le centre" };
 
 /* =============================================
    AVIS ET TÉMOIGNAGES (public) : lire les avis, donner le sien

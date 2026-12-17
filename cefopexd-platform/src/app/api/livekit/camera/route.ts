@@ -7,7 +7,7 @@ import { creerCodeCamera, lireCodeCamera } from "@/lib/codeCamera";
 export const dynamic = "force-dynamic";
 
 /* =============================================
-   CeFoPExD Live — CAMÉRAS SUPPLÉMENTAIRES (jusqu'à 8 par salle)
+   CeFoPExD Visio — CAMÉRAS SUPPLÉMENTAIRES (jusqu'à 8 par salle)
    L'animateur obtient un lien (et son QR code) : on l'ouvre sur un téléphone,
    un iPhone ou un autre ordinateur, qui devient une caméra de la salle.
    Le jeton voyage après le « # » du lien : il n'est jamais envoyé à un serveur.

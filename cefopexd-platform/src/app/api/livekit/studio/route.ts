@@ -6,7 +6,7 @@ import { MESSAGE_LIVEKIT_MANQUANT, ingressService } from "@/lib/livekit";
 export const dynamic = "force-dynamic";
 
 /* =============================================
-   CeFoPExD Live — STUDIO : diffuser depuis OBS, vMix, un encodeur ou une régie HDMI
+   CeFoPExD Visio — STUDIO : diffuser depuis OBS, vMix, un encodeur ou une régie HDMI
    L'animateur crée une entrée RTMP (ou WHIP) : on colle l'adresse et la clé dans OBS
    (Paramètres → Stream → Service « Personnalisé »), la diffusion apparaît dans la salle.
    ============================================= */

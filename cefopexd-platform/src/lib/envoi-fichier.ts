@@ -12,7 +12,7 @@ export type FichierPartage = { cle: string; stockage: "r2" | "supabase"; nom: st
 
 export async function envoyerFichier(
   fichier: Blob & { name?: string },
-  contexte: "conversation" | "session" | "tv",
+  contexte: "conversation" | "session" | "tv" | "cours",
   id: string,
   onProgres?: (pourcent: number) => void,
   nomForce?: string,

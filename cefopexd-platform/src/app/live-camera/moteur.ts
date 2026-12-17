@@ -1,7 +1,7 @@
 "use client";
 
 /* =============================================
-   MOTEUR DE LA CAMÉRA TÉLÉPHONE (CeFoPExD Live)
+   MOTEUR DE LA CAMÉRA TÉLÉPHONE (CeFoPExD Visio)
    - image : caméra brute → (rotation, miroir, zoom numérique si besoin) → piste envoyée
    - son : micro choisi → gain (0 à 300 %) → piste envoyée, avec niveau mesuré
    Les pistes envoyées ne changent jamais : on remplace seulement leur source,

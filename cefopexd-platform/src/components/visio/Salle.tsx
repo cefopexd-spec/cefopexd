@@ -33,7 +33,7 @@ export type InfosSalle = {
   membre: boolean;
   retour: string;
   video?: boolean;      // appel vidéo ou vocal
-  code?: string;        // code CeFoPExD Live de la session
+  code?: string;        // code CeFoPExD Visio de la session
   publique?: boolean;   // lien public : les invités sans compte remplissent un formulaire
   protege?: boolean;    // mot de passe demandé
   coordonnees?: boolean;// e-mail ou téléphone exigé des invités
@@ -114,7 +114,7 @@ export default function Salle({ infos, directement = false, onFin }: { infos: In
     return (
       <div className="vz-prejoin lv-entree">
         <form className="lv-entree-carte" onSubmit={valider}>
-          <span className="lv-entree-kicker">CeFoPExD Live</span>
+          <span className="lv-entree-kicker">CeFoPExD Visio</span>
           <h1>{infos.titre}</h1>
           <p>{invite ? "Présentez-vous pour rejoindre la réunion : l'organisateur verra votre nom." : "Cette réunion est protégée par un mot de passe."}</p>
           {invite && (

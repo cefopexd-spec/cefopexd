@@ -85,7 +85,7 @@ function dessinerSalle(ctx: CanvasRenderingContext2D, W: number, H: number, titr
   // Bandeau du haut : titre, enregistrement, durée
   ctx.fillStyle = "#FFFFFF"; ctx.fillRect(0, 0, W, 64);
   ctx.fillStyle = "#050B47"; ctx.font = "700 26px system-ui, sans-serif"; ctx.textAlign = "left"; ctx.textBaseline = "middle";
-  ctx.fillText(`CeFoPExD Live — ${titre}`, 24, 32, W - 260);
+  ctx.fillText(`CeFoPExD Visio — ${titre}`, 24, 32, W - 260);
   const s = Math.floor((Date.now() - debut) / 1000);
   const duree = `${String(Math.floor(s / 3600)).padStart(2, "0")}:${String(Math.floor((s % 3600) / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
   ctx.fillStyle = "#D01B00"; ctx.beginPath(); ctx.arc(W - 170, 32, 8, 0, Math.PI * 2); ctx.fill();
@@ -166,7 +166,7 @@ export function demarrerEnregistrementLocal(opts: { room: Room; titre: string; s
     const ext = blob.type.includes("mp4") ? "mp4" : "webm";
     const jour = new Date().toLocaleString("sv-SE", { timeZone: "Africa/Lome" }).slice(0, 16).replace(/[: ]/g, "-");
     const titre = opts.titre.normalize("NFD").replace(/[^\w]+/g, "-").replace(/^-|-$/g, "").slice(0, 50) || "reunion";
-    opts.surFin({ blob, nom: `CeFoPExD-Live-${titre}-${jour}.${ext}`, url: URL.createObjectURL(blob) });
+    opts.surFin({ blob, nom: `CeFoPExD-Visio-${titre}-${jour}.${ext}`, url: URL.createObjectURL(blob) });
   };
   enreg.start(1000);
   return { arreter: () => { if (enreg.state !== "inactive") enreg.stop(); else finie(); return termine; } };

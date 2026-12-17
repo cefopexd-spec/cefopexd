@@ -12,7 +12,7 @@ export function PartagerLien({ chemin, titre, infos, code, compact = false }: { 
   const [copie, setCopie] = useState<"" | "lien" | "texte">("");
   const [qr, setQr] = useState("");
   const url = () => `${window.location.origin}${chemin}`;
-  const texte = () => [`Vous êtes invité(e) à « ${titre} » sur CeFoPExD Live, la visioconférence du CeFoPExD.`, infos, code ? `Code : ${code}` : "", `Rejoindre : ${url()}`].filter(Boolean).join("\n");
+  const texte = () => [`Vous êtes invité(e) à « ${titre} » sur CeFoPExD Visio, la visioconférence du CeFoPExD.`, infos, code ? `Code : ${code}` : "", `Rejoindre : ${url()}`].filter(Boolean).join("\n");
   const copier = async (quoi: "lien" | "texte") => {
     await navigator.clipboard?.writeText(quoi === "lien" ? url() : texte()).catch(() => {});
     setCopie(quoi);
@@ -27,7 +27,7 @@ export function PartagerLien({ chemin, titre, infos, code, compact = false }: { 
     const QRCode = (await import("qrcode")).default;
     setQr(await QRCode.toDataURL(url(), { margin: 1, width: 520, errorCorrectionLevel: "M", color: { dark: "#050B47", light: "#ffffff" } }));
   };
-  const sujet = encodeURIComponent(`Invitation CeFoPExD Live : ${titre}`);
+  const sujet = encodeURIComponent(`Invitation CeFoPExD Visio : ${titre}`);
   return (
     <div className="cv-partage">
       <div className="cv-share">
@@ -43,7 +43,7 @@ export function PartagerLien({ chemin, titre, infos, code, compact = false }: { 
         <div className="cv-partage-qr">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={qr} alt={`QR code pour rejoindre ${titre}`} width={220} height={220} />
-          <a href={qr} download={`CeFoPExD-Live-${code ?? "lien"}.png`} className="btn-hero-ghost btn-sm"><Download size={15} /> Télécharger le QR code</a>
+          <a href={qr} download={`CeFoPExD-Visio-${code ?? "lien"}.png`} className="btn-hero-ghost btn-sm"><Download size={15} /> Télécharger le QR code</a>
         </div>
       )}
     </div>

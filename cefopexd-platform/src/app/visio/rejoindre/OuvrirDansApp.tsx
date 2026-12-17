@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { MonitorDown } from "lucide-react";
 
-/* Propose d'ouvrir l'invitation dans l'application CeFoPExD Live installée (Windows, Linux) */
+/* Propose d'ouvrir l'invitation dans l'application CeFoPExD Visio installée (Windows, Linux) */
 export default function OuvrirDansApp({ code }: { code: string }) {
   const [visible, setVisible] = useState(false);
   useEffect(() => {
@@ -15,7 +15,7 @@ export default function OuvrirDansApp({ code }: { code: string }) {
   if (!visible) return null;
   return (
     <a href={`cefopexd-live://rejoindre?code=${encodeURIComponent(code)}`} className="lv-ouvrir-app">
-      <MonitorDown size={17} /> Ouvrir dans l&#39;application CeFoPExD Live
+      <MonitorDown size={17} /> Ouvrir dans l&#39;application CeFoPExD Visio
     </a>
   );
 }

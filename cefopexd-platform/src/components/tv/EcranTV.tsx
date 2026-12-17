@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
-import { CheckSquare, Clapperboard, Eye, Megaphone, Maximize2, Play, Radio, Repeat, Settings2, Upload } from "lucide-react";
+import { CheckSquare, Clapperboard, Eye, Megaphone, Maximize2, Minimize2, Play, Radio, Repeat, Settings2, Upload } from "lucide-react";
+import { usePleinEcran } from "@/lib/plein-ecran";
 import { createClient } from "@/lib/supabase/client";
 import { PartagerLien } from "@/app/classe/[id]/Outils";
 import {
@@ -101,12 +102,8 @@ export default function EcranTV({
     setCourant(id);
     ecran.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
-  const pleinEcran = () => {
-    const el = ecran.current;
-    if (!el) return;
-    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-    else el.requestFullscreen?.().catch(() => {});
-  };
+  // Plein écran réel ; sur iPhone et dans l'application, le lecteur couvre tout l'écran (fond noir)
+  const { plein, css: pleinCss, basculer: pleinEcran } = usePleinEcran(ecran);
 
   const src = contenu ? sourceContenu(contenu) : null;
   const scenes = useMemo(() => scenesAJouer(contenu?.composition), [contenu]);
@@ -134,7 +131,7 @@ export default function EcranTV({
       <Bandeau messages={bandeau} position="haut" />
 
       <section className="tv-scene" aria-label="Écran de CeFoPExD TV">
-        <div className="tv-ecran" ref={ecran}>
+        <div className={`tv-ecran ${pleinCss ? "is-plein" : ""}`} ref={ecran}>
           {direct ? <DirectTV key={direct.id} direct={direct} />
             : contenu?.type === "composition" ? <LecteurComposition key={contenu.id} scenes={scenes} habillage={habillage} onFin={suivant} />
             : contenu?.type === "video" && src ? <video key={contenu.id} src={src} controls autoPlay playsInline onEnded={suivant} className="tv-video" />
@@ -143,7 +140,7 @@ export default function EcranTV({
               <img key={contenu.id} src={src} alt={contenu.titre} className="tv-image" />
             ) : <div className="tv-direct-attente"><Clapperboard size={30} /><p>La programmation arrive bientôt.</p></div>}
           {direct && <span className="tv-live-badge"><Radio size={14} /> EN DIRECT</span>}
-          <button type="button" className="tv-plein" onClick={pleinEcran} aria-label="Plein écran"><Maximize2 size={18} /></button>
+          <button type="button" className="tv-plein" onClick={pleinEcran} aria-label={plein ? "Quitter le plein écran" : "Plein écran"}>{plein ? <Minimize2 size={18} /> : <Maximize2 size={18} />}</button>
         </div>
 
         <div className="tv-infos">

@@ -3,7 +3,7 @@ import { useId } from "react";
 /* =============================================
    LOGOS DES LOGICIELS DU CEFOPEXD (dessinés, sans image extérieure)
    CeFoPExD Chat : bulle de discussion aux trois points du logo
-   CeFoPExD Live : caméra portant l'étoile du centre + point « en direct »
+   CeFoPExD Visio : caméra portant l'étoile du centre + point « en direct »
    ============================================= */
 type P = { taille?: number; className?: string };
 
@@ -26,7 +26,7 @@ export function LogoCefoChat({ taille = 32, className }: P) {
 export function LogoCefoLive({ taille = 32, className }: P) {
   const id = useId();
   return (
-    <svg width={taille} height={taille} viewBox="0 0 64 64" className={className} role="img" aria-label="CeFoPExD Live">
+    <svg width={taille} height={taille} viewBox="0 0 64 64" className={className} role="img" aria-label="CeFoPExD Visio">
       <defs>
         <linearGradient id={id} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#0B22D6" /><stop offset="1" stopColor="#050B47" /></linearGradient>
       </defs>

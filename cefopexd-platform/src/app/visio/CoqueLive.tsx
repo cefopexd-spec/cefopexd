@@ -4,7 +4,7 @@ import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import {
-  CalendarDays, CalendarPlus, Download, GraduationCap, Hash, Headphones, Home, LogIn, Menu, MessagesSquare,
+  CalendarDays, CalendarPlus, Download, Hash, Headphones, Home, LogIn, Menu, MessagesSquare,
   PlayCircle, Plus, Presentation, Radio, Users, X, ExternalLink,
 } from "lucide-react";
 import { LogoCefoLive } from "@/components/marques/Logos";
@@ -17,9 +17,9 @@ type Lien = { href: string; label: string; Ico: typeof Home; personnel?: boolean
    ============================================= */
 const SECTIONS: { titre: string; liens: Lien[] }[] = [
   {
-    titre: "Espace Live",
+    titre: "Espace Visio",
     liens: [
-      { href: "/visio", label: "Accueil Live", Ico: Home },
+      { href: "/visio", label: "Accueil Visio", Ico: Home },
       { href: "/visio/nouvelle", label: "Nouvelle réunion", Ico: Plus, personnel: true, aide: "Instantanée" },
       { href: "/visio/rejoindre", label: "Rejoindre avec un code", Ico: Hash },
       { href: "/visio/agenda", label: "Agenda des sessions", Ico: CalendarDays },
@@ -29,7 +29,6 @@ const SECTIONS: { titre: string; liens: Lien[] }[] = [
   {
     titre: "Programmes",
     liens: [
-      { href: "/visio/agenda?type=cours", label: "Cours en ligne", Ico: GraduationCap },
       { href: "/visio/agenda?type=reunion", label: "Réunions", Ico: Users },
       { href: "/visio/agenda?type=evenement", label: "Conférences & colloques", Ico: Presentation },
       { href: "/visio/agenda?type=direct", label: "Directs", Ico: Radio },
@@ -79,7 +78,7 @@ function Navigation({ actif }: { actif: (href: string) => boolean }) {
   const chemin = usePathname();
 
   useEffect(() => {
-    // Application CeFoPExD Live (Windows, Linux, Android) : pas de lien de téléchargement
+    // Application CeFoPExD Visio (Windows, Linux, Android) : pas de lien de téléchargement
     const ua = navigator.userAgent;
     const app = /CeFoPExDLive/i.test(ua) || window.matchMedia("(display-mode: standalone)").matches;
     const t = window.setTimeout(() => setDansApp(app), 0);
@@ -95,14 +94,14 @@ function Navigation({ actif }: { actif: (href: string) => boolean }) {
 
   const corps = (
     <>
-      <Link href="/visio" className="lv-marque" aria-label="CeFoPExD Live — accueil">
+      <Link href="/visio" className="lv-marque" aria-label="CeFoPExD Visio — accueil">
         <LogoCefoLive taille={42} />
-        <span><strong>CeFoPExD Live</strong><small>La visioconférence du centre</small></span>
+        <span><strong>CeFoPExD Visio</strong><small>La visioconférence du centre</small></span>
       </Link>
       {personnel && (
         <Link href="/visio/nouvelle" className="lv-cta"><Plus size={18} /> Nouvelle réunion</Link>
       )}
-      <nav className="lv-nav" aria-label="Menu de CeFoPExD Live">
+      <nav className="lv-nav" aria-label="Menu de CeFoPExD Visio">
         {SECTIONS.map((s) => {
           const liens = s.liens.filter(visible);
           if (!liens.length) return null;
@@ -144,9 +143,9 @@ function Navigation({ actif }: { actif: (href: string) => boolean }) {
       {/* Grand écran : menu latéral permanent */}
       <aside className="lv-side">{corps}</aside>
 
-      {/* Téléphone et tablette : barre du haut, tiroir et barre du bas propres à CeFoPExD Live */}
+      {/* Téléphone et tablette : barre du haut, tiroir et barre du bas propres à CeFoPExD Visio */}
       <header className="lv-top">
-        <Link href="/visio" className="lv-top-marque"><LogoCefoLive taille={34} /><strong>CeFoPExD Live</strong></Link>
+        <Link href="/visio" className="lv-top-marque"><LogoCefoLive taille={34} /><strong>CeFoPExD Visio</strong></Link>
         <button type="button" className="lv-top-btn" onClick={() => setOuvert(true)} aria-label="Ouvrir le menu" aria-expanded={ouvert}><Menu size={20} /></button>
       </header>
       <div className={`lv-voile ${ouvert ? "is-open" : ""}`} onClick={() => setOuvert(false)} aria-hidden />
@@ -154,7 +153,7 @@ function Navigation({ actif }: { actif: (href: string) => boolean }) {
         <button type="button" className="lv-tiroir-fermer" onClick={() => setOuvert(false)} aria-label="Fermer le menu"><X size={20} /></button>
         {corps}
       </aside>
-      <nav className="lv-tabbar" aria-label="Navigation CeFoPExD Live">
+      <nav className="lv-tabbar" aria-label="Navigation CeFoPExD Visio">
         <Link href="/visio" className={`lv-tab ${actif("/visio") ? "is-active" : ""}`}><Home size={22} /><span>Accueil</span></Link>
         <Link href="/visio/agenda" className={`lv-tab ${actif("/visio/agenda") ? "is-active" : ""}`}><CalendarDays size={22} /><span>Agenda</span></Link>
         <Link href={personnel ? "/visio/nouvelle" : "/visio/rejoindre"} className="lv-tab lv-tab-centre" aria-label={personnel ? "Nouvelle réunion" : "Rejoindre une réunion"}>

@@ -28,7 +28,7 @@ export type Logiciel = {
 export const LOGICIELS: Logiciel[] = [
   {
     id: "cefopexd-live",
-    nom: "CeFoPExD Live",
+    nom: "CeFoPExD Visio",
     slogan: "La visioconférence du CeFoPExD",
     description: "Réunions, cours en ligne, conférences, colloques et grands événements en direct, avec partage d'écran, discussion, mains levées et enregistrement.",
     icone: "/live/cefolive-192.png",

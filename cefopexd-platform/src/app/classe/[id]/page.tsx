@@ -1,3 +1,4 @@
+import { LecteurCours } from "@/app/classe/cours/[id]/Outils";
 import Link from "next/link";
 import OuvrirInvites from "@/components/live/OuvrirInvites";
 import { notFound } from "next/navigation";
@@ -123,7 +124,7 @@ export default async function SessionPage({ params, searchParams }: Props) {
             )}
             {s.code && (
               <p className="cv-code">
-                <span>Code CeFoPExD Live</span>
+                <span>Code CeFoPExD Visio</span>
                 <strong>{s.code}</strong>
                 <small>À saisir dans « Rejoindre avec un code », sur le site ou dans l&#39;application.</small>
               </p>
@@ -200,7 +201,7 @@ export default async function SessionPage({ params, searchParams }: Props) {
             {(replays ?? []).map((r) => (
               <div key={r.id} className="cv-replay">
                 {r.statut === "termine" && r.cle_fichier ? (
-                  <video controls preload="metadata" src={lienFichierServeur(r.cle_fichier, "r2", `${s.titre}.mp4`)} />
+                  <LecteurCours src={lienFichierServeur(r.cle_fichier, "r2", `${s.titre}.mp4`)} titre={s.titre} />
                 ) : (
                   <p className="g-empty">{r.statut === "en_cours" ? "Enregistrement en cours…" : "Enregistrement indisponible."}</p>
                 )}

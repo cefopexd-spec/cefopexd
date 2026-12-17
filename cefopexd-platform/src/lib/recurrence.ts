@@ -1,5 +1,5 @@
 /* =============================================
-   CeFoPExD Live — RÉPÉTITION D'UN MÊME LIEN
+   CeFoPExD Visio — RÉPÉTITION D'UN MÊME LIEN
    Une session peut se répéter certains jours de la semaine (1 = lundi … 7 = dimanche)
    jusqu'à une date de fin, toujours à la même heure et pour la même durée.
    Heure de Lomé = UTC toute l'année : les calculs se font en UTC.

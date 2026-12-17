@@ -49,6 +49,7 @@ export async function programmerSession(_: Etat, fd: FormData): Promise<Etat> {
     partage_ecran: coche(fd, "ecran_tous") ? "tous" : "animateurs",
     enregistrement_auto: coche(fd, "enregistrement_auto"),
     ...(t(fd, "animateur_id") && ["dg", "admin", "pedagogique"].includes(role) ? { animateur_id: t(fd, "animateur_id") } : {}),
+    ...(t(fd, "cours_id") ? { cours_id: t(fd, "cours_id") } : {}),
   };
   if (champs.titre.length < 2) return { erreur: "Donnez un titre à la session." };
   if (!debut || Number.isNaN(Date.parse(debut))) return { erreur: "Choisissez la date et l'heure." };
@@ -99,9 +100,9 @@ export async function programmerSession(_: Etat, fd: FormData): Promise<Etat> {
   if (mails.length) {
     const quand = new Date(debut).toLocaleString("fr-FR", { dateStyle: "full", timeStyle: "short", timeZone: "Africa/Lome" });
     const rep = texteRepetition(champs);
-    await envoyerEmail([...new Set(mails)], `Invitation CeFoPExD Live : ${champs.titre}`,
+    await envoyerEmail([...new Set(mails)], `Invitation CeFoPExD Visio : ${champs.titre}`,
       [
-        `${nomComplet(profil)} vous invite à « ${champs.titre} » sur CeFoPExD Live, la visioconférence du CeFoPExD.`,
+        `${nomComplet(profil)} vous invite à « ${champs.titre} » sur CeFoPExD Visio, la visioconférence du CeFoPExD.`,
         champs.theme ? `Thème : ${champs.theme}` : "",
         `Date : le ${quand} (heure de Lomé, GMT)${rep ? `, puis ${rep}` : ""}.`,
         `Durée : ${texteDuree(champs.duree_min)}.`,
@@ -114,6 +115,7 @@ export async function programmerSession(_: Etat, fd: FormData): Promise<Etat> {
   }
   revalidatePath("/classe");
   revalidatePath("/visio");
+  if (champs.cours_id) revalidatePath(`/classe/cours/${champs.cours_id}`);
   redirect(id ? `/classe/${data.id}?ok=1` : `/visio/prete/${data.id}`);
 }
 

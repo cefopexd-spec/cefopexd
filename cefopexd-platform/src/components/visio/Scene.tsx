@@ -53,7 +53,7 @@ const DISPOSITIONS = [
 const CLE_AFFICHAGE = "cefolive-affichage";
 
 /* =============================================
-   CeFoPExD Live — SCÈNE DE LA SALLE
+   CeFoPExD Visio — SCÈNE DE LA SALLE
    Vidéos (galerie, intervenant, vignettes en haut / bas / gauche / droite, miniatures ou grandes),
    épingler, afficher en grand pour tous, partage d'écran, caméras supplémentaires, studio,
    discussion publique et privée, documents, mains levées, réactions, demandes,
@@ -408,7 +408,7 @@ export default function Scene({ infos, role, chatActif, options, surTerminee }: 
     else document.documentElement.requestFullscreen?.().catch(() => {});
   };
   const copierInvitation = async () => {
-    const texte = `Rejoignez « ${infos.titre} » sur CeFoPExD Live.\n${window.location.origin}/visio/rejoindre?code=${infos.code ?? ""}\nCode : ${infos.code ?? ""}`;
+    const texte = `Rejoignez « ${infos.titre} » sur CeFoPExD Visio.\n${window.location.origin}/visio/rejoindre?code=${infos.code ?? ""}\nCode : ${infos.code ?? ""}`;
     await navigator.clipboard?.writeText(texte).catch(() => {});
     notifier("Invitation copiée : collez-la dans un message.");
   };

@@ -54,7 +54,7 @@ export default function MenuApp({ ouvert, fermer, liens, logo, nom, telephones, 
     // Pointage en premier : ouvre directement la caméra pour scanner le QR code
     ...(valide && (personnel || compte?.role === "apprenant") ? [{ href: "/pointage?scan=1", label: "Pointer", Ico: QrCode, ton: "is-vert is-pointage" }] : []),
     { href: "/messagerie", label: "Chat", Ico: MessageCircle, ton: "is-bleu", badge: messages },
-    { href: "/visio", label: "Live", Ico: Video, ton: "is-rouge" },
+    { href: "/visio", label: "Visio", Ico: Video, ton: "is-rouge" },
     { href: "/classe", label: "Campus", Ico: GraduationCap, ton: "is-vert" },
     { href: "/informations/evenements", label: "Événements", Ico: CalendarDays, ton: "is-orange" },
     { href: "/logiciels", label: "Logiciels", Ico: Download, ton: "is-nuit" },

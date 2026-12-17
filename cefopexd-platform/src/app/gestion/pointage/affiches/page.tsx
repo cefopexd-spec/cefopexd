@@ -21,7 +21,7 @@ const AFFICHES = [
 ];
 /* Grande affiche publique : on scanne et on arrive sur le site */
 const AFFICHE_SITE = {
-  cat: "site", titre: "SCANNEZ, REJOIGNEZ-NOUS", sous: "Formations · Inscriptions · CeFoPExD TV · Live · Chat", couleur: "#138800", fonce: "#050B47",
+  cat: "site", titre: "SCANNEZ, REJOIGNEZ-NOUS", sous: "Formations · Inscriptions · CeFoPExD TV · Visio · Campus · Chat", couleur: "#138800", fonce: "#050B47",
   etapes: ["1. Ouvrez l'appareil photo de votre téléphone", "2. Visez ce QR code", "3. Vous arrivez directement sur www.cefopexd.com"],
   mention: "Ouvert à tous : visiteurs, parents, candidats", libelle: "site web", fichier: "Affiche-QR-site-CeFoPExD.jpg",
   pied: "www.cefopexd.com · Lomé, Togo", logoCentre: true, lien: SITE,

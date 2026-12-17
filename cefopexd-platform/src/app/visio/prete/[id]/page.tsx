@@ -51,7 +51,7 @@ export default async function ReunionPrete({ params }: Props) {
         <div className="lv-code-grand"><span>Code de la réunion</span><strong>{s.code}</strong></div>
         <div className="lv-lien-complet"><span>Lien d&#39;invitation (participation)</span><code>{lienComplet}</code></div>
         {s.acces !== "public" && user && (s.animateur_id === user.id) && <OuvrirInvites id={s.id} />}
-        <p className="lv-vide">{ACCES_SESSION[s.acces]}. Partagez le code ou le lien : on rejoint depuis le site ou depuis l&#39;application CeFoPExD Live.</p>
+        <p className="lv-vide">{ACCES_SESSION[s.acces]}. Partagez le code ou le lien : on rejoint depuis le site ou depuis l&#39;application CeFoPExD Visio.</p>
         <PartagerLien chemin={`/visio/rejoindre?code=${s.code}`} titre={s.titre} code={s.code}
           infos={[`Le ${new Date(s.debut).toLocaleString("fr-FR", { dateStyle: "full", timeStyle: "short", timeZone: "Africa/Lome" })} (heure de Lomé) · ${texteDuree(s.duree_min)}`, texteRepetition(s) ? `Répétition : ${texteRepetition(s)}` : "", s.theme ? `Thème : ${s.theme}` : "", s.lieu ? `Lieu : ${s.lieu}` : ""].filter(Boolean).join("\n")} />
         {user && (

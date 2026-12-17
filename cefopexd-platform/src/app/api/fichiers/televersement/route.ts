@@ -11,11 +11,11 @@ export const dynamic = "force-dynamic";
    ============================================= */
 export async function POST(req: NextRequest) {
   const { contexte, id, nom, type, taille } = (await req.json().catch(() => ({}))) as {
-    contexte?: "conversation" | "session" | "tv"; id?: string; nom?: string; type?: string; taille?: number;
+    contexte?: "conversation" | "session" | "tv" | "cours"; id?: string; nom?: string; type?: string; taille?: number;
   };
   const { supabase, user, profil } = await getSession();
   if (!user || !roleActif(profil)) return NextResponse.json({ erreur: "Connectez-vous avec un compte validé." }, { status: 401 });
-  if (!id || !nom || !taille || !["conversation", "session", "tv"].includes(contexte ?? "")) {
+  if (!id || !nom || !taille || !["conversation", "session", "tv", "cours"].includes(contexte ?? "")) {
     return NextResponse.json({ erreur: "Fichier invalide." }, { status: 400 });
   }
 
@@ -24,6 +24,10 @@ export async function POST(req: NextRequest) {
     const { data: gere } = await supabase.rpc("peut_contribuer_tv");
     if (id !== (gere ? "chaine" : "oeuvre")) return NextResponse.json({ erreur: "Envoi refusé." }, { status: 403 });
     if (!/^(video|image|audio)\//.test(type ?? "")) return NextResponse.json({ erreur: "Seuls les vidéos, les images et les sons sont acceptés." }, { status: 415 });
+  } else if (contexte === "cours") {
+    // Campus : l'enseignant dépose ses contenus, l'étudiant ses travaux et pièces jointes
+    const { data: acces } = await supabase.rpc("acces_cours", { p_cours: id });
+    if (!acces) return NextResponse.json({ erreur: "Ce cours ne vous est pas ouvert." }, { status: 403 });
   } else if (contexte === "conversation") {
     const { data } = await supabase.from("conversations").select("id").eq("id", id).maybeSingle();
     if (!data) return NextResponse.json({ erreur: "Discussion introuvable." }, { status: 403 });

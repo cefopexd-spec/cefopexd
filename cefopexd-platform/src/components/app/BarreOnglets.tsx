@@ -21,7 +21,7 @@ const badge = (n: number) => (n > 99 ? "99+" : String(n));
 
 /* =============================================
    BARRE D'ONGLETS DU BAS (téléphone et tablette) — comme une vraie application
-   Accueil · Campus · Chat (au centre) · Live · Mon espace — les logiciels du CeFoPExD
+   Accueil · Campus · Chat (au centre) · Visio · Mon espace — les logiciels du CeFoPExD
    ============================================= */
 export default function BarreOnglets() {
   const pathname = usePathname() ?? "/";
@@ -48,9 +48,9 @@ export default function BarreOnglets() {
         </span>
         <span>Chat</span>
       </Link>
-      <Link href="/visio" className="app-tab app-tab-live" aria-label="CeFoPExD Live, la visioconférence">
+      <Link href="/visio" className="app-tab app-tab-live" aria-label="CeFoPExD Visio, la visioconférence">
         <span className="app-tab-live-ico"><Video size={21} /><i aria-hidden /></span>
-        <span>Live</span>
+        <span>Visio</span>
       </Link>
       {compte ? (
         <Link href="/mon-espace" className={`app-tab ${actif(["/mon-espace", "/gestion", "/pointage", "/mon-compte"]) ? "is-active" : ""}`}>

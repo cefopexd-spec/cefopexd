@@ -4,7 +4,7 @@ import { createContext, useContext } from "react";
 import type { Participant } from "livekit-client";
 
 /* =============================================
-   CeFoPExD Live — ÉTAT PARTAGÉ DE LA SALLE
+   CeFoPExD Visio — ÉTAT PARTAGÉ DE LA SALLE
    ============================================= */
 export const attr = (p: Participant | undefined, k: string) => p?.attributes?.[k] ?? "";
 export const estCamera = (p?: Participant) => attr(p, "role") === "camera" || /^camera-\d$/.test(p?.identity ?? "");

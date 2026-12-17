@@ -8,8 +8,8 @@ export function GET() {
   return Response.json(
     {
       id: "/visio",
-      name: "CeFoPExD Live — la visioconférence du CeFoPExD",
-      short_name: "CeFoPExD Live",
+      name: "CeFoPExD Visio — la visioconférence du CeFoPExD",
+      short_name: "CeFoPExD Visio",
       description: "Réunions, cours en ligne, conférences et grands événements en direct du CeFoPExD.",
       lang: "fr",
       start_url: "/visio?source=application",

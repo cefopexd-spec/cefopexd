@@ -10,7 +10,7 @@ import { ChampLieu, JoursRapides } from "@/components/live/ChampsProgrammation";
 
 export const metadata = { title: "Programmer une session" };
 
-type Props = { searchParams: Promise<{ id?: string; type?: string }> };
+type Props = { searchParams: Promise<{ id?: string; type?: string; cours?: string }> };
 type Membre = { id: string; prenom: string | null; nom: string | null; pseudo: string; role: string; filiere: string | null };
 
 /* =============================================
@@ -29,6 +29,11 @@ export default async function ProgrammerPage({ searchParams }: Props) {
     p.id ? supabase.from("sessions_live").select("*").eq("id", p.id).maybeSingle() : Promise.resolve({ data: null }),
     p.id ? supabase.from("session_participants").select("profil_id, role").eq("session_id", p.id) : Promise.resolve({ data: [] }),
   ]);
+  // Direct d'un cours du Campus : titre, filière et matière déjà remplis
+  const coursId = p.cours ?? (session.data?.cours_id as string | null | undefined) ?? null;
+  const { data: coursLie } = coursId
+    ? await supabase.from("cours").select("id, titre, filiere_id, matiere_id").eq("id", coursId).maybeSingle()
+    : { data: null };
   const s = session.data;
   if (p.id && !s) redirect("/classe");
   const membres = (annuaire ?? []) as Membre[];
@@ -45,9 +50,11 @@ export default async function ProgrammerPage({ searchParams }: Props) {
       <main className="cv-main cv-narrow">
         <ActionForm action={programmerSession} submitLabel={s ? "Enregistrer les modifications" : "Créer le lien et prévenir les participants"} className="g-card g-form" submitClassName="btn-hero-red">
           {s && <input type="hidden" name="id" value={s.id} />}
+          {coursLie && <input type="hidden" name="cours_id" value={coursLie.id} />}
+          {coursLie && <p className="cp-lie">Cours en direct du Campus : <strong>{coursLie.titre}</strong>. Les étudiants le retrouveront dans l&#39;espace du cours.</p>}
           <h2 className="form-section-title">La session</h2>
           <div className="form-grid">
-            <label className="field field-full"><span>Titre <em>*</em></span><input name="titre" required minLength={2} maxLength={160} defaultValue={s?.titre ?? ""} placeholder="Ex. : Réunion pédagogique de rentrée" /></label>
+            <label className="field field-full"><span>Titre <em>*</em></span><input name="titre" required minLength={2} maxLength={160} defaultValue={s?.titre ?? (coursLie ? `${coursLie.titre} — cours en direct` : "")} placeholder="Ex. : Réunion pédagogique de rentrée" /></label>
             <label className="field field-full"><span>Thème</span><input name="theme" maxLength={200} defaultValue={s?.theme ?? ""} placeholder="Ex. : Bilan du trimestre et projets de stage" /></label>
             <ChampLieu defaut={s?.lieu} />
             <label className="field"><span>Type</span>
@@ -87,7 +94,7 @@ export default async function ProgrammerPage({ searchParams }: Props) {
           <h2 className="form-section-title">Qui peut rejoindre ?</h2>
           <div className="form-grid">
             <label className="field field-full"><span>Type de lien</span>
-              <select name="acces" defaultValue={s?.acces ?? (type === "reunion" ? "personnel" : type === "evenement" ? "public" : "filiere")}>
+              <select name="acces" defaultValue={s?.acces ?? (coursLie && !coursLie.filiere_id ? "apprenants" : type === "reunion" ? "personnel" : type === "evenement" ? "public" : "filiere")}>
                 <optgroup label="Lien public">
                   <option value="public">{ACCES_SESSION.public}</option>
                 </optgroup>
@@ -118,13 +125,13 @@ export default async function ProgrammerPage({ searchParams }: Props) {
               </div>
             </div>
             <label className="field"><span>Filière (cours)</span>
-              <select name="filiere_id" defaultValue={s?.filiere_id ?? ""}>
+              <select name="filiere_id" defaultValue={s?.filiere_id ?? coursLie?.filiere_id ?? ""}>
                 <option value="">—</option>
                 {(filieres ?? []).map((f) => <option key={f.id} value={f.id}>{f.nom}</option>)}
               </select>
             </label>
             <label className="field"><span>Matière</span>
-              <select name="matiere_id" defaultValue={s?.matiere_id ?? ""}>
+              <select name="matiere_id" defaultValue={s?.matiere_id ?? coursLie?.matiere_id ?? ""}>
                 <option value="">—</option>
                 {(filieres ?? []).map((f) => (
                   <optgroup key={f.id} label={f.nom}>

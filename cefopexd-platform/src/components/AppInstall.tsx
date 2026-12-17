@@ -45,7 +45,7 @@ function detecter(): Navigateur {
 export default function AppInstall() {
   const chemin = usePathname() ?? "/";
   const live = chemin.startsWith("/visio");
-  const nom = live ? "CeFoPExD Live" : "CeFoPExD";
+  const nom = live ? "CeFoPExD Visio" : "CeFoPExD";
   const icone = live ? "/live/cefolive-192.png" : "/icons/icon-192.png";
 
   const [invite, setInvite] = useState<BeforeInstallPromptEvent | null>(null);

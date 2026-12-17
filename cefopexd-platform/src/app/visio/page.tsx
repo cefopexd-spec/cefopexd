@@ -30,11 +30,11 @@ export default async function VisioAccueil() {
 
   return (
     <div className="lv-page">
-      {!actif && <p className="lv-alerte" role="status">CeFoPExD Live ouvre très bientôt : la vidéo est en cours d&#39;activation sur le serveur.</p>}
+      {!actif && <p className="lv-alerte" role="status">CeFoPExD Visio ouvre très bientôt : la vidéo est en cours d&#39;activation sur le serveur.</p>}
 
       <section className="lv-hero">
         <div className="lv-hero-texte">
-          <span className="lv-kicker"><Radio size={14} /> CeFoPExD Live</span>
+          <span className="lv-kicker"><Radio size={14} /> CeFoPExD Visio</span>
           <h1>{profil?.prenom ? `Bonjour ${profil.prenom},` : "La visioconférence"} <em>{profil?.prenom ? "prêt(e) pour le direct ?" : "du CeFoPExD"}</em></h1>
           <p>Réunions, cours en ligne, conférences, colloques et grands événements en direct : vidéo HD, partage d&#39;écran, discussion, mains levées et enregistrement, sur le site et dans l&#39;application.</p>
         </div>
@@ -80,14 +80,14 @@ export default async function VisioAccueil() {
         <section className="lv-invite">
           <LogoCefoLive taille={56} />
           <div>
-            <h2>Votre espace CeFoPExD Live</h2>
+            <h2>Votre espace CeFoPExD Visio</h2>
             <p>Connectez-vous avec votre compte CeFoPExD pour voir vos réunions, vos cours en direct et les replays.</p>
           </div>
           <Link href="/connexion?next=/visio" className="lv-btn-principal"><LogIn size={17} /> Se connecter</Link>
         </section>
       )}
 
-      <section className="lv-atouts" aria-label="Fonctions de CeFoPExD Live">
+      <section className="lv-atouts" aria-label="Fonctions de CeFoPExD Visio">
         <div><Video size={20} /><strong>Vidéo HD</strong><small>Jusqu&#39;à des centaines de participants</small></div>
         <div><MonitorUp size={20} /><strong>Partage d&#39;écran</strong><small>Présentations, logiciels, vidéos</small></div>
         <div><Users size={20} /><strong>Animation</strong><small>Mains levées, parole, salle d&#39;attente</small></div>
