@@ -3,6 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 import Accueil, { type Actu } from "@/components/accueil/Accueil";
 import ContentBlocks, { contexteBlocs } from "@/components/ContentBlocks";
 import { getSite } from "@/lib/site";
+import EncartONG from "@/components/EncartONG";
 import { SUPABASE_ANON_KEY, SUPABASE_URL } from "@/lib/supabase/config";
 
 /* Dernières publications publiques du secrétariat (rafraîchies toutes les 5 minutes) */
@@ -67,6 +68,7 @@ export default async function HomePage() {
   );
 
   return (
+    <>
     <Accueil
       accueil={accueil}
       filieres={site.filieres}
@@ -75,5 +77,7 @@ export default async function HomePage() {
       actualites={actualites}
       sectionsPerso={sectionsPerso}
     />
+    <section className="section ong-section"><div className="container"><EncartONG /></div></section>
+    </>
   );
 }

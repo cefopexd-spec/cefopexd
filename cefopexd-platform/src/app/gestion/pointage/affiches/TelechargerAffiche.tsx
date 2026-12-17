@@ -4,7 +4,10 @@ import { useState } from "react";
 import QRCode from "qrcode";
 import { ImageDown, Loader2 } from "lucide-react";
 
-type Props = { cat: "personnel" | "apprenant"; titre: string; sous: string; couleur: string; fonce: string; lien: string };
+type Props = {
+  cat: string; titre: string; sous: string; couleur: string; fonce: string; lien: string;
+  etapes: string[]; mention: string; pied: string; fichier: string; logoCentre?: boolean; libelle: string;
+};
 
 const image = (src: string) => new Promise<HTMLImageElement>((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ko; i.src = src; });
 
@@ -23,7 +26,7 @@ function texte(ctx: CanvasRenderingContext2D, t: string, x: number, y: number, l
 /* =============================================
    AFFICHE EN IMAGE JPEG (A4, 300 dpi) : à envoyer à l'imprimeur ou à imprimer en grand
    ============================================= */
-export default function TelechargerAffiche({ cat, titre, sous, couleur, fonce, lien }: Props) {
+export default function TelechargerAffiche({ titre, sous, couleur, fonce, lien, etapes, mention, pied, fichier, logoCentre, libelle }: Props) {
   const [charge, setCharge] = useState(false);
 
   const fabriquer = async () => {
@@ -54,22 +57,29 @@ export default function TelechargerAffiche({ cat, titre, sous, couleur, fonce, l
       const qr = document.createElement("canvas");
       await QRCode.toCanvas(qr, lien, { width: 1500, margin: 0, errorCorrectionLevel: "H", color: { dark: fonce, light: "#FFFFFF" } });
       ctx.drawImage(qr, (L - 1500) / 2, 1110, 1500, 1500);
+      if (logoCentre) {
+        // Logo au centre du QR (la correction d'erreur « H » le permet)
+        const cw = 420, cx = (L - cw) / 2, cy = 1110 + (1500 - cw) / 2;
+        ctx.fillStyle = "#FFFFFF"; ctx.fillRect(cx - 24, cy - 24, cw + 48, cw + 48);
+        const r = Math.min(cw / logo.width, cw / logo.height);
+        ctx.drawImage(logo, cx + (cw - logo.width * r) / 2, cy + (cw - logo.height * r) / 2, logo.width * r, logo.height * r);
+      }
       // Étapes
       ctx.fillStyle = "#10153A"; ctx.font = "700 66px Arial, sans-serif";
       let y = 2780;
-      for (const e of ["1. Ouvrez l'appareil photo de votre téléphone", "2. Scannez ce QR code à l'arrivée et au départ", "3. Votre pointage est enregistré (nom, date, heure)"]) {
+      for (const e of etapes) {
         ctx.fillText(e, L / 2, y, L - 360); y += 100;
       }
       ctx.fillStyle = couleur; ctx.font = "900 72px Arial, sans-serif";
-      ctx.fillText(cat === "personnel" ? "RÉSERVÉ AU PERSONNEL DU CENTRE" : "RÉSERVÉ AUX APPRENANTS INSCRITS", L / 2, 3200, L - 360);
+      ctx.fillText(mention.toUpperCase(), L / 2, 3200, L - 360);
       ctx.fillStyle = "#6B7194"; ctx.font = "500 48px Arial, sans-serif";
-      ctx.fillText("www.cefopexd.com · Compte CeFoPExD validé nécessaire", L / 2, 3320, L - 360);
+      ctx.fillText(pied, L / 2, 3320, L - 360);
 
       const blob = await new Promise<Blob | null>((ok) => c.toBlob(ok, "image/jpeg", 0.95));
       if (!blob) return;
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = `Affiche-pointage-${cat === "personnel" ? "personnel" : "apprenants"}-CeFoPExD.jpg`;
+      a.download = fichier;
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 4000);
     } finally {
@@ -79,7 +89,7 @@ export default function TelechargerAffiche({ cat, titre, sous, couleur, fonce, l
 
   return (
     <button type="button" className="btn-hero-ghost btn-sm" onClick={fabriquer} disabled={charge}>
-      {charge ? <Loader2 size={15} className="spin" /> : <ImageDown size={15} />} JPEG {cat === "personnel" ? "personnel" : "apprenants"}
+      {charge ? <Loader2 size={15} className="spin" /> : <ImageDown size={15} />} JPEG {libelle}
     </button>
   );
 }

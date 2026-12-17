@@ -8,6 +8,7 @@ import SocialIcons from "@/components/SocialIcons";
 import { CEFOCHAT } from "@/lib/marques";
 import ChatWidget from "@/components/ChatWidget";
 import type { SiteConfig } from "@/lib/site/types";
+import EncartONG from "@/components/EncartONG";
 import { nonOptimise } from "@/lib/site/images";
 
 export type PiedData = {
@@ -90,6 +91,9 @@ export default function Footer({ site }: { site: PiedData }) {
 
         {pied.slogan && <div className="footer-slogan">{pied.slogan}</div>}
 
+        <div className="footer-ong">
+          <EncartONG variante="compact" />
+        </div>
         <div className="footer-bottom">
           <span>{pied.copyright.replace("{annee}", annee)}</span>
           <div>

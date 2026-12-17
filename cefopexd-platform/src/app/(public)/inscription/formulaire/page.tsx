@@ -10,6 +10,7 @@ import { alerteNouvelleInscription } from "../actions";
 import FileUpload from "@/components/forms/FileUpload";
 import { CATEGORIES_DOCUMENT, DOCUMENTS_INSCRIPTION } from "@/lib/roles";
 import SupabaseForm, { Field, SelectField, TextAreaField } from "@/components/forms/SupabaseForm";
+import EncartONG from "@/components/EncartONG";
 import { getSite } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -155,6 +156,7 @@ export default async function PreInscriptionPage() {
           </div>
 
           <aside className="form-aside">
+            <EncartONG variante="compact" />
             <h2 className="block-title">{F.asideTitre}</h2>
             <ol className="steps">
               {F.etapes.map(({ titre: t, desc: d }, i) => (

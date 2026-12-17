@@ -11,10 +11,20 @@ import TelechargerAffiche from "./TelechargerAffiche";
 export const metadata: Metadata = { title: "Affiches de pointage" };
 
 const SITE = "https://www.cefopexd.com";
+const ETAPES_POINTAGE = ["1. Ouvrez l'appareil photo de votre téléphone", "2. Scannez ce QR code à l'arrivée et au départ", "3. Votre pointage est enregistré (nom, date, heure)"];
 const AFFICHES = [
-  { cat: "personnel" as const, titre: "POINTAGE DU PERSONNEL", sous: "Direction · Administration · Professeurs · Agents", couleur: "#0B22D6", fonce: "#050B47" },
-  { cat: "apprenant" as const, titre: "POINTAGE DES APPRENANTS", sous: "Élèves · Étudiants · Stagiaires", couleur: "#D01B00", fonce: "#6E0B10" },
+  { cat: "personnel" as const, titre: "POINTAGE DU PERSONNEL", sous: "Direction · Administration · Professeurs · Agents", couleur: "#0B22D6", fonce: "#050B47",
+    etapes: ETAPES_POINTAGE, mention: "Réservé au personnel du centre", libelle: "personnel", fichier: "Affiche-pointage-personnel-CeFoPExD.jpg" },
+  { cat: "apprenant" as const, titre: "POINTAGE DES APPRENANTS", sous: "Élèves · Étudiants · Stagiaires", couleur: "#D01B00", fonce: "#6E0B10",
+    etapes: ETAPES_POINTAGE, mention: "Réservé aux apprenants inscrits", libelle: "apprenants", fichier: "Affiche-pointage-apprenants-CeFoPExD.jpg" },
 ];
+/* Grande affiche publique : on scanne et on arrive sur le site */
+const AFFICHE_SITE = {
+  cat: "site", titre: "SCANNEZ, REJOIGNEZ-NOUS", sous: "Formations · Inscriptions · CeFoPExD TV · Live · Chat", couleur: "#138800", fonce: "#050B47",
+  etapes: ["1. Ouvrez l'appareil photo de votre téléphone", "2. Visez ce QR code", "3. Vous arrivez directement sur www.cefopexd.com"],
+  mention: "Ouvert à tous : visiteurs, parents, candidats", libelle: "site web", fichier: "Affiche-QR-site-CeFoPExD.jpg",
+  pied: "www.cefopexd.com · Lomé, Togo", logoCentre: true, lien: SITE,
+};
 
 /* =============================================
    AFFICHES DE POINTAGE À IMPRIMER ET À COLLER DANS LE CENTRE
@@ -35,8 +45,10 @@ export default async function AffichesPage() {
   const affiches = await Promise.all(AFFICHES.map(async (x) => {
     const lien = jetons[x.cat] ? `${SITE}/pointage/scan?c=${encodeURIComponent(jetons[x.cat]!)}` : "";
     const svg = lien ? await QRCode.toString(lien, { type: "svg", margin: 0, errorCorrectionLevel: "H", color: { dark: x.fonce, light: "#FFFFFF" } }) : "";
-    return { ...x, lien, svg };
+    return { ...x, lien, svg, pied: `www.cefopexd.com · Compte CeFoPExD validé nécessaire`, logoCentre: false };
   }));
+  const site = { ...AFFICHE_SITE, svg: await QRCode.toString(SITE, { type: "svg", margin: 0, errorCorrectionLevel: "H", color: { dark: AFFICHE_SITE.fonce, light: "#FFFFFF" } }) };
+  const toutes = [...affiches, site];
 
   return (
     <>
@@ -55,8 +67,8 @@ export default async function AffichesPage() {
       )}
 
       <div className="g-actions no-print">
-        <PrintButton label="Imprimer les 2 affiches / Enregistrer en PDF" />
-        {affiches.map((x) => x.lien && <TelechargerAffiche key={x.cat} {...x} />)}
+        <PrintButton label="Imprimer les 3 affiches / Enregistrer en PDF" />
+        {toutes.map((x) => x.lien && <TelechargerAffiche key={x.cat} {...x} />)}
         {gestion && (
           <ActionForm action={renouvelerAffiches} submitLabel="Renouveler les affiches (les anciennes ne marcheront plus)" className="g-inline-action" submitClassName="btn-hero-ghost btn-sm g-danger">
             <span className="field-hint"><RefreshCw size={13} /> Version actuelle : {reglages?.version_affiche ?? 1}</span>
@@ -65,7 +77,7 @@ export default async function AffichesPage() {
       </div>
 
       <div className="pt-affiches">
-        {affiches.map((x) => (
+        {toutes.map((x) => (
           <article key={x.cat} className="pt-affiche" style={{ ["--aff" as string]: x.couleur, ["--aff-fonce" as string]: x.fonce }}>
             <header>
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -76,15 +88,17 @@ export default async function AffichesPage() {
               <h2>{x.titre}</h2>
               <p>{x.sous}</p>
             </div>
-            <div className="pt-affiche-qr" dangerouslySetInnerHTML={{ __html: x.svg }} />
+            <div className="pt-affiche-qr">
+              <div dangerouslySetInnerHTML={{ __html: x.svg }} />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              {x.logoCentre && <img src="/logo-cefopexd.png" alt="" className="pt-affiche-qr-logo" />}
+            </div>
             <ol className="pt-affiche-etapes">
-              <li><b>1</b> Ouvrez l&#39;appareil photo de votre téléphone (ou « Pointer » dans l&#39;application CeFoPExD).</li>
-              <li><b>2</b> Scannez ce QR code à votre <u>arrivée</u> et à votre <u>départ</u>.</li>
-              <li><b>3</b> Votre pointage est enregistré avec votre nom, la date et l&#39;heure.</li>
+              {x.etapes.map((e, i) => <li key={i}><b>{i + 1}</b> {e.replace(/^\d+\.\s*/, "")}</li>)}
             </ol>
             <footer>
-              <strong>{x.cat === "personnel" ? "Réservé au personnel du centre" : "Réservé aux apprenants inscrits"}</strong>
-              <span>www.cefopexd.com · Un compte CeFoPExD validé est nécessaire · Affiche n° {reglages?.version_affiche ?? 1}</span>
+              <strong>{x.mention}</strong>
+              <span>{x.cat === "site" ? x.pied : <>www.cefopexd.com · Un compte CeFoPExD validé est nécessaire · Affiche n° {reglages?.version_affiche ?? 1}</>}</span>
             </footer>
           </article>
         ))}

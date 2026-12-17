@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import PageHeader from "@/components/PageHeader";
 import ContentBlocks, { contexteBlocs } from "@/components/ContentBlocks";
 import { sectionCards } from "@/lib/site-content";
+import EncartONG from "@/components/EncartONG";
 import { getSite, getSitePublie, sectionsDuSite } from "@/lib/site";
 
 /* =============================================
@@ -41,6 +42,7 @@ export default async function SectionPage({ params }: Props) {
       <section className="section">
         <div className="container">
           <ContentBlocks blocks={cards.length ? [{ type: "cards", items: cards }, ...data.blocks] : data.blocks} ctx={contexteBlocs(site)} />
+          {section === "a-propos" && <div className="ong-marge"><EncartONG /></div>}
         </div>
       </section>
     </>

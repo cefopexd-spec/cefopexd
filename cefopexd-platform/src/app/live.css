@@ -604,7 +604,9 @@
 .pt-affiche-bandeau h2 { margin: 0; font-size: 6.2cqw; font-weight: 900; letter-spacing: 0.02em; color: #fff; }
 .pt-affiche-bandeau p { margin: 1cqw 0 0; font-size: 2.9cqw; }
 .pt-affiche-qr { width: 60%; aspect-ratio: 1; }
-.pt-affiche-qr svg { width: 100%; height: 100%; display: block; }
+.pt-affiche-qr { position: relative; }
+.pt-affiche-qr > div, .pt-affiche-qr svg { width: 100%; height: 100%; display: block; }
+.pt-affiche-qr-logo { position: absolute; left: 50%; top: 50%; width: 28%; height: 28%; object-fit: contain; transform: translate(-50%, -50%); background: #fff; padding: 2%; }
 .pt-affiche-etapes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1.4cqw; text-align: left; width: 100%; font-size: 2.9cqw; }
 .pt-affiche-etapes li { display: flex; gap: 2cqw; align-items: flex-start; }
 .pt-affiche-etapes b { flex-shrink: 0; width: 5cqw; height: 5cqw; border-radius: 50%; background: var(--aff); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 2.8cqw; }
@@ -906,3 +908,63 @@
   .tv-filtres button { flex-shrink: 0; }
   .tv-proposer { margin-left: 0; align-self: flex-start; }
 }
+
+/* =============================================
+   REGISTRE DES INSCRITS ET DOSSIERS
+   ============================================= */
+.rg-categories { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.rg-categories a { display: inline-flex; align-items: center; gap: 7px; padding: 7px 12px; border-radius: 999px; border: 1px solid var(--border); background: #fff; color: #2E3550; text-decoration: none; font-size: 0.83rem; font-weight: 600; }
+.rg-categories a span { min-width: 22px; padding: 1px 7px; border-radius: 999px; background: #EEF1FF; color: var(--btn-blue); font-size: 0.74rem; text-align: center; }
+.rg-categories a.is-active { background: var(--btn-blue); border-color: var(--btn-blue); color: #fff; }
+.rg-categories a.is-active span { background: rgba(255, 255, 255, 0.2); color: #fff; }
+.rg-zone { display: flex; flex-direction: column; gap: 12px; }
+.rg-outils { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.rg-recherche { flex: 1; min-width: 240px; display: flex; align-items: center; gap: 8px; padding: 9px 12px; border-radius: 12px; border: 1px solid #D9DEF5; background: #fff; color: var(--muted); }
+.rg-recherche input { flex: 1; border: none; outline: none; font: inherit; font-size: 0.9rem; background: transparent; }
+.rg-compte { font-size: 0.82rem; color: var(--muted); font-weight: 600; }
+.rg-exports { display: flex; flex-wrap: wrap; gap: 6px; }
+.rg-reglages { display: flex; flex-direction: column; gap: 12px; }
+.rg-reglages-grille { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+.rg-colonnes { display: flex; flex-wrap: wrap; gap: 8px 16px; border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; }
+.rg-colonnes legend { padding: 0 6px; font-weight: 700; font-size: 0.85rem; }
+.rg-table-carte { padding: 0; overflow: hidden; }
+.rg-table-defile { overflow-x: auto; max-height: 70vh; }
+.rg-table { min-width: 980px; font-size: 0.84rem; }
+.rg-table thead th { position: sticky; top: 0; background: #F4F6FC; z-index: 1; white-space: nowrap; }
+.rg-table thead th button { border: none; background: none; font: inherit; font-weight: 700; color: #050B47; cursor: pointer; padding: 0; }
+.rg-table td { vertical-align: top; }
+.rg-statut.is-validé { color: var(--green-text); font-weight: 600; }
+.rg-statut.is-en-attente { color: #A86A00; font-weight: 600; }
+.rg-statut.is-refusé { color: var(--accent-text); font-weight: 600; }
+.rg-docs { display: inline-block; min-width: 24px; padding: 2px 7px; border-radius: 999px; background: #EEF1FF; color: var(--btn-blue); font-weight: 700; text-align: center; }
+.rg-actions { white-space: nowrap; }
+.rg-dossier-tete { display: grid; grid-template-columns: 110px minmax(0, 1fr) auto; gap: 18px; align-items: center; }
+.rg-photo { width: 110px; height: 110px; border-radius: 16px; object-fit: cover; background: #EEF1FF; color: var(--btn-blue); display: grid; place-items: center; }
+.rg-dossier-tete h1 { margin: 0 0 4px; font-family: var(--font-display); color: #050B47; font-size: 1.5rem; }
+.rg-dossier-tete p { margin: 0 0 6px; color: var(--muted); }
+.rg-contacts { display: flex; flex-wrap: wrap; gap: 14px; }
+.rg-contacts a { display: inline-flex; align-items: center; gap: 5px; color: var(--btn-blue); text-decoration: none; }
+.rg-dossier-actions { display: flex; flex-direction: column; gap: 8px; align-items: stretch; }
+.pt-fiche-infos li.rg-large { grid-column: 1 / -1; }
+@media (max-width: 760px) { .rg-dossier-tete { grid-template-columns: 80px minmax(0, 1fr); } .rg-photo { width: 80px; height: 80px; } .rg-dossier-actions { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; } }
+@media print { .rg-dossier-tete { grid-template-columns: 90px 1fr; } .g-card { break-inside: avoid; box-shadow: none; } }
+
+/* ===== ONG KTGW Togo ===== */
+.ong-section{padding-top:0}
+.ong-marge{margin-top:2.2rem}
+.ong-carte{position:relative;display:flex;align-items:center;gap:1.2rem;padding:1.4rem 1.6rem;border-radius:16px;background:#fff;border:1px solid #E3E7F5;box-shadow:0 10px 30px rgba(5,11,71,.07);overflow:hidden}
+.ong-carte::before{content:"";position:absolute;inset:0 0 auto 0;height:4px;background:linear-gradient(90deg,#22C003 0 25%,#F82303 25% 50%,#0A1FE8 50% 75%,#FDA603 75%)}
+.ong-ico{flex:none;display:grid;place-items:center;width:56px;height:56px;border-radius:14px;background:#EEF1FF;color:#0B22D6}
+.ong-texte{flex:1;min-width:0}
+.ong-kicker{font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#138800}
+.ong-texte h2{margin:.15rem 0 .35rem;font-size:1.15rem;color:#050B47}
+.ong-texte p{margin:0;color:#4A5275;font-size:.92rem;line-height:1.5}
+.ong-btn{flex:none;display:inline-flex;align-items:center;gap:.4rem;white-space:nowrap}
+@media (max-width:760px){.ong-carte{flex-direction:column;align-items:flex-start}.ong-btn{width:100%;justify-content:center}}
+.ong-compact{display:flex;align-items:center;gap:.55rem;padding:.65rem .9rem;border-radius:12px;background:#EEF1FF;color:#050B47;text-decoration:none;font-size:.86rem;line-height:1.35;margin-bottom:1rem;border:1px solid #D6DCFA}
+.ong-compact svg{flex:none;color:#0B22D6}
+.ong-compact em{font-style:normal;font-weight:700;color:#0B22D6;margin-left:.25rem}
+.ong-compact:hover{background:#E1E6FF}
+.footer-ong{display:flex;justify-content:center;margin:1.2rem 0 .4rem}
+.footer-ong .ong-compact{margin:0;background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18);color:#fff}
+.footer-ong .ong-compact svg,.footer-ong .ong-compact em{color:#FDA603}
