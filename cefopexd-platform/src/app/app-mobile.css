@@ -93,7 +93,7 @@
    une seule barre : logo · cloche · compte · menu
    ============================================= */
 @media (max-width: 1023px) {
-  :root { --header-h: calc(62px + env(safe-area-inset-top, 0px)); }
+  :root { --header-h: calc(132px + env(safe-area-inset-top, 0px)); } /* barre + plateformes */
   .site-header { padding-top: env(safe-area-inset-top, 0px); }
   .site-header .header-nav-row { display: none; }
   .header-row { height: 62px; gap: 8px; }

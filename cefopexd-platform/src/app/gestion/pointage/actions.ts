@@ -138,3 +138,49 @@ export async function renouvelerAffiches(_: Etat): Promise<Etat> {
     return { ok: "Nouvelles affiches générées : imprimez-les et remplacez les anciennes, qui ne fonctionnent plus." };
   } catch (e) { return echec(e); }
 }
+
+/* =============================================
+   RESPONSABLE DES RESSOURCES HUMAINES (désigné par le DG)
+   Il valide les permissions du personnel et des professeurs ; il reçoit l'accès
+   à la rubrique « Permissions & retards ». Sans désignation : le RAF (administration).
+   ============================================= */
+export async function designerRH(_: Etat, fd: FormData): Promise<Etat> {
+  try {
+    const { supabase } = await assertGestion("pointage", ["dg"]);
+    const id = t(fd, "responsable_rh") || null;
+    if (id) {
+      const { data: p } = await supabase.from("profils").select("id, role, sections").eq("id", id).eq("statut", "valide").maybeSingle();
+      if (!p) return { erreur: "Membre introuvable ou compte non validé." };
+      // Accès à la rubrique des permissions s'il a des rubriques personnalisées
+      const sections = p.sections as string[] | null;
+      if (sections && !sections.includes("demandes")) {
+        const { error: e } = await supabase.from("profils").update({ sections: [...sections, "demandes"] }).eq("id", id);
+        if (e) return { erreur: e.message };
+      }
+      if (!sections) {
+        const { sectionsAutorisees } = await import("@/lib/roles");
+        const base = sectionsAutorisees(p.role as string, null) as string[];
+        if (!base.includes("demandes")) {
+          const { error: e } = await supabase.from("profils").update({ sections: [...base, "demandes"] }).eq("id", id);
+          if (e) return { erreur: e.message };
+        }
+      }
+    }
+    const { error } = await supabase.from("pointage_reglages").update({ responsable_rh: id, updated_at: new Date().toISOString() }).eq("id", 1);
+    if (error) return { erreur: error.message };
+    revalidatePath("/gestion/pointage/reglages");
+    revalidatePath("/gestion/demandes");
+    return { ok: id ? "Responsable des ressources humaines enregistré : il valide désormais les permissions du personnel." : "Aucun responsable désigné : l'administration (RAF) valide les permissions du personnel." };
+  } catch (e) { return echec(e); }
+}
+
+/* Rapport du jour enregistré à la demande (le soir, il est fait automatiquement à 21 h) */
+export async function genererRapportJour(_: Etat, fd: FormData): Promise<Etat> {
+  try {
+    const { supabase } = await assertGestion("pointage");
+    const { error } = await supabase.rpc("generer_rapport_pointage", { p_jour: t(fd, "jour") || null, p_notifier: false });
+    if (error) return { erreur: error.message };
+    revalidatePath("/gestion/pointage/journal");
+    return { ok: "Rapport enregistré." };
+  } catch (e) { return echec(e); }
+}

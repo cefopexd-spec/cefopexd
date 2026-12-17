@@ -69,12 +69,21 @@ export default async function AffichesPage() {
       <div className="g-actions no-print">
         <PrintButton label="Imprimer les 3 affiches / Enregistrer en PDF" />
         {toutes.map((x) => x.lien && <TelechargerAffiche key={x.cat} {...x} />)}
-        {gestion && (
-          <ActionForm action={renouvelerAffiches} submitLabel="Renouveler les affiches (les anciennes ne marcheront plus)" className="g-inline-action" submitClassName="btn-hero-ghost btn-sm g-danger">
-            <span className="field-hint"><RefreshCw size={13} /> Version actuelle : {reglages?.version_affiche ?? 1}</span>
-          </ActionForm>
-        )}
       </div>
+
+      {gestion && (
+        <details className="g-card pt-securite no-print">
+          <summary><RefreshCw size={15} /> Une affiche a été volée ou photographiée ? (affiches n° {reglages?.version_affiche ?? 1})</summary>
+          <p>
+            À utiliser <b>seulement</b> si quelqu&#39;un a emporté ou pris en photo une affiche de pointage (pour pointer depuis chez lui).
+            Un nouveau QR code est alors créé : les deux affiches de pointage déjà collées ne marchent plus, il faut imprimer et recoller les nouvelles.
+            L&#39;affiche « Scannez, rejoignez-nous » (site web) n&#39;est pas concernée.
+          </p>
+          <ActionForm action={renouvelerAffiches} submitLabel="Renouveler les affiches de pointage" className="g-form" submitClassName="btn-hero-ghost btn-sm g-danger">
+            <label className="g-check"><input type="checkbox" required /> Je confirme : les affiches de pointage actuellement collées ne fonctionneront plus.</label>
+          </ActionForm>
+        </details>
+      )}
 
       <div className="pt-affiches">
         {toutes.map((x) => (

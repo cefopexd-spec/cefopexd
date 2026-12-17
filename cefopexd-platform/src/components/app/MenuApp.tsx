@@ -51,6 +51,8 @@ export default function MenuApp({ ouvert, fermer, liens, logo, nom, telephones, 
   const tel = telephones[0] ?? "";
 
   const raccourcis = [
+    // Pointage en premier : ouvre directement la caméra pour scanner le QR code
+    ...(valide && (personnel || compte?.role === "apprenant") ? [{ href: "/pointage?scan=1", label: "Pointer", Ico: QrCode, ton: "is-vert is-pointage" }] : []),
     { href: "/messagerie", label: "Chat", Ico: MessageCircle, ton: "is-bleu", badge: messages },
     { href: "/visio", label: "Live", Ico: Video, ton: "is-rouge" },
     { href: "/classe", label: "Campus", Ico: GraduationCap, ton: "is-vert" },
@@ -59,7 +61,6 @@ export default function MenuApp({ ouvert, fermer, liens, logo, nom, telephones, 
     { href: "/tv", label: "CeFoPExD TV", Ico: Tv, ton: "is-rouge" },
     { href: "/avis", label: "Avis", Ico: Star, ton: "is-orange" },
     ...(compte ? [{ href: "/mon-espace#notifications", label: "Notifications", Ico: Bell, ton: "is-vert", badge: notifications }] : []),
-    ...(valide && (personnel || compte?.role === "apprenant") ? [{ href: "/pointage", label: "Pointage", Ico: QrCode, ton: "is-vert" }] : []),
     ...(personnel ? [{ href: "/gestion", label: "Gestion", Ico: LayoutDashboard, ton: "is-nuit" }] : []),
   ];
 

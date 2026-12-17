@@ -5,9 +5,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import SocialIcons from "@/components/SocialIcons";
-import { Menu, X, ChevronDown, Search, LogIn, Phone, Mail, UserRound, Bell } from "lucide-react";
+import { Menu, X, ChevronDown, Search, LogIn, Phone, Mail, UserRound, Bell, ScanLine } from "lucide-react";
 import MenuApp from "@/components/app/MenuApp";
-import { useCompteApp } from "@/components/app/CompteApp";
+import { estPersonnelApp, useCompteApp } from "@/components/app/CompteApp";
 import { Icone } from "@/lib/site/icones";
 import { nonOptimise } from "@/lib/site/images";
 import type { SiteConfig } from "@/lib/site/types";
@@ -24,6 +24,14 @@ export type EnteteData = {
   reseaux: SiteConfig["reseaux"];
 };
 
+/* Plateformes du centre (ligne sous le menu, aux couleurs du logo) */
+const PLATEFORMES = [
+  { label: "CeFoPExD TV", court: "TV", sous: "La chaîne du centre", href: "/tv", icone: "monitor", ton: "rouge" },
+  { label: "CeFoPExD Live", court: "Live", sous: "Cours et réunions en direct", href: "/visio", icone: "video", ton: "orange" },
+  { label: "CeFoPExD Chat", court: "Chat", sous: "Messagerie du centre", href: "/messagerie", icone: "message-circle", ton: "vert" },
+  { label: "Logiciels", court: "Logiciels", sous: "Applications à télécharger", href: "/logiciels", icone: "download", ton: "bleu" },
+];
+
 /* =============================================
    COMPOSANT HEADER
    ============================================= */
@@ -35,21 +43,13 @@ export default function Header({ site }: { site: EnteteData }) {
       const enfants = (m.enfants ?? []).filter((c) => c.visible !== false);
       return { ...m, children: enfants.length ? enfants : undefined };
     });
-  // Plateformes du centre : toujours présentes dans le menu, même si le Studio ne les contient pas
-  const present = (href: string) => menuStudio.some((m) => m.href === href || m.children?.some((c) => c.href === href));
-  // Les plateformes du centre sont regroupées dans un seul menu déroulant (menu court et lisible sur tous les écrans)
-  const plateformes = [
-    { label: "CeFoPExD TV", href: "/tv", icone: "monitor" },
-    { label: "CeFoPExD Live", href: "/visio", icone: "video" },
-    { label: "CeFoPExD Chat", href: "/messagerie", icone: "message-circle" },
-    { label: "Logiciels", href: "/logiciels", icone: "download" },
-  ].filter((p) => !present(p.href));
-  const NAV_ITEMS = [
-    ...menuStudio,
-    ...(plateformes.length ? [{ label: "Plateformes", href: plateformes[0].href, icone: "layers", children: plateformes }] : []),
-  ] as typeof menuStudio;
-  // Bande mobile : les plateformes y sont affichées une par une
-  const STRIP_ITEMS = [...menuStudio, ...plateformes.map((p) => ({ ...p, children: undefined }))] as typeof menuStudio;
+  // Les 4 plateformes du centre ont leur propre ligne, sous le menu habituel (toujours visibles)
+  const estPlateforme = (href: string) => PLATEFORMES.some((p) => p.href === href);
+  const NAV_ITEMS = menuStudio
+    .filter((m) => !estPlateforme(m.href))
+    .map((m) => ({ ...m, children: m.children?.filter((c) => !estPlateforme(c.href)) }))
+    .map((m) => ({ ...m, children: m.children?.length ? m.children : undefined }));
+  const STRIP_ITEMS = NAV_ITEMS;
   const tel = site.telephones[0] ?? "";
   const [scrolled, setScrolled]         = useState(false);
   const [mobileOpen, setMobileOpen]     = useState(false);
@@ -57,6 +57,8 @@ export default function Header({ site }: { site: EnteteData }) {
   const [searchOpen, setSearchOpen]     = useState(false);
   const [searchQuery, setSearchQuery]   = useState("");
   const { compte, notifications } = useCompteApp();
+  // Apprenants et personnel validés : bouton « Pointer » toujours visible (ouvre directement la caméra)
+  const pointeur = !!compte && compte.statut === "valide" && (estPersonnelApp(compte) || compte.role === "apprenant");
   const pathname = usePathname();
   const dropdownRef = useRef<HTMLElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
@@ -189,6 +191,14 @@ export default function Header({ site }: { site: EnteteData }) {
                 </button>
               )}
 
+              {/* Pointage : scan direct du QR code */}
+              {pointeur && (
+                <Link href="/pointage?scan=1" className="header-icon-btn header-pointage" aria-label="Pointer (scanner le QR code)" title="Pointer">
+                  <ScanLine size={19} />
+                  <span className="header-pointage-texte">Pointer</span>
+                </Link>
+              )}
+
               {/* Notifications (téléphone) */}
               {compte && (
                 <Link href="/mon-espace#notifications" className="header-icon-btn show-mobile header-cloche" aria-label={notifications ? `${notifications} notification(s) non lue(s)` : "Notifications"}>
@@ -312,6 +322,21 @@ export default function Header({ site }: { site: EnteteData }) {
             </nav>
           </div>
         </div>
+
+        {/* ========== LIGNE DES PLATEFORMES (sous le menu, sur tous les écrans) ========== */}
+        <nav className="header-plateformes" aria-label="Plateformes CeFoPExD">
+          <div className="container header-container">
+            {PLATEFORMES.map((p) => (
+              <Link key={p.href} href={p.href} className={`plat-lien is-${p.ton} ${isActive(p.href) ? "is-active" : ""}`}>
+                <span className="plat-ico"><Icone nom={p.icone} size={18} /></span>
+                <span className="plat-texte">
+                  <strong><span className="plat-long">{p.label}</span><span className="plat-court">{p.court}</span></strong>
+                  <small>{p.sous}</small>
+                </span>
+              </Link>
+            ))}
+          </div>
+        </nav>
       </header>
 
       {/* ========== MENU DE L'APPLICATION (téléphone et tablette) ========== */}

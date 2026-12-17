@@ -271,7 +271,7 @@ h1, h2, h3, h4, h5, h6 {
    1) logo + contacts + actions
    2) menu horizontal (toujours visible, défilable sur mobile)
    ============================================= */
-:root { --header-h: 122px; }
+:root { --header-h: 185px; } /* logo + menu + plateformes */
 
 .site-header {
   position: fixed;
@@ -543,7 +543,7 @@ h1, h2, h3, h4, h5, h6 {
 }
 /* Tablette et mobile : bande défilante + burger pour les sous-menus */
 @media (max-width: 1023px) {
-  :root { --header-h: 114px; }
+  :root { --header-h: 178px; }
   .header-row { height: 64px; gap: 12px; }
   .main-nav { display: none; }
   .nav-strip { display: flex; }
@@ -3005,4 +3005,42 @@ a.g-stat:hover { border-color: #DCE2FB; box-shadow: var(--shadow-md); }
   .pt-borne-clock strong { font-size: 1.8rem; }
   .chat-empty-feats { grid-template-columns: minmax(0, 1fr); }
   .chat-media-wait { width: 200px; }
+}
+
+/* =============================================
+   LIGNE DES PLATEFORMES (sous le menu) : TV, Live, Chat, Logiciels
+   ============================================= */
+.header-plateformes { background: linear-gradient(180deg, #F7F8FE, #FFFFFF); border-bottom: 1px solid var(--border); }
+.header-plateformes .container { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; padding-top: 7px; padding-bottom: 7px; }
+.plat-lien {
+  --plat: #0B22D6; --plat-fond: #EEF1FF;
+  display: flex; align-items: center; gap: 10px; min-width: 0; padding: 6px 12px; border-radius: 14px;
+  text-decoration: none; color: var(--ink, #050B47); background: #FFFFFF; border: 1px solid #E3E7F5;
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+.plat-lien.is-rouge { --plat: #D01B00; --plat-fond: #FDECE8; }
+.plat-lien.is-orange { --plat: #C27C00; --plat-fond: #FFF4DB; }
+.plat-lien.is-vert { --plat: #138800; --plat-fond: #E8F7E4; }
+.plat-lien.is-bleu { --plat: #0B22D6; --plat-fond: #EEF1FF; }
+.plat-lien:hover { transform: translateY(-1px); border-color: var(--plat); box-shadow: 0 8px 20px rgba(5, 11, 71, .08); }
+.plat-lien.is-active { border-color: var(--plat); background: var(--plat-fond); }
+.plat-ico { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: var(--plat-fond); color: var(--plat); }
+.plat-lien.is-active .plat-ico { background: var(--plat); color: #FFFFFF; }
+.plat-texte { display: flex; flex-direction: column; min-width: 0; line-height: 1.15; }
+.plat-texte strong { font-family: var(--font-display); font-size: .9rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.plat-texte small { font-size: .72rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.plat-court { display: none; }
+@media (max-width: 1100px) {
+  .plat-texte small { display: none; }
+}
+/* Téléphone et tablette : 4 boutons côte à côte, icône au-dessus du nom */
+@media (max-width: 1023px) {
+  .header-plateformes .container { gap: 6px; padding: 6px 10px; }
+  .plat-lien { flex-direction: column; justify-content: center; gap: 3px; padding: 5px 4px; border-radius: 12px; }
+  .plat-ico { width: 28px; height: 28px; border-radius: 9px; }
+  .plat-ico svg { width: 16px; height: 16px; }
+  .plat-texte { align-items: center; }
+  .plat-texte strong { font-size: .74rem; }
+  .plat-long { display: none; }
+  .plat-court { display: inline; }
 }

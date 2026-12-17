@@ -458,13 +458,15 @@ export async function traiterRapport(_: Etat, fd: FormData): Promise<Etat> {
    ============================================= */
 export async function traiterDemande(_: Etat, fd: FormData): Promise<Etat> {
   try {
-    const { supabase } = await assertGestion("demandes", ["dg", "secretaire", "surveillant"]);
+    const { supabase } = await assertGestion("demandes");
     const statut = t(fd, "decision");
     if (!["approuvee", "refusee"].includes(statut)) return { erreur: "Choisissez accepter ou refuser." };
-    const { error } = await supabase.from("demandes").update({ statut, reponse: tn(fd, "reponse") }).eq("id", t(fd, "id"));
+    // La base vérifie la hiérarchie : seul le responsable du circuit (ou le DG) peut décider
+    const { data, error } = await supabase.from("demandes").update({ statut, reponse: tn(fd, "reponse") }).eq("id", t(fd, "id")).select("id");
     if (error) return { erreur: error.message };
+    if (!data?.length) return { erreur: "Cette demande doit être validée par son responsable (Directeur des études, ressources humaines ou Directeur Général)." };
     revalidatePath("/gestion/demandes");
-    return { ok: statut === "approuvee" ? "Demande acceptée : la famille est notifiée et la présence mise à jour." : "Demande refusée : la famille est notifiée." };
+    return { ok: statut === "approuvee" ? "Demande acceptée : le demandeur est notifié, le pointage et les présences sont mis à jour." : "Demande refusée : le demandeur est notifié." };
   } catch (e) { return echec(e); }
 }
 

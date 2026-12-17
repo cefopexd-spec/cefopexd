@@ -256,7 +256,7 @@ export default async function MonEspacePage({ searchParams }: Props) {
                 )}
                 <details className="g-details" open={(mesDemandes ?? []).length === 0}>
                   <summary>Nouvelle demande</summary>
-                  <ActionForm action={deposerDemande} submitLabel="Envoyer au secrétariat" className="g-form" submitClassName="btn-hero-primary btn-sm">
+                  <ActionForm action={deposerDemande} submitLabel="Envoyer la demande" className="g-form" submitClassName="btn-hero-primary btn-sm">
                     <div className="form-grid">
                       <label className="field"><span>Type de demande<em> *</em></span>
                         <select name="type" required defaultValue="">
@@ -278,6 +278,7 @@ export default async function MonEspacePage({ searchParams }: Props) {
                       <Field label="Date de fin (si plusieurs jours)" name="date_fin" type="date" />
                       <Field label="Heure (retard ou sortie)" name="heure" type="time" />
                       <TextAreaField label="Motif" name="motif" required rows={3} />
+                      <FileUpload label="Justificatif (certificat médical, convocation…)" categorie="justificatif" dossier="justificatifs" hint="Facultatif — PDF, Word ou photo, 10 Mo au plus." />
                     </div>
                   </ActionForm>
                 </details>
@@ -302,8 +303,9 @@ export default async function MonEspacePage({ searchParams }: Props) {
             </div>
 
             {/* Profil */}
-            <div className="g-card">
+            <div className="g-card" id="profil" style={{ scrollMarginTop: "calc(var(--header-h) + 12px)" }}>
               <div className="g-card-head"><h2>Mon profil</h2></div>
+              <p className="field-hint">Votre nom, votre prénom et votre titre apparaissent partout dans l&#39;espace de gestion, sur les validations, les rapports et les documents.</p>
               <ActionForm action={modifierProfil} submitLabel="Enregistrer" className="g-form" submitClassName="btn-hero-primary btn-sm">
                 <FileUpload label="Changer ma photo de profil / d'identité" categorie="photo" bucket="photos" hint="Facultatif — visage de face, fond clair." />
                 <div className="form-grid">
@@ -311,6 +313,7 @@ export default async function MonEspacePage({ searchParams }: Props) {
                   <Field label="Téléphone" name="telephone" type="tel" defaultValue={profil.telephone ?? ""} />
                   <Field label="Nom" name="nom" required defaultValue={profil.nom ?? ""} />
                   <Field label="Prénom(s)" name="prenom" required defaultValue={profil.prenom ?? ""} />
+                  <Field label="Titre affiché (fonction)" name="fonction" defaultValue={profil.fonction ?? ""} hint="Ex. : Directeur Général, Responsable des ressources humaines" />
                   <Field label="Date de naissance" name="date_naissance" type="date" defaultValue={profil.date_naissance ?? ""} />
                   <Field label="Lieu de naissance" name="lieu_naissance" defaultValue={profil.lieu_naissance ?? ""} />
                 </div>

@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { getSession, nomComplet, roleActif } from "@/lib/session";
 import { notifierParEmail } from "@/lib/email";
+import { lireFichiers, versDocuments } from "@/lib/fichiers";
 import type { EtatFormulaire } from "../mon-compte/actions";
 
 const texte = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
@@ -65,7 +66,7 @@ export async function deposerDemande(_: EtatFormulaire, fd: FormData): Promise<E
   if (!debut || !motif) return { erreur: "Indiquez la date et le motif." };
   const fin = texte(fd, "date_fin");
   if (fin && fin < debut) return { erreur: "La date de fin doit être après la date de début." };
-  const { error } = await supabase.from("demandes").insert({
+  const { data: demande, error } = await supabase.from("demandes").insert({
     demandeur_id: user.id,
     apprenant_id: texte(fd, "apprenant_id") || null,
     type,
@@ -73,9 +74,16 @@ export async function deposerDemande(_: EtatFormulaire, fd: FormData): Promise<E
     date_fin: fin || null,
     heure: texte(fd, "heure") || null,
     motif,
-  });
+  }).select("id, circuit").single();
   if (error) return { erreur: error.message };
+  // Justificatif joint (certificat, convocation…) : rangé avec la demande
+  const justificatifs = lireFichiers(fd.entries(), user.id).filter((f) => f.categorie === "justificatif");
+  if (justificatifs.length) {
+    const { error: errDoc } = await supabase.from("documents").insert(versDocuments(justificatifs, { demande_id: demande.id }));
+    if (errDoc) return { erreur: `Demande envoyée, mais le justificatif n'a pas pu être joint : ${errDoc.message}` };
+  }
   revalidatePath("/mon-espace");
   revalidatePath("/pointage");
-  return { ok: "Demande envoyée au secrétariat. Vous serez notifié(e) de la réponse." };
+  const valideur = demande.circuit === "pedagogique" ? "au Directeur des études" : demande.circuit === "rh" ? "au responsable des ressources humaines" : "au Directeur Général";
+  return { ok: `Demande envoyée ${valideur} pour validation. Vous serez notifié(e) de la réponse.` };
 }

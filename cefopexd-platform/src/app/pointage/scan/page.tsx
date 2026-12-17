@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { getSession } from "@/lib/session";
+import { getSession, roleActif } from "@/lib/session";
 import Pointer from "../Pointer";
+import { carteDuMembre } from "../carte";
 
 export const metadata = { title: "Pointer" };
 
@@ -16,10 +17,11 @@ export default async function ScanPage({ searchParams }: Props) {
   if (!user) redirect(`/connexion?next=${encodeURIComponent(`/pointage/scan?c=${c ?? ""}`)}`);
   if (!profil?.profil_complet) redirect(`/mon-compte/completer?next=/pointage`);
   const { data: reglages } = await supabase.from("pointage_reglages").select("geo_actif").eq("id", 1).maybeSingle();
+  const carte = await carteDuMembre(supabase, profil, roleActif(profil));
 
   return (
     <div className="pt-page pt-page-scan">
-      <Pointer jeton={c} geo={!!reglages?.geo_actif} />
+      <Pointer jeton={c} geo={!!reglages?.geo_actif} carte={carte} />
       <Link href="/pointage" className="g-link-btn">Voir mon historique de pointage</Link>
     </div>
   );

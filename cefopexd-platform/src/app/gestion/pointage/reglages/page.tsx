@@ -4,7 +4,7 @@ import ActionForm from "@/components/forms/ActionForm";
 import { requireGestion } from "@/lib/session";
 import { ROLES_PERSONNEL, SERVICES_PERSONNEL, roleLabel, serviceParDefaut } from "@/lib/roles";
 import Onglets from "../Onglets";
-import { majHorairesFilieres, majReglagesPointage, majServices, renouvelerSecret } from "../actions";
+import { designerRH, majHorairesFilieres, majReglagesPointage, majServices, renouvelerSecret } from "../actions";
 
 export const metadata: Metadata = { title: "Réglages du pointage" };
 
@@ -103,6 +103,23 @@ export default async function ReglagesPointagePage() {
           </div>
         </ActionForm>
       </section>
+
+      {role === "dg" && (
+        <section className="g-card">
+          <div className="g-card-head"><h2>Validation des permissions (hiérarchie)</h2></div>
+          <p className="g-empty">Apprenants → Directeur des études · Personnel et professeurs → responsable des ressources humaines · Responsables (études, administration, RH) → Directeur Général. Vous pouvez toujours décider vous-même.</p>
+          <ActionForm action={designerRH} submitLabel="Enregistrer le responsable RH" className="g-form" submitClassName="btn-hero-primary btn-sm">
+            <label className="field"><span>Responsable des ressources humaines</span>
+              <select name="responsable_rh" defaultValue={r?.responsable_rh ?? ""}>
+                <option value="">— Administration (RAF) par défaut —</option>
+                {(personnel ?? []).filter((p) => !["dg", "fondateur"].includes(p.role)).map((p) => (
+                  <option key={p.id} value={p.id}>{[p.prenom, p.nom].filter(Boolean).join(" ") || "Sans nom"} — {roleLabel(p.role)}</option>
+                ))}
+              </select>
+            </label>
+          </ActionForm>
+        </section>
+      )}
 
       {role === "dg" && (
         <section className="g-card">

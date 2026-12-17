@@ -45,6 +45,7 @@ export default async function GestionLayout({ children }: { children: React.Reac
         <GestionNav liens={liens} />
         <div className="g-sidebar-foot">
           <Link href="/" target="_blank"><ExternalLink size={14} /> Voir le site public</Link>
+          <Link href="/mon-espace#profil">Modifier mon profil (nom, titre, photo)</Link>
           <Link href="/mon-espace">Mon espace personnel</Link>
         </div>
       </aside>
@@ -52,7 +53,7 @@ export default async function GestionLayout({ children }: { children: React.Reac
       <div className="g-main">
         <header className="g-topbar">
           <div>
-            <strong>{nomComplet(profil)}</strong>
+            <strong><Link href="/mon-espace#profil" className="g-topbar-nom" title="Modifier mon nom et mon profil">{nomComplet(profil)}</Link></strong>
             <span>{profil.fonction || roleLabel(profil.role)} · @{profil.pseudo}</span>
           </div>
           <form action="/gestion/recherche" className="g-topsearch" role="search">

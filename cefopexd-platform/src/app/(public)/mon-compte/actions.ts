@@ -82,6 +82,7 @@ export async function modifierProfil(_: EtatFormulaire, fd: FormData): Promise<E
       pseudo,
       nom: texte(fd, "nom"),
       prenom: texte(fd, "prenom"),
+      ...(fd.has("fonction") ? { fonction: texte(fd, "fonction").slice(0, 80) || null } : {}),
       telephone: texte(fd, "telephone") || null,
       lieu_naissance: texte(fd, "lieu_naissance"),
       date_naissance: texte(fd, "date_naissance") || null,

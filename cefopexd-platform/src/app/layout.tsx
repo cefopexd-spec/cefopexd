@@ -5,6 +5,7 @@ import "./studio.css";
 import "./app-mobile.css";
 import "./live.css";
 import AppInstall from "@/components/AppInstall";
+import SyncPointage from "@/components/pointage/SyncPointage";
 import VisiteTracker from "@/components/VisiteTracker";
 import AppelsEntrants from "@/components/AppelsEntrants";
 import { FournisseurCompteApp } from "@/components/app/CompteApp";
@@ -92,6 +93,7 @@ export default function RootLayout({
           {children}
           <BarreOnglets />
           <AppInstall />
+          <SyncPointage />
           <VisiteTracker />
           <AppelsEntrants />
         </FournisseurCompteApp>

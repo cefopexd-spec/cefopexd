@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { CalendarClock, Monitor, QrCode, Settings } from "lucide-react";
 import ActionForm from "@/components/forms/ActionForm";
+import FileUpload from "@/components/forms/FileUpload";
 import CodeQR from "@/components/qr/CodeQR";
 import { nomComplet, requireProfil, roleActif } from "@/lib/session";
 import { ROLES_PERSONNEL, STATUTS_POINTAGE, TYPES_DEMANDE, dateHeure } from "@/lib/roles";
 import { deposerDemande } from "../(public)/mon-espace/actions";
 import Pointer from "./Pointer";
+import { carteDuMembre } from "./carte";
 
 export const metadata = { title: "Mon pointage" };
 
@@ -16,7 +18,10 @@ const jourFr = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString("fr-
 /* =============================================
    MON POINTAGE — pointer, voir sa situation, demander une permission
    ============================================= */
-export default async function MonPointagePage() {
+type Props = { searchParams: Promise<{ scan?: string }> };
+
+export default async function MonPointagePage({ searchParams }: Props) {
+  const { scan } = await searchParams;
   const { supabase, user, profil } = await requireProfil("/pointage");
   const role = roleActif(profil);
   const estPersonnel = !!role && ROLES_PERSONNEL.includes(role);
@@ -43,6 +48,13 @@ export default async function MonPointagePage() {
     absences: lignes.filter((l) => l.statut === "absent").length,
   };
   const borne = !!role && ["dg", "admin", "secretaire", "surveillant"].includes(role);
+  const carte = categorie ? await carteDuMembre(supabase, profil, role) : null;
+  // Qui valide la demande ? (hiérarchie du centre)
+  const valideur = !estPersonnel
+    ? "le Directeur des études (responsable pédagogique)"
+    : role && ["pedagogique", "admin", "dg", "fondateur", "principal"].includes(role)
+      ? "le Directeur Général"
+      : "le responsable des ressources humaines";
 
   return (
     <div className="pt-page">
@@ -60,7 +72,7 @@ export default async function MonPointagePage() {
             <p>{categorie ? "Pointez à votre arrivée et à votre départ." : "Votre compte n'est rattaché ni au personnel ni à un dossier apprenant : adressez-vous au secrétariat."}</p>
           )}
         </div>
-        {categorie && <Pointer geo={!!reglages?.geo_actif} />}
+        {categorie && <Pointer geo={!!reglages?.geo_actif} carte={carte} autoScan={scan === "1"} />}
       </section>
 
       {(borne || estPersonnel) && (
@@ -108,7 +120,8 @@ export default async function MonPointagePage() {
       )}
 
       <section className="g-card">
-        <div className="g-card-head"><h2><CalendarClock size={18} /> Permission, absence, congé</h2></div>
+        <div className="g-card-head"><h2><CalendarClock size={18} /> Fiche de permission, absence, congé</h2></div>
+        <p className="pt-circuit">Votre demande, avec son justificatif, est validée par <strong>{valideur}</strong>. Une fois acceptée, la journée est comptée « en permission » dans le pointage, et le Directeur Général la retrouve dans son rapport du soir.</p>
         <ActionForm action={deposerDemande} submitLabel="Envoyer la demande" className="g-form" submitClassName="btn-hero-primary btn-sm">
           {apprenant && <input type="hidden" name="apprenant_id" value={apprenant.id} />}
           <div className="form-grid">
@@ -122,6 +135,7 @@ export default async function MonPointagePage() {
             <label className="field"><span>Au (facultatif)</span><input type="date" name="date_fin" /></label>
             <label className="field field-full"><span>Motif</span><textarea name="motif" required rows={3} placeholder="Expliquez la raison de votre demande" /></label>
           </div>
+          <FileUpload label="Justificatif (certificat, convocation, ordre de mission…)" categorie="justificatif" dossier="justificatifs" hint="PDF, Word ou photo du document — 10 Mo au plus. Facultatif pour un simple retard." />
         </ActionForm>
         {(demandes ?? []).length > 0 && (
           <ul className="g-notifs" style={{ marginTop: 14 }}>
