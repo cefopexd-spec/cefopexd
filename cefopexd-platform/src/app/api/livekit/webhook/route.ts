@@ -59,7 +59,7 @@ export async function POST(req: NextRequest) {
       const p = evt.participant;
       if (p && !p.identity.startsWith("EG_")) {
         await admin.from("session_presences").insert({
-          session_id: s.id, identite: p.identity, nom: p.name, profil_id: UUID.test(p.identity) ? p.identity : null,
+          session_id: s.id, identite: p.identity, nom: p.name, profil_id: UUID.test(p.identity.split(".")[0]) ? p.identity.split(".")[0] : null,
         });
       }
       break;

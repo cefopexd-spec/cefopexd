@@ -17,6 +17,14 @@ export function livekitConfig() {
   return { wss, https: wss.replace(/^ws/, "http"), cle, secret };
 }
 
+/* Un même compte peut être connecté sur plusieurs appareils (téléphone + ordinateur) :
+   identité LiveKit = <id du compte>.<appareil> ; le compte se retrouve avec compteDe() */
+export const identiteAppareil = (compte: string, appareil?: string | null) => {
+  const a = String(appareil ?? "").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 12);
+  return a.length >= 4 ? `${compte}.${a}` : `${compte}.${crypto.randomUUID().slice(0, 6)}`;
+};
+export const compteDe = (identite: string) => identite.split(".")[0];
+
 export const MESSAGE_LIVEKIT_MANQUANT =
   "CeFoPExD Live n'est pas encore activé sur le serveur : la visioconférence ouvrira très bientôt.";
 

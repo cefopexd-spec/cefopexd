@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { TrackSource } from "livekit-server-sdk";
 import { getSession } from "@/lib/session";
-import { MESSAGE_LIVEKIT_MANQUANT, SOURCES, salleService } from "@/lib/livekit";
+import { MESSAGE_LIVEKIT_MANQUANT, SOURCES, compteDe, salleService } from "@/lib/livekit";
 import { estRepetee, occurrence } from "@/lib/recurrence";
 
 export const dynamic = "force-dynamic";
@@ -44,7 +44,7 @@ export async function POST(req: NextRequest) {
   });
   // Participants « ordinaires » (ni animateurs, ni caméras, ni en salle d'attente)
   const ordinaire = (p: { identity: string; attributes: Record<string, string> }) =>
-    p.identity !== user.id && !["animateur", "camera"].includes(p.attributes.role) && p.attributes.attente !== "1";
+    compteDe(p.identity) !== user.id && !["animateur", "camera"].includes(p.attributes.role) && p.attributes.attente !== "1";
 
   // État partagé de la salle (lu par tous les participants)
   const majMeta = async (patch: Record<string, unknown>) => {
@@ -82,9 +82,10 @@ export async function POST(req: NextRequest) {
         break;
       case "exclure":
       case "refuser":
-        await salles.removeParticipant(s.salle, cible!.identity);
+        // Le compte est retiré de tous ses appareils
+        for (const p of participants.filter((x) => compteDe(x.identity) === compteDe(cible!.identity))) await salles.removeParticipant(s.salle, p.identity);
         if (action === "exclure") {
-          await supabase.from("sessions_live").update({ exclus: [...new Set([...(s.exclus as string[]), cible!.identity])] }).eq("id", s.id);
+          await supabase.from("sessions_live").update({ exclus: [...new Set([...(s.exclus as string[]), compteDe(cible!.identity)])] }).eq("id", s.id);
         }
         break;
       case "donner_parole":
@@ -115,8 +116,8 @@ export async function POST(req: NextRequest) {
         }
         break;
       case "promouvoir":
-        if (!UUID.test(cible!.identity)) return NextResponse.json({ erreur: "Un invité sans compte ne peut pas co-animer." }, { status: 400 });
-        await supabase.from("session_participants").upsert({ session_id: s.id, profil_id: cible!.identity, role: "coanimateur" });
+        if (!UUID.test(compteDe(cible!.identity))) return NextResponse.json({ erreur: "Un invité sans compte ne peut pas co-animer." }, { status: 400 });
+        await supabase.from("session_participants").upsert({ session_id: s.id, profil_id: compteDe(cible!.identity), role: "coanimateur" });
         await salles.updateParticipant(s.salle, cible!.identity, {
           attributes: { role: "animateur", parole: "1", main: "", attente: "0" }, permission: permission(true, true),
         });

@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getSession, nomComplet, roleActif } from "@/lib/session";
 import { urlsPhotos } from "@/lib/fichiers";
-import { MESSAGE_LIVEKIT_MANQUANT, creerJeton, livekitConfig } from "@/lib/livekit";
+import { MESSAGE_LIVEKIT_MANQUANT, creerJeton, identiteAppareil, livekitConfig } from "@/lib/livekit";
 import { occurrence } from "@/lib/recurrence";
 
 export const dynamic = "force-dynamic";
@@ -18,7 +18,7 @@ const erreur = (message: string, status: number, extra: Record<string, unknown> 
 export async function POST(req: NextRequest) {
   if (!livekitConfig()) return erreur(MESSAGE_LIVEKIT_MANQUANT, 503);
   const corps = (await req.json().catch(() => ({}))) as {
-    session?: string; appel?: string; nom?: string;
+    session?: string; appel?: string; nom?: string; appareil?: string;
     prenom?: string; nomFamille?: string; email?: string; telephone?: string; motDePasse?: string;
   };
   const { supabase, user, profil } = await getSession();
@@ -38,7 +38,7 @@ export async function POST(req: NextRequest) {
     if (!appel) return erreur("Appel introuvable.", 404);
     if (["termine", "manque", "refuse"].includes(appel.statut)) return erreur("Cet appel est terminé.", 410);
     const { jeton, url } = await creerJeton({
-      salle: appel.salle, identite: user!.id, nom: monNom, role: "participant",
+      salle: appel.salle, identite: identiteAppareil(user!.id, corps.appareil), nom: monNom, role: "participant",
       peutParler: true, peutPartagerEcran: true, chat: true, enAttente: false, photo, dureeH: 4,
     });
     return NextResponse.json({ jeton, url, type: appel.type });
@@ -72,7 +72,7 @@ export async function POST(req: NextRequest) {
   let identite: string;
   let nom: string;
   if (membre) {
-    identite = user!.id;
+    identite = identiteAppareil(user!.id, corps.appareil);
     nom = monNom;
   } else {
     // Invité sans compte : formulaire prénom, nom, e-mail ou téléphone
@@ -87,7 +87,7 @@ export async function POST(req: NextRequest) {
     identite = String(id);
     nom = `${prenom} ${famille}`;
   }
-  if ((s.exclus as string[]).includes(identite)) return erreur("L'animateur vous a retiré(e) de cette session.", 403);
+  if ((s.exclus as string[]).includes(identite.split(".")[0])) return erreur("L'animateur vous a retiré(e) de cette session.", 403);
 
   const role = animateur ? "animateur" : membre ? "participant" : "invite";
   const { jeton, url } = await creerJeton({

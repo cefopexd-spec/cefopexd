@@ -5,6 +5,17 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { LiveKitRoom, PreJoin, type LocalUserChoices } from "@livekit/components-react";
 import { AlertTriangle, Loader2, PhoneOff, RotateCcw } from "lucide-react";
+
+/* Identifiant de cet appareil : le même compte peut être connecté sur le téléphone et l'ordinateur à la fois */
+function appareil() {
+  try {
+    let a = localStorage.getItem("cefopexd.appareil");
+    if (!a) { a = crypto.randomUUID().replace(/-/g, "").slice(0, 8); localStorage.setItem("cefopexd.appareil", a); }
+    return a;
+  } catch {
+    return crypto.randomUUID().replace(/-/g, "").slice(0, 8);
+  }
+}
 import Scene from "./Scene";
 
 /* =============================================
@@ -51,7 +62,7 @@ export default function Salle({ infos, directement = false, onFin }: { infos: In
       const res = await fetch("/api/livekit/jeton", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(infos.mode === "appel" ? { appel: infos.id } : { session: infos.id, nom: c?.username, ...ident }),
+        body: JSON.stringify(infos.mode === "appel" ? { appel: infos.id, appareil: appareil() } : { session: infos.id, nom: c?.username, appareil: appareil(), ...ident }),
       });
       const r = (await res.json()) as Reponse;
       if (!res.ok && (r.nom || r.motDePasse) && formulaire) {

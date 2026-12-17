@@ -66,8 +66,9 @@ export default async function SessionPage({ params, searchParams }: Props) {
   for (const p of presences ?? []) {
     const fin = p.sortie ? new Date(p.sortie).getTime() : t;
     const m = Math.max(0, Math.round((fin - new Date(p.entree).getTime()) / 60000));
-    const x = parPersonne.get(p.identite);
-    parPersonne.set(p.identite, { nom: p.nom ?? "Participant", minutes: (x?.minutes ?? 0) + m, entree: x?.entree ?? p.entree });
+    const qui = String(p.identite).split(".")[0]; // même personne sur plusieurs appareils
+    const x = parPersonne.get(qui);
+    parPersonne.set(qui, { nom: p.nom ?? "Participant", minutes: (x?.minutes ?? 0) + m, entree: x?.entree ?? p.entree });
   }
 
   const statut = STATUTS_SESSION[s.statut];
