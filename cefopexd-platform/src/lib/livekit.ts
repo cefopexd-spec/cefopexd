@@ -121,7 +121,7 @@ export async function demarrerEnregistrement(salle: string, cle: string) {
   const egress = egressService();
   const r2 = r2Config();
   if (!egress) throw new Error(MESSAGE_LIVEKIT_MANQUANT);
-  if (!r2) throw new Error("L'enregistrement des sessions n'est pas encore activé sur le serveur.");
+  if (!r2) throw new Error("L'enregistrement sur le serveur n'est pas encore activé : utilisez « Plus → Enregistrer sur cet ordinateur ».");
   const sortie = new EncodedFileOutput({
     fileType: EncodedFileType.MP4,
     filepath: cle,

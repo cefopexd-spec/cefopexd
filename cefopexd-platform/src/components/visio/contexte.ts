@@ -43,6 +43,8 @@ export type CtxSalle = {
   envoyer: (p: Paquet, destinataires?: string[]) => Promise<boolean>;
   ecrirePrive: (p: Participant) => void;
   ouvrirMenu: (x: number, y: number, p: Participant) => void;
+  peutPresenter: boolean;
+  presenterFichier: (fichier: Blob, nom: string) => Promise<void>;
 };
 
 export const Contexte = createContext<CtxSalle | null>(null);

@@ -465,7 +465,7 @@
 .lv-docs-tete { display: flex; justify-content: space-between; align-items: center; font-size: 0.82rem; }
 .lv-docs-tete button { border: none; background: none; color: #A9B2DB; cursor: pointer; display: flex; }
 .lv-docs-liste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
-.lv-docs-liste li { display: grid; grid-template-columns: auto 1fr auto auto auto; align-items: center; gap: 8px; padding: 9px 10px; border-radius: 11px; background: rgba(255, 255, 255, 0.06); }
+.lv-docs-liste li { display: grid; grid-template-columns: auto 1fr auto auto auto auto; align-items: center; gap: 8px; padding: 9px 10px; border-radius: 11px; background: rgba(255, 255, 255, 0.06); }
 .lv-docs-liste li div { min-width: 0; display: flex; flex-direction: column; }
 .lv-docs-liste li span { font-size: 0.84rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lv-docs-liste li small { font-size: 0.7rem; color: #A9B2DB; }
@@ -1135,3 +1135,42 @@
 .vz-btn.lk-button { gap: 3px; padding: 6px 10px; font-size: 0.72rem; font-weight: 600; line-height: 1.2; }
 .vz-btn.lk-button span { font-size: inherit; }
 @media (max-width: 640px) { .vz-btn.lk-button { font-size: 0.66rem; } }
+.vz-rec.is-bouton { border: none; cursor: pointer; font: inherit; font-size: 0.76rem; font-weight: 700; }
+.vz-rec.is-bouton:hover { background: #B31700; }
+.lv-video-prete { position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%); z-index: 45; width: min(460px, calc(100vw - 24px)); display: flex; flex-direction: column; gap: 6px; padding: 16px; border-radius: 16px; background: #FFFFFF; color: #0F1535; border: 1px solid #E3E7F1; box-shadow: 0 20px 50px rgba(15, 21, 53, 0.18); }
+.lv-video-prete strong { display: flex; align-items: center; gap: 6px; color: #138800; }
+.lv-video-prete p { margin: 0; font-size: 0.8rem; color: #4A5175; overflow-wrap: anywhere; }
+.lv-video-prete .lv-video-aide { font-size: 0.74rem; color: #6B7194; }
+.lv-video-prete div { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+/* Présenter à tous */
+.lv-vignette-grand { position: absolute; top: 6px; right: 44px; z-index: 3; width: 32px; height: 32px; border-radius: 10px; border: none; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; background: rgba(255, 255, 255, 0.92); color: #0F1535; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2); }
+.lv-vignette-grand:hover { background: #FFFFFF; color: #0B22D6; }
+.lv-vignette:fullscreen { border-radius: 0; background: #000; }
+.lv-vignette:fullscreen .lk-participant-tile { height: 100%; border-radius: 0; }
+.lv-presente { position: fixed; left: 50%; bottom: 92px; transform: translateX(-50%); z-index: 44; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center;
+  max-width: calc(100vw - 24px); padding: 8px 10px 8px 14px; border-radius: 14px; background: #FFFFFF; color: #0F1535; border: 1px solid #E3E7F1; box-shadow: 0 14px 40px rgba(15, 21, 53, 0.16); font-size: 0.84rem; }
+.lv-presente-nom { max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lv-presente-pages { display: inline-flex; align-items: center; gap: 4px; }
+.lv-presente-pages button { width: 34px; height: 34px; border-radius: 9px; border: 1px solid #DDE1EC; background: #FFFFFF; color: #0F1535; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.lv-presente-pages button:disabled { opacity: 0.4; cursor: default; }
+.lv-presente-pages em { font-style: normal; font-weight: 700; font-variant-numeric: tabular-nums; min-width: 54px; text-align: center; }
+.lv-mini-btn.is-stop { background: #D01B00; border-color: #D01B00; color: #FFFFFF; }
+.lv-mini-btn.is-stop:hover { background: #B31700; color: #FFFFFF; }
+.lv-texte { width: min(560px, calc(100vw - 24px)); display: flex; flex-direction: column; gap: 10px; text-align: left; }
+.lv-texte strong { display: flex; align-items: center; gap: 6px; }
+.lv-texte textarea { width: 100%; padding: 12px; border-radius: 12px; border: 1px solid #CDD3E3; font: inherit; font-size: 16px; color: #0F1535; resize: vertical; }
+.lv-texte textarea:focus { outline: 2px solid #0B22D6; border-color: transparent; }
+.lv-texte > div { display: flex; justify-content: flex-end; gap: 8px; }
+.lv-menu-voile:has(.lv-texte) { background: rgba(15, 21, 53, 0.35); }
+/* Programmation : lieu et plusieurs jours */
+.lv-lieu { display: flex; flex-direction: column; gap: 6px; }
+.lv-lieu-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.lv-lieu-btn { display: inline-flex; align-items: center; gap: 5px; padding: 6px 10px; border-radius: 9px; border: 1px solid #D9DEF5; background: #F3F5FF; color: #0B22D6; font: inherit; font-size: 0.78rem; font-weight: 600; cursor: pointer; text-decoration: none; }
+.lv-lieu-btn:hover { background: #E6EAFF; }
+.lv-lieu-btn:disabled { opacity: 0.6; cursor: wait; }
+.lv-jours-rapides { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin: 6px 0; font-size: 0.82rem; color: #3A4166; }
+.lv-jours-rapides svg { color: #0B22D6; }
+.lv-jours-rapides button { padding: 5px 10px; border-radius: 999px; border: 1px solid #D9DEF5; background: #FFFFFF; color: #0B22D6; font: inherit; font-size: 0.78rem; font-weight: 600; cursor: pointer; }
+.lv-jours-rapides button:hover { background: #EEF1FF; }
+.lv-carte-lieu { color: inherit; text-decoration: underline; text-underline-offset: 2px; }

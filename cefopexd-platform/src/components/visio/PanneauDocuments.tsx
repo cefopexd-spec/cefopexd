@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Download, ExternalLink, FileText, FileVideo, Image as ImageIcon, Loader2, RefreshCw, Trash2, Upload } from "lucide-react";
+import { Download, ExternalLink, Presentation, FileText, FileVideo, Image as ImageIcon, Loader2, RefreshCw, Trash2, Upload } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { envoyerFichier } from "@/lib/envoi-fichier";
 import { lienFichierServeur } from "@/lib/lien-fichier";
@@ -55,6 +55,22 @@ export default function PanneauDocuments({ membre, version }: { membre: boolean;
     }
   };
 
+  // Présenter à tous : images et PDF de la session s'affichent en grand
+  const [ouverture, setOuverture] = useState<string | null>(null);
+  const presentable = (s: Support) => /^image\//.test(s.type_mime ?? "") || s.type_mime === "application/pdf" || /\.(pdf|png|jpe?g|webp|gif|txt)$/i.test(s.nom);
+  const presenter = async (s: Support) => {
+    setOuverture(s.id);
+    try {
+      const r = await fetch(lienFichierServeur(s.cle, s.stockage, s.nom));
+      if (!r.ok) throw new Error();
+      await c.presenterFichier(await r.blob(), s.nom);
+    } catch {
+      c.notifier("Ce document ne peut pas être ouvert ici : téléchargez-le, puis « Plus → Présenter une image ou un PDF ».");
+    } finally {
+      setOuverture(null);
+    }
+  };
+
   const retirer = async (s: Support) => {
     if (!window.confirm(`Retirer « ${s.nom} » ?`)) return;
     await createClient().from("session_supports").delete().eq("id", s.id);
@@ -90,6 +106,9 @@ export default function PanneauDocuments({ membre, version }: { membre: boolean;
               <li key={s.id}>
                 {icone(s.type_mime)}
                 <div><span>{s.nom}</span><small>{tailleLisible(s.taille)}</small></div>
+                {c.peutPresenter && presentable(s)
+                  ? <button type="button" onClick={() => presenter(s)} disabled={ouverture !== null} aria-label="Présenter à tous" title="Présenter à tous (en grand)">{ouverture === s.id ? <Loader2 size={15} className="spin" /> : <Presentation size={15} />}</button>
+                  : <span />}
                 <a href={lienFichierServeur(s.cle, s.stockage, s.nom)} target="_blank" rel="noreferrer" aria-label="Ouvrir"><ExternalLink size={15} /></a>
                 <a href={lienFichierServeur(s.cle, s.stockage, s.nom, true)} aria-label="Télécharger"><Download size={15} /></a>
                 {c.animateur && <button type="button" onClick={() => retirer(s)} aria-label="Retirer"><Trash2 size={15} /></button>}

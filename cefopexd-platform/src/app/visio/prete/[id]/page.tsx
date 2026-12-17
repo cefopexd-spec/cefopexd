@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { lienCarte } from "@/lib/carte";
 import { notFound } from "next/navigation";
 import { CheckCircle2, Send, Video } from "lucide-react";
 import ActionForm from "@/components/forms/ActionForm";
@@ -42,7 +43,7 @@ export default async function ReunionPrete({ params }: Props) {
           <li><strong>Quand :</strong> <HeureLocale iso={s.debut} format="complet" avecLome /> · {texteDuree(s.duree_min)}</li>
           {texteRepetition(s) && <li><strong>Répétition :</strong> {texteRepetition(s)}</li>}
           {s.theme && <li><strong>Thème :</strong> {s.theme}</li>}
-          {s.lieu && <li><strong>Lieu :</strong> {s.lieu}</li>}
+          {s.lieu && <li><strong>Lieu :</strong> {s.lieu}{lienCarte(s.lieu) && <> · <a href={lienCarte(s.lieu)!} target="_blank" rel="noreferrer">Voir sur la carte</a></>}</li>}
           {(s.publics ?? []).length > 0 && <li><strong>Prévenus dans leur espace :</strong> {PUBLICS_LIVE.filter((x) => s.publics.includes(x.value)).map((x) => x.label).join(", ")}</li>}
           {s.protege && <li><strong>Protégée :</strong> communiquez le mot de passe aux participants.</li>}
         </ul>

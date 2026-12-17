@@ -17,10 +17,12 @@ function EtatConnexion() {
   return texte ? <div className="lk-toast lk-toast-connection-state" role="status">{texte}</div> : null;
 }
 import {
-  Camera, Circle, Copy, FileText, Hand, Hourglass, Info, LayoutGrid, LogOut, Maximize, Megaphone, MessageSquare, MessageSquareOff,
+  Camera, ChevronLeft, ChevronRight, Circle, Copy, Download, ImageUp, Type, FileText, Hand, Hourglass, Info, LayoutGrid, LogOut, Maximize, Megaphone, MessageSquare, MessageSquareOff,
   Mic, MicOff, MonitorUp, MoreVertical, PhoneOff, Presentation, Settings, ShieldCheck, Smile, Square, Users, VideoOff, X,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import { FORMATS_PRESENTABLES, lireFichier, presentationPossible, Presentateur, type EtatPresentation } from "./presentation";
+import { demarrerEnregistrementLocal, enregistrementLocalPossible, partagerVideo, telechargerVideo, type EnregistreurLocal, type VideoPrete } from "./enregistrementLocal";
 import PanneauParticipants from "./PanneauParticipants";
 import PanneauChat from "./PanneauChat";
 import PanneauDocuments from "./PanneauDocuments";
@@ -264,6 +266,36 @@ export default function Scene({ infos, role, chatActif, options }: {
     await moi.setAttributes({ demande: jaiDemande ? "" : "ecran" }).catch(() => notifier("Demande impossible."));
     if (!jaiDemande) notifier("Demande envoyée à l'animateur.");
   };
+  // Enregistrement sur cet ordinateur (sans serveur) : vidéo téléchargée à l'arrêt
+  const enregLocal = useRef<EnregistreurLocal | null>(null);
+  const [enregLocalActif, setEnregLocalActif] = useState(false);
+  const enregistrementVisible = enregistrement || participants.some((p) => p.attributes?.enregistre === "1");
+  const [videoPrete, setVideoPrete] = useState<VideoPrete | null>(null);
+  const basculerEnregistrementLocal = () => {
+    if (enregLocal.current) { enregLocal.current.arreter(); return; }
+    if (!enregistrementLocalPossible()) return notifier("Cet appareil ne permet pas l'enregistrement : mettez à jour le navigateur (Chrome, Safari, Edge ou Firefox).");
+    try {
+      enregLocal.current = demarrerEnregistrementLocal({
+        room,
+        titre: infos.titre,
+        surFin: (video, erreur) => {
+          enregLocal.current = null;
+          setEnregLocalActif(false);
+          moi.setAttributes({ enregistre: "" }).catch(() => {});
+          if (video) { setVideoPrete(video); telechargerVideo(video); }
+          else notifier(erreur ?? "Enregistrement interrompu.");
+        },
+      });
+      setEnregLocalActif(true);
+      moi.setAttributes({ enregistre: "1" }).catch(() => {});
+      notifier("Enregistrement démarré sur cet appareil. Gardez la salle ouverte jusqu'à l'arrêt.");
+    } catch {
+      enregLocal.current = null;
+      notifier("Enregistrement impossible sur cet appareil.");
+    }
+  };
+  useEffect(() => () => enregLocal.current?.arreter(), []);
+
   const basculerEnregistrement = async () => {
     const res = await fetch("/api/livekit/enregistrement", {
       method: "POST", headers: { "Content-Type": "application/json" },
@@ -307,7 +339,42 @@ export default function Scene({ infos, role, chatActif, options }: {
     if (m !== null) await envoyer({ t: "annonce", texte: m.trim().slice(0, 300) });
   };
 
+  // Présenter une image, un PDF ou un texte à tous (diffusé comme un partage d'écran)
+  const presentateur = useRef<Presentateur | null>(null);
+  const choixFichier = useRef<HTMLInputElement>(null);
+  const [presentation, setPresentation] = useState<EtatPresentation | null>(null);
+  const [saisieTexte, setSaisieTexte] = useState<string | null>(null);
+  const [preparation, setPreparation] = useState(false);
+  const peutPresenter = peutPartager && peutPublier;
+  const obtenirPresentateur = () => {
+    if (!presentateur.current) presentateur.current = new Presentateur(room, moi.name || infos.nom || "un participant", setPresentation);
+    return presentateur.current;
+  };
+  const presenterFichier = useCallback(async (fichier: Blob, nom: string) => {
+    if (!peutPresenter) { notifier("Demandez d'abord à l'animateur l'autorisation de présenter."); return; }
+    if (!presentationPossible()) { notifier("Ce navigateur ne permet pas de présenter : mettez-le à jour."); return; }
+    setPreparation(true);
+    try {
+      await obtenirPresentateur().presenter(await lireFichier(fichier, nom));
+      notifier("Présentation affichée en grand pour tous les participants.");
+    } catch (e) {
+      notifier(e instanceof Error ? e.message : "Présentation impossible.");
+    } finally {
+      setPreparation(false);
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [peutPresenter, notifier]);
+  const presenterTexte = async (texte: string) => {
+    if (!texte.trim()) return;
+    setSaisieTexte(null);
+    try { await obtenirPresentateur().presenter({ genre: "texte", nom: "Texte", texte: texte.trim().slice(0, 4000) }); notifier("Texte affiché en grand pour tous."); }
+    catch { notifier("Présentation impossible."); }
+  };
+  useEffect(() => { if (!peutPresenter && presentateur.current?.actif) void presentateur.current.arreter(); }, [peutPresenter]);
+  useEffect(() => () => { presentateur.current?.detacher(); void presentateur.current?.arreter(); }, []);
+
   const ctx: CtxSalle = {
+    peutPresenter, presenterFichier,
     session: infos.id, titre: infos.titre, code: infos.code, animateur: animateur && session, moi: moi.identity, meta,
     epingle, epingler: setEpingle, moderer, notifier, envoyer,
     ecrirePrive: (p) => { setDestinataire(p.identity); setPanneau("chat"); },
@@ -347,7 +414,9 @@ export default function Scene({ infos, role, chatActif, options }: {
               <span>{duree} · <Users size={13} /> {humains.length}{infos.code ? ` · ${infos.code}` : ""}</span>
             </div>
             <div className="vz-top-badges">
-              {enregistrement && <span className="vz-rec"><Circle size={10} fill="currentColor" /> Enregistrement</span>}
+              {enregLocalActif
+                ? <button type="button" className="vz-rec is-bouton" onClick={basculerEnregistrementLocal} title="Arrêter l'enregistrement et enregistrer la vidéo sur cet appareil"><Square size={10} fill="currentColor" /> Arrêter l&#39;enregistrement</button>
+                : enregistrementVisible && <span className="vz-rec" title="Cette réunion est enregistrée"><Circle size={10} fill="currentColor" /> Enregistrement</span>}
               {session && <span className="lv-badge-mode">{meta.mode === "conference" ? "Mode conférence" : "Mode réunion"}</span>}
               {session && meta.attente && animateur && <span className="lv-badge-mode vz-hide-sm"><Hourglass size={12} /> Salle d&#39;attente</span>}
               {animateur && session && <span className="vz-host vz-hide-sm">Animateur</span>}
@@ -459,13 +528,19 @@ export default function Scene({ infos, role, chatActif, options }: {
                   <div className="vz-pop-menu vz-plus" onClick={() => setMenuPlus(false)}>
                     {session && <button type="button" onClick={() => setPanneau("documents")}><FileText size={15} /> Documents et vidéos</button>}
                     <button type="button" onClick={() => setPanneau("parametres")}><Settings size={15} /> Paramètres : caméra, micro, affichage</button>
-                    {!peutPartager && session && <button type="button" onClick={demanderEcran}><MonitorUp size={15} /> {jaiDemande ? "Annuler ma demande de partage" : "Demander à partager mon écran"}</button>}
+                    {peutPresenter && <span className="lv-menu-titre">Présenter à tous</span>}
+                    {peutPresenter && <button type="button" onClick={() => choixFichier.current?.click()}><ImageUp size={15} /> Présenter une image, une photo ou un PDF</button>}
+                    {peutPresenter && <button type="button" onClick={() => setSaisieTexte("")}><Type size={15} /> Présenter un texte</button>}
+                    {!peutPartager && session && <button type="button" onClick={demanderEcran}><MonitorUp size={15} /> {jaiDemande ? "Annuler ma demande pour présenter" : "Demander à présenter (écran, image, document)"}</button>}
                     {infos.code && <button type="button" onClick={copierInvitation}><Copy size={15} /> Copier l&#39;invitation</button>}
+                    {(animateur || infos.mode === "appel") && (
+                      <button type="button" onClick={basculerEnregistrementLocal}>{enregLocalActif ? <><Square size={15} /> Arrêter et enregistrer la vidéo</> : <><Download size={15} /> Enregistrer sur cet appareil</>}</button>
+                    )}
                     {animateur && session && (
                       <>
                         <span className="lv-menu-titre">Animation</span>
                         <button type="button" onClick={() => setPanneau("cameras")}><Camera size={15} /> Caméras (8) et studio OBS / HDMI</button>
-                        <button type="button" onClick={basculerEnregistrement}>{enregistrement ? <><Square size={15} /> Arrêter l&#39;enregistrement</> : <><Circle size={15} /> Enregistrer (replay)</>}</button>
+                        <button type="button" onClick={basculerEnregistrement}>{enregistrement ? <><Square size={15} /> Arrêter l&#39;enregistrement</> : <><Circle size={15} /> Enregistrer sur le serveur (replay)</>}</button>
                         {meta.mode === "conference"
                           ? <button type="button" onClick={() => moderer("mode", undefined, { valeur: "reunion" })}><Mic size={15} /> Passer en mode réunion (tout le monde parle)</button>
                           : <button type="button" onClick={() => moderer("mode", undefined, { valeur: "conference" })}><Presentation size={15} /> Passer en mode conférence</button>}
@@ -505,6 +580,46 @@ export default function Scene({ infos, role, chatActif, options }: {
           <RoomAudioRenderer />
           <StartAudio label="Cliquez pour activer le son" className="vz-start-audio" />
           <EtatConnexion />
+          <input ref={choixFichier} type="file" accept={FORMATS_PRESENTABLES} hidden
+            onChange={(e) => { const f = e.target.files?.[0]; if (f) void presenterFichier(f, f.name); e.target.value = ""; }} />
+          {(presentation || preparation) && (
+            <div className="lv-presente" role="toolbar" aria-label="Ma présentation">
+              <span className="lv-presente-nom">{preparation ? "Préparation…" : <>En présentation : <b>{presentation?.nom}</b></>}</span>
+              {presentation?.genre === "pdf" && (
+                <span className="lv-presente-pages">
+                  <button type="button" onClick={() => presentateur.current?.page(-1)} disabled={presentation.page === 1} aria-label="Page précédente"><ChevronLeft size={18} /></button>
+                  <em>{presentation.page} / {presentation.pages}</em>
+                  <button type="button" onClick={() => presentateur.current?.page(1)} disabled={presentation.page === presentation.pages} aria-label="Page suivante"><ChevronRight size={18} /></button>
+                </span>
+              )}
+              <button type="button" className="lv-mini-btn" onClick={() => choixFichier.current?.click()}><ImageUp size={14} /> Changer</button>
+              <button type="button" className="lv-mini-btn is-stop" onClick={() => presentateur.current?.arreter()}><Square size={12} fill="currentColor" /> Arrêter</button>
+            </div>
+          )}
+          {saisieTexte !== null && (
+            <div className="lv-menu-voile" onClick={() => setSaisieTexte(null)}>
+              <form className="lv-demande lv-texte" onClick={(e) => e.stopPropagation()} onSubmit={(e) => { e.preventDefault(); void presenterTexte(saisieTexte); }}>
+                <strong><Type size={16} /> Présenter un texte à tous</strong>
+                <textarea autoFocus rows={7} maxLength={4000} value={saisieTexte} onChange={(e) => setSaisieTexte(e.target.value)} placeholder="Ordre du jour, consignes, questions, résumé…" />
+                <div>
+                  <button type="button" className="lv-mini-btn" onClick={() => setSaisieTexte(null)}>Annuler</button>
+                  <button type="submit" className="lv-mini-btn is-principal" disabled={!saisieTexte.trim()}>Afficher en grand</button>
+                </div>
+              </form>
+            </div>
+          )}
+          {videoPrete && (
+            <div className="lv-video-prete" role="dialog" aria-label="Vidéo enregistrée">
+              <strong><Download size={16} /> Vidéo enregistrée</strong>
+              <p>{videoPrete.nom} · {(videoPrete.blob.size / 1048576).toFixed(1)} Mo</p>
+              <p className="lv-video-aide">Ordinateur et Android : dossier « Téléchargements ». iPhone / iPad : touchez « Enregistrer dans Photos ou Fichiers ».</p>
+              <div>
+                <button type="button" className="lv-mini-btn is-principal" onClick={() => telechargerVideo(videoPrete)}><Download size={14} /> Télécharger</button>
+                <button type="button" className="lv-mini-btn" onClick={async () => { if (!(await partagerVideo(videoPrete))) telechargerVideo(videoPrete); }}>Enregistrer dans Photos ou Fichiers</button>
+                <button type="button" className="lv-mini-btn" onClick={() => { URL.revokeObjectURL(videoPrete.url); setVideoPrete(null); }}><X size={14} /> Fermer</button>
+              </div>
+            </div>
+          )}
         </div>
       </LayoutContextProvider>
     </Contexte.Provider>

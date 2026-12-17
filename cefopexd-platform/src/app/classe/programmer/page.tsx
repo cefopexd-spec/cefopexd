@@ -6,6 +6,7 @@ import { ACCES_SESSION, PUBLICS_LIVE, ROLES_PERSONNEL, TYPES_SESSION, roleLabel 
 import BarreClasse from "../BarreClasse";
 import { DUREES, JOURS, texteDuree } from "@/lib/recurrence";
 import { programmerSession } from "../actions";
+import { ChampLieu, JoursRapides } from "@/components/live/ChampsProgrammation";
 
 export const metadata = { title: "Programmer une session" };
 
@@ -48,7 +49,7 @@ export default async function ProgrammerPage({ searchParams }: Props) {
           <div className="form-grid">
             <label className="field field-full"><span>Titre <em>*</em></span><input name="titre" required minLength={2} maxLength={160} defaultValue={s?.titre ?? ""} placeholder="Ex. : Réunion pédagogique de rentrée" /></label>
             <label className="field field-full"><span>Thème</span><input name="theme" maxLength={200} defaultValue={s?.theme ?? ""} placeholder="Ex. : Bilan du trimestre et projets de stage" /></label>
-            <label className="field"><span>Lieu</span><input name="lieu" maxLength={160} defaultValue={s?.lieu ?? ""} placeholder="En ligne · Salle B du centre · Lomé…" /></label>
+            <ChampLieu defaut={s?.lieu} />
             <label className="field"><span>Type</span>
               <select name="type" defaultValue={type}>
                 {Object.entries(TYPES_SESSION).filter(([k]) => k !== "direct").map(([k, v]) => <option key={k} value={k}>{v}</option>)}
@@ -62,6 +63,7 @@ export default async function ProgrammerPage({ searchParams }: Props) {
             </label>
             <div className="field field-full lv-repetition">
               <label className="g-check"><input type="checkbox" name="repeter" defaultChecked={(s?.jours_semaine ?? []).length > 0} /> Répéter ce même lien certains jours de la semaine</label>
+              <JoursRapides />
               <div className="lv-repetition-detail">
                 <div className="lv-jours" role="group" aria-label="Jours de répétition">
                   {JOURS.map((j) => (

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { lienCarte } from "@/lib/carte";
 import { CalendarClock, MapPin, Radio, Repeat, Users } from "lucide-react";
 import HeureLocale from "@/components/HeureLocale";
 import { TYPES_SESSION } from "@/lib/roles";
@@ -43,7 +44,9 @@ export default function CarteLive({ s }: { s: SessionLive }) {
       {s.theme && <p className="lv-carte-theme">{s.theme}</p>}
       <p className="lv-carte-meta">
         <span><HeureLocale iso={s.debut} format="jour" /> · {texteDuree(s.duree_min)}{estRepetee(s) && <> · <Repeat size={12} /> répétée</>}</span>
-        {s.lieu && <span><MapPin size={13} /> {s.lieu}</span>}
+        {s.lieu && (lienCarte(s.lieu)
+          ? <a href={lienCarte(s.lieu)!} target="_blank" rel="noreferrer" className="lv-carte-lieu"><MapPin size={13} /> {s.lieu}</a>
+          : <span><MapPin size={13} /> {s.lieu}</span>)}
         <span><Users size={13} /> {s.animateur_nom || "Animateur"}{s.filieres?.nom ? ` · ${s.filieres.nom}` : ""}</span>
       </p>
       <div className="lv-carte-bas">
