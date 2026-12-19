@@ -21,7 +21,7 @@ export default async function FicheVisiteur({ params }: Props) {
   const { supabase, role } = await requireGestion("visiteurs");
   const [{ data: v }, { data: visites }] = await Promise.all([
     supabase.from("visiteurs").select("*").eq("id", id).maybeSingle(),
-    supabase.from("visites").select("id, numero, jour, arrivee, depart, motif, personne_visitee, mode_arrivee, mode_depart").eq("visiteur_id", id).order("arrivee", { ascending: false }).limit(200),
+    supabase.from("visites_portail").select("id, numero, jour, arrivee, depart, motif, personne_visitee, mode_arrivee, mode_depart").eq("visiteur_id", id).order("arrivee", { ascending: false }).limit(200),
   ]);
   if (!v) notFound();
   const liste = (visites ?? []) as Visite[];

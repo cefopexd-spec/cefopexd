@@ -30,7 +30,7 @@ const pieceNormale = (t: string) => t.toUpperCase().replace(/[^A-Z0-9]/g, "");
 
 async function publique(admin: Admin, v: Ligne): Promise<VisiteurPublic> {
   const [{ data: visites }, photo] = await Promise.all([
-    admin.from("visites").select(SELECT_VISITE).eq("visiteur_id", v.id).order("arrivee", { ascending: false }).limit(1),
+    admin.from("visites_portail").select(SELECT_VISITE).eq("visiteur_id", v.id).order("arrivee", { ascending: false }).limit(1),
     v.photo_cle ? admin.storage.from("visiteurs").createSignedUrl(v.photo_cle, 1800) : Promise.resolve({ data: null }),
   ]);
   const derniere = ((visites ?? [])[0] as VisitePublique | undefined) ?? null;
@@ -84,9 +84,9 @@ export async function POST(req: NextRequest) {
     if (action === "sortie") {
       const v = await parJeton();
       if (!v) return erreur("Visiteur non reconnu : scannez l'affiche du portail ou présentez-vous au gardien.", 404);
-      const { data: ouverte } = await admin.from("visites").select("id").eq("visiteur_id", v.id).is("depart", null).maybeSingle();
+      const { data: ouverte } = await admin.from("visites_portail").select("id").eq("visiteur_id", v.id).is("depart", null).maybeSingle();
       if (!ouverte) return erreur("Aucune visite en cours : votre sortie est déjà enregistrée.", 409);
-      const { error } = await admin.from("visites").update({
+      const { error } = await admin.from("visites_portail").update({
         depart: new Date().toISOString(), mode_depart: agent ? "agent" : "telephone", agent_depart: agent ? user!.id : null,
       }).eq("id", ouverte.id);
       if (error) throw new Error(error.message);
@@ -101,13 +101,13 @@ export async function POST(req: NextRequest) {
 
     const arrivee = async (v: Ligne) => {
       if (v.bloque) throw new Error("Votre entrée doit être confirmée par l'accueil : présentez-vous au gardien.");
-      const { data: ouverte } = await admin.from("visites").select("id").eq("visiteur_id", v.id).is("depart", null).maybeSingle();
+      const { data: ouverte } = await admin.from("visites_portail").select("id").eq("visiteur_id", v.id).is("depart", null).maybeSingle();
       if (!ouverte) {
-        const { error } = await admin.from("visites").insert({
+        const { error } = await admin.from("visites_portail").insert({
           visiteur_id: v.id, motif: champ(fd, "motif", 160) || null, personne_visitee: champ(fd, "personne", 120) || null,
           mode_arrivee: pourAutrui || agent ? "agent" : "telephone", agent_arrivee: agent ? user!.id : null, appareil,
         });
-        if (error) throw new Error(error.message.includes("visites_une_en_cours") ? "Votre arrivée est déjà enregistrée." : error.message);
+        if (error) throw new Error(error.message.includes("visites_portail_une_en_cours") ? "Votre arrivée est déjà enregistrée." : error.message);
       }
       return publique(admin, (await admin.from("visiteurs").select(SELECT).eq("id", v.id).single()).data as Ligne);
     };

@@ -16,10 +16,10 @@ export async function enregistrerSortie(fd: FormData) {
   const { supabase, user } = await assertGestion("visiteurs");
   const visite = t(fd, "visite");
   const heure = t(fd, "heure"); // HH:MM facultatif (heure de Lomé = UTC)
-  const { data: v } = await supabase.from("visites").select("id, jour, visiteur_id").eq("id", visite).maybeSingle();
+  const { data: v } = await supabase.from("visites_portail").select("id, jour, visiteur_id").eq("id", visite).maybeSingle();
   if (!v) return;
   const depart = heure ? new Date(`${v.jour}T${heure}:00Z`).toISOString() : new Date().toISOString();
-  await supabase.from("visites").update({ depart, mode_depart: "gestion", agent_depart: user!.id }).eq("id", visite).is("depart", null);
+  await supabase.from("visites_portail").update({ depart, mode_depart: "gestion", agent_depart: user!.id }).eq("id", visite).is("depart", null);
   rafraichir(v.visiteur_id);
 }
 
@@ -27,7 +27,7 @@ export async function enregistrerSortie(fd: FormData) {
 export async function enregistrerArrivee(fd: FormData) {
   const { supabase, user } = await assertGestion("visiteurs");
   const visiteur = t(fd, "visiteur");
-  await supabase.from("visites").insert({
+  await supabase.from("visites_portail").insert({
     visiteur_id: visiteur, motif: t(fd, "motif") || null, personne_visitee: t(fd, "personne") || null,
     mode_arrivee: "agent", agent_arrivee: user!.id, appareil: "Gestion",
   });

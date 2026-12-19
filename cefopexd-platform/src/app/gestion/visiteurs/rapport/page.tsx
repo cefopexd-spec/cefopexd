@@ -25,7 +25,7 @@ export default async function RapportVisiteurs({ searchParams }: Props) {
   const p = await searchParams;
   const { supabase } = await requireGestion("visiteurs");
   const jour = /^\d{4}-\d{2}-\d{2}$/.test(p.jour ?? "") ? p.jour! : aujourdhui();
-  const { data } = await supabase.from("visites")
+  const { data } = await supabase.from("visites_portail")
     .select("id, numero, arrivee, depart, motif, personne_visitee, mode_arrivee, visiteur:visiteurs(id, nom, prenom, telephone, piece_type, piece_numero, nb_visites, created_at, recto_cle)")
     .eq("jour", jour).order("arrivee", { ascending: true }).limit(1000);
   const lignes = (data ?? []) as unknown as Ligne[];

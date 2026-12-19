@@ -31,10 +31,10 @@ export default async function VisiteursPage({ searchParams }: Props) {
   if (vue === "registre") return <Registre q={(p.q ?? "").trim()} supabase={supabase} />;
 
   const [{ data, error }, { count: oublis }] = await Promise.all([
-    supabase.from("visites")
+    supabase.from("visites_portail")
       .select("id, numero, jour, arrivee, depart, motif, personne_visitee, mode_arrivee, mode_depart, visiteur:visiteurs(id, nom, prenom, telephone, piece_type, piece_numero, nb_visites, bloque, created_at)")
       .eq("jour", jour).order("arrivee", { ascending: false }).limit(500),
-    supabase.from("visites").select("id", { count: "exact", head: true }).is("depart", null).lt("jour", aujourdhui()),
+    supabase.from("visites_portail").select("id", { count: "exact", head: true }).is("depart", null).lt("jour", aujourdhui()),
   ]);
   const visites = (data ?? []) as unknown as Visite[];
   const presents = visites.filter((v) => !v.depart);
@@ -52,7 +52,7 @@ export default async function VisiteursPage({ searchParams }: Props) {
       </div>
       <OngletsVisiteurs actif={vue} />
 
-      {error && <div className="form-error" role="alert">{error.message.includes("visites") ? "Module visiteurs pas encore installé dans la base (migration à appliquer)." : error.message}</div>}
+      {error && <div className="form-error" role="alert">{error.message.includes("visites_portail") ? "Module visiteurs pas encore installé dans la base (migration à appliquer)." : error.message}</div>}
 
       <div className="vg-barre">
         <form className="vg-jour">
@@ -61,7 +61,7 @@ export default async function VisiteursPage({ searchParams }: Props) {
           <button type="submit" className="btn-hero-ghost btn-sm">Afficher</button>
           {!estAujourdhui && <Link href={vue === "visages" ? "/gestion/visiteurs?vue=visages" : "/gestion/visiteurs"} className="g-link-btn">Aujourd&#39;hui</Link>}
         </form>
-        {estAujourdhui && <RafraichirEnDirect tables={["visites"]} label="Portail en direct" />}
+        {estAujourdhui && <RafraichirEnDirect tables={["visites_portail"]} label="Portail en direct" />}
       </div>
 
       {!!oublis && (

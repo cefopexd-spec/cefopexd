@@ -30,7 +30,7 @@ CREATE TABLE IF NOT EXISTS public.visiteurs (
 CREATE INDEX IF NOT EXISTS visiteurs_tel_idx ON public.visiteurs (telephone);
 CREATE INDEX IF NOT EXISTS visiteurs_piece_idx ON public.visiteurs (lower(piece_numero));
 
-CREATE TABLE IF NOT EXISTS public.visites (
+CREATE TABLE IF NOT EXISTS public.visites_portail (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   numero SERIAL,
   visiteur_id UUID NOT NULL REFERENCES public.visiteurs (id) ON DELETE CASCADE,
@@ -46,10 +46,10 @@ CREATE TABLE IF NOT EXISTS public.visites (
   appareil TEXT,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
-CREATE INDEX IF NOT EXISTS visites_jour_idx ON public.visites (jour DESC, arrivee DESC);
-CREATE INDEX IF NOT EXISTS visites_visiteur_idx ON public.visites (visiteur_id, arrivee DESC);
+CREATE INDEX IF NOT EXISTS visites_portail_jour_idx ON public.visites_portail (jour DESC, arrivee DESC);
+CREATE INDEX IF NOT EXISTS visites_portail_visiteur_idx ON public.visites_portail (visiteur_id, arrivee DESC);
 -- Une seule visite en cours par visiteur
-CREATE UNIQUE INDEX IF NOT EXISTS visites_une_en_cours ON public.visites (visiteur_id) WHERE depart IS NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS visites_portail_une_en_cours ON public.visites_portail (visiteur_id) WHERE depart IS NULL;
 
 -- Code de l'affiche du portail (renouvelable si l'affiche est emportée)
 CREATE TABLE IF NOT EXISTS public.visiteurs_reglages (
@@ -68,8 +68,8 @@ BEGIN
   UPDATE public.visiteurs SET nb_visites = nb_visites + 1, derniere_visite = NEW.arrivee WHERE id = NEW.visiteur_id;
   RETURN NEW;
 END $$;
-DROP TRIGGER IF EXISTS compter_visite ON public.visites;
-CREATE TRIGGER compter_visite AFTER INSERT ON public.visites FOR EACH ROW EXECUTE FUNCTION public.compter_visite();
+DROP TRIGGER IF EXISTS compter_visite ON public.visites_portail;
+CREATE TRIGGER compter_visite AFTER INSERT ON public.visites_portail FOR EACH ROW EXECUTE FUNCTION public.compter_visite();
 
 -- Qui gère les visiteurs : direction, administration, secrétariat, surveillance, pédagogie
 CREATE OR REPLACE FUNCTION public.gere_visiteurs() RETURNS BOOLEAN
@@ -79,14 +79,14 @@ $$;
 GRANT EXECUTE ON FUNCTION public.gere_visiteurs() TO authenticated;
 
 ALTER TABLE public.visiteurs ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.visites ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.visites_portail ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.visiteurs_reglages ENABLE ROW LEVEL SECURITY;
 
 DROP POLICY IF EXISTS "Visiteurs : personnel" ON public.visiteurs;
 CREATE POLICY "Visiteurs : personnel" ON public.visiteurs FOR ALL TO authenticated
   USING (public.gere_visiteurs()) WITH CHECK (public.gere_visiteurs());
-DROP POLICY IF EXISTS "Visites : personnel" ON public.visites;
-CREATE POLICY "Visites : personnel" ON public.visites FOR ALL TO authenticated
+DROP POLICY IF EXISTS "Visites portail : personnel" ON public.visites_portail;
+CREATE POLICY "Visites portail : personnel" ON public.visites_portail FOR ALL TO authenticated
   USING (public.gere_visiteurs()) WITH CHECK (public.gere_visiteurs());
 DROP POLICY IF EXISTS "Réglages visiteurs : lecture" ON public.visiteurs_reglages;
 CREATE POLICY "Réglages visiteurs : lecture" ON public.visiteurs_reglages FOR SELECT TO authenticated USING (public.gere_visiteurs());
@@ -101,5 +101,5 @@ ON CONFLICT (id) DO NOTHING;
 
 -- Tableau du portail en direct
 DO $$ BEGIN
-  ALTER PUBLICATION supabase_realtime ADD TABLE public.visites;
+  ALTER PUBLICATION supabase_realtime ADD TABLE public.visites_portail;
 EXCEPTION WHEN duplicate_object THEN NULL; END $$;
