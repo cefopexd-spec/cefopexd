@@ -156,6 +156,7 @@ export const SECTIONS_GESTION = [
   { key: "profil", label: "Mon profil", href: "/gestion/profil", roles: TOUS },
   { key: "recherche", label: "Recherche", href: "/gestion/recherche", roles: TOUS },
   { key: "pointage", label: "Pointage & contrôle", href: "/gestion/pointage", roles: ["dg", "pedagogique", "admin", "secretaire", "surveillant"] },
+  { key: "visiteurs", label: "Visiteurs & portail", href: "/gestion/visiteurs", roles: ["dg", "admin", "secretaire", "surveillant", "pedagogique"] },
   { key: "classes", label: "Classe virtuelle", href: "/gestion/classes", roles: ["dg", "pedagogique", "admin", "secretaire"] },
   { key: "comptes", label: "Comptes & rôles", href: "/gestion/comptes", roles: ["dg"] },
   { key: "registre", label: "Registre des inscrits", href: "/gestion/registre", roles: ["dg", "admin", "secretaire"] },

@@ -106,7 +106,7 @@ export default function AppInstall() {
   // Jamais pendant une réunion ni sur une caméra de salle
   if (!visible || chemin.startsWith("/live-camera") || /^\/classe\/[^/]+\/salle/.test(chemin) || chemin.startsWith("/messagerie/appel/")) return null;
   // Jamais pendant une inscription, une connexion ou l'entrée dans une réunion : rien ne doit gêner le formulaire
-  if (/^\/(rejoindre|inscription|connexion|adhesion|mon-compte|auth|mot-de-passe|visio\/rejoindre)(\/|$)/.test(chemin)) return null;
+  if (/^\/(rejoindre|inscription|connexion|adhesion|mon-compte|auth|mot-de-passe|visio\/rejoindre|visiteur)(\/|$)/.test(chemin)) return null;
 
   // iPhone / iPad : guide pas à pas en panneau
   if (nav === "ios" && !dejaInstallee) {

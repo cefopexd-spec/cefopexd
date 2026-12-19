@@ -8,7 +8,7 @@ import type { Badge } from "@/lib/badges-gestion";
 import { marquerLuesRubrique } from "./notifications/actions";
 import {
   BarChart3, BookOpen, CalendarCheck, ClipboardList, FileText, GraduationCap,
-  CalendarClock, FolderOpen, MonitorPlay, QrCode, ScanLine, Video, History, LayoutDashboard, Megaphone, Menu, MessageSquare, MessagesSquare, Palette, Search, Banknote, UserRound, ShieldCheck, Users, X, LineChart, Star, Tv, Download, UserCheck, BookUser } from "lucide-react";
+  CalendarClock, FolderOpen, MonitorPlay, QrCode, ScanLine, Video, History, LayoutDashboard, Megaphone, Menu, MessageSquare, MessagesSquare, Palette, Search, Banknote, UserRound, ShieldCheck, Users, X, LineChart, Star, Tv, Download, UserCheck, BookUser, DoorOpen } from "lucide-react";
 
 const ICONES: Record<string, typeof LayoutDashboard> = {
   tableau: LayoutDashboard,
@@ -36,6 +36,7 @@ const ICONES: Record<string, typeof LayoutDashboard> = {
   validations: UserCheck,
   registre: BookUser,
   pointage: QrCode,
+  visiteurs: DoorOpen,
   classes: MonitorPlay,
   monpointage: ScanLine,
   classe: Video,

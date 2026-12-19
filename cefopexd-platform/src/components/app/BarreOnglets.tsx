@@ -12,6 +12,7 @@ const SANS_BARRE = [
   /^\/live-camera/,
   /^\/classe\/[^/]+\/salle/,
   /^\/pointage\/borne/,
+  /^\/visiteur/,
   /^\/gestion\/site/,
   /\/(attestation|fiche|recu|carte|cartes|badges)(\/|$)/,
   /^\/hors-ligne/,
