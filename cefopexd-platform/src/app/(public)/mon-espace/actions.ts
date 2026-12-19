@@ -33,7 +33,7 @@ export async function marquerNotificationsLues() {
   if (!user) return;
   await supabase.from("notifications").update({ lu: true }).eq("destinataire_id", user.id).eq("lu", false);
   revalidatePath("/mon-espace");
-  revalidatePath("/gestion");
+  revalidatePath("/gestion", "layout");
 }
 
 /* Apprenant ou parent : écrire au secrétariat, à l'administration ou au DG */

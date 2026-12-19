@@ -5,7 +5,8 @@ import { redirect } from "next/navigation";
 import { Bell, ExternalLink, Search } from "lucide-react";
 import GestionNav from "./GestionNav";
 import { getSession, nomComplet, roleActif } from "@/lib/session";
-import { ROLES_PERSONNEL, SECTIONS_GESTION, roleLabel, sectionsAutorisees } from "@/lib/roles";
+import { ROLES_PERSONNEL, roleLabel, sectionsAutorisees } from "@/lib/roles";
+import { compteursGestion, liensGestion } from "@/lib/badges-gestion";
 
 export const metadata: Metadata = {
   title: { default: "Gestion", template: "%s | Gestion CeFoPExD" },
@@ -23,17 +24,8 @@ export default async function GestionLayout({ children }: { children: React.Reac
   if (!role || !ROLES_PERSONNEL.includes(role)) redirect("/mon-espace?acces=refuse");
 
   const autorisees = sectionsAutorisees(role, profil.sections);
-  const liens = [
-    ...SECTIONS_GESTION.filter((s) => autorisees.includes(s.key)).map(({ key, label, href }) => ({ key, label, href })),
-    { key: "messagerie", label: "Messagerie & appels", href: "/messagerie" },
-    { key: "classe", label: "Cours en ligne & directs", href: "/classe" },
-    { key: "monpointage", label: "Mon pointage", href: "/pointage" },
-  ];
-  const { count } = await supabase
-    .from("notifications")
-    .select("id", { count: "exact", head: true })
-    .eq("destinataire_id", user.id)
-    .eq("lu", false);
+  const liens = liensGestion(autorisees);
+  const { badges, totalNonLues: count } = await compteursGestion(supabase, user.id, role, liens);
 
   return (
     <div className="g-shell">
@@ -42,7 +34,7 @@ export default async function GestionLayout({ children }: { children: React.Reac
           <Image src="/logo-cefopexd.png" alt="CeFoPExD" fill sizes="150px" style={{ objectFit: "contain", objectPosition: "left center" }} />
         </Link>
         <span className="g-sidebar-title">Gestion de l&#39;école</span>
-        <GestionNav liens={liens} />
+        <GestionNav liens={liens} badges={badges} uid={user.id} />
         <div className="g-sidebar-foot">
           <Link href="/" target="_blank"><ExternalLink size={14} /> Voir le site public</Link>
           <Link href="/mon-espace#profil">Modifier mon profil (nom, titre, photo)</Link>
@@ -61,9 +53,9 @@ export default async function GestionLayout({ children }: { children: React.Reac
             <input type="search" name="q" placeholder="Rechercher : nom, matricule, document…" aria-label="Rechercher dans le système" />
           </form>
           <div className="g-topbar-actions">
-            <Link href="/gestion" className="g-bell" aria-label="Notifications">
+            <Link href="/gestion/notifications" className="g-bell" aria-label={count ? `${count} notification(s) non lue(s)` : "Notifications"}>
               <Bell size={18} />
-              {!!count && <span>{count}</span>}
+              {!!count && <span>{count > 99 ? "99+" : count}</span>}
             </Link>
             <form action="/auth/deconnexion" method="post">
               <button type="submit" className="g-link-btn">Se déconnecter</button>

@@ -102,7 +102,7 @@ export default async function TableauDeBord({ searchParams }: Props) {
             </ul>
           </div>
         )}
-        <Notifications items={(notifications.data ?? []) as Notification[]} />
+        <Notifications items={(notifications.data ?? []) as Notification[]} toutes="/gestion/notifications" />
       </div>
 
       {autorisees.includes("inscriptions") && (
