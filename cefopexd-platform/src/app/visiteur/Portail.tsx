@@ -1,14 +1,15 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import QRCode from "qrcode";
 import {
-  ArrowLeft, ArrowRight, BadgeCheck, CircleAlert, DoorOpen, Loader2, LogIn, LogOut, RotateCcw, ShieldCheck, UserPlus, UserRoundSearch, UsersRound,
+  ArrowLeft, ArrowRight, BadgeCheck, CircleAlert, DoorOpen, Loader2, LogIn, LogOut, RotateCcw, ScanText, ShieldCheck, UserPlus, UserRoundSearch, UsersRound,
 } from "lucide-react";
+import { lirePiece, prechargerLecture, type Lecture } from "@/lib/lecture-piece";
 import TelechargerDocument from "@/components/TelechargerDocument";
 import Capture, { type Photo } from "./Capture";
 import {
-  DEJA_VENU, GUIDE_VISITEUR, MOTIFS, PIECES, dateLome, dureeVisite, heureLome, pieceLabel, pieceMasquee, type VisiteurPublic,
+  DEJA_VENU, FORMAT_PIECE, GUIDE_VISITEUR, MOTIFS, PIECES, dateLome, dureeVisite, heureLome, pieceLabel, pieceMasquee, type VisiteurPublic,
 } from "@/lib/visiteurs";
 
 const MEMOIRE = "cefopexd-visiteur";
@@ -54,6 +55,31 @@ export default function Portail({ code, jetonUrl }: { code: string; jetonUrl: st
   const [photoFiche, setPhotoFiche] = useState("");
   const [qrPerso, setQrPerso] = useState("");
   const [retrouver, setRetrouver] = useState({ telephone: "", piece_numero: "" });
+  // Lecture automatique de la pièce
+  const [lecture, setLecture] = useState<{ etat: "attente" | "en_cours" | "fini"; texte: string; resultat?: Lecture }>({ etat: "attente", texte: "" });
+  const [lus, setLus] = useState<Set<keyof Infos>>(new Set());
+  const [essaye, setEssaye] = useState(false);
+  const typeChoisi = useRef(false); // la personne a choisi elle-même le type de pièce
+
+  const lancerLecture = (recto: Photo, verso: Photo) => {
+    setLecture({ etat: "en_cours", texte: "Lecture de votre pièce…" });
+    lirePiece(recto.blob, verso.blob, code, (texte) => setLecture((l) => ({ ...l, texte })))
+      .then((r) => {
+        const remplis = new Set<keyof Infos>();
+        setInfos((x) => {
+          const n = { ...x };
+          // On remplit seulement les cases encore vides (ce que la personne a tapé n'est jamais écrasé)
+          if (r.nom && !x.nom) { n.nom = r.nom; remplis.add("nom"); }
+          if (r.prenom && !x.prenom) { n.prenom = r.prenom; remplis.add("prenom"); }
+          if (r.numero && !x.piece_numero) { n.piece_numero = r.numero; remplis.add("piece_numero"); }
+          if (r.type && PIECES.some((p) => p.v === r.type) && r.type !== x.piece_type && !typeChoisi.current) { n.piece_type = r.type; remplis.add("piece_type"); }
+          return n;
+        });
+        setLus(remplis);
+        setLecture({ etat: "fini", texte: "", resultat: r });
+      })
+      .catch(() => setLecture({ etat: "fini", texte: "", resultat: { source: "aucune", numeroSur: false } }));
+  };
 
   const memoriser = useCallback((v: VisiteurPublic | null) => {
     try {
@@ -114,8 +140,9 @@ export default function Portail({ code, jetonUrl }: { code: string; jetonUrl: st
   };
 
   const inscrire = async () => {
+    setEssaye(true);
     if (!photos.selfie || !photos.recto || !photos.verso) { setErreur("Il manque une photo."); return; }
-    if (!accord) { setErreur("Cochez la case d'accord pour continuer."); return; }
+    if (manquants.length) { setErreur(`À compléter avant de valider : ${manquants.map((m) => m.l).join(", ")}.`); return; }
     setTravail(true); setErreur(""); setEtape("envoi");
     try {
       const r = await appeler({
@@ -150,7 +177,27 @@ export default function Portail({ code, jetonUrl }: { code: string; jetonUrl: st
     setEtape("accueil");
   };
 
-  const maj = (k: keyof Infos) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setInfos((x) => ({ ...x, [k]: e.target.value }));
+  const maj = (k: keyof Infos) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+    const v = e.target.value;
+    setInfos((x) => ({ ...x, [k]: v }));
+    setLus((l) => { if (!l.has(k)) return l; const n = new Set(l); n.delete(k); return n; });
+  };
+  const OBLIGATOIRES: { k: keyof Infos; l: string; ok: (v: string) => boolean }[] = [
+    { k: "nom", l: "nom", ok: (v) => v.trim().length >= 2 },
+    { k: "prenom", l: "prénom", ok: (v) => v.trim().length >= 1 },
+    { k: "telephone", l: "téléphone", ok: (v) => v.replace(/\D/g, "").length >= 8 },
+    { k: "piece_numero", l: "numéro de la pièce", ok: (v) => v.replace(/[^A-Za-z0-9]/g, "").length >= 4 },
+  ];
+  const manquants = [...OBLIGATOIRES.filter((o) => !o.ok(infos[o.k])), ...(accord ? [] : [{ k: "accord" as const, l: "case d'accord" }])];
+  // Rouge : case obligatoire vide (dès que la lecture est terminée, ou après un essai de validation)
+  const signaler = lecture.etat === "fini" || essaye;
+  const classe = (k: keyof Infos) => {
+    const o = OBLIGATOIRES.find((x) => x.k === k);
+    if (o && signaler && !o.ok(infos[k])) return "vi-manque";
+    return lus.has(k) ? "vi-lu" : "";
+  };
+  const etiquetteLu = (k: keyof Infos) => lus.has(k) && <em className="vi-badge-lu"><ScanText size={12} /> lu sur la pièce</em>;
+  const format = FORMAT_PIECE[infos.piece_type] ?? null;
   const indexEtape = ETAPES_NOUVEAU.findIndex((x) => x.k === (etape === "envoi" ? "infos" : etape));
   const nouveauEnCours = indexEtape >= 0 && etape !== "fiche" || (etape === "fiche" && !!photos.selfie);
   const nomComplet = visiteur ? `${visiteur.prenom} ${visiteur.nom}`.trim() : "";
@@ -231,15 +278,27 @@ export default function Portail({ code, jetonUrl }: { code: string; jetonUrl: st
 
       {etape === "selfie" && (
         <section className="vi-carte">
-          <Capture key="selfie" mode="visage" titre="Étape 1 · Votre selfie" consigne="Placez votre visage dans l'ovale, bien éclairé, sans lunettes de soleil ni casquette. Le gardien peut aussi prendre la photo (bouton de changement de caméra)."
-            photo={photos.selfie} onValider={(p) => { setPhotos((x) => ({ ...x, selfie: p })); setEtape("recto"); }} />
+          <Capture key="selfie" mode="visage" ratio={0.75} titre="Étape 1 · Votre selfie" consigne="Placez votre visage dans l'ovale, bien éclairé, sans lunettes de soleil ni casquette. Le gardien peut aussi prendre la photo (bouton de changement de caméra)."
+            photo={photos.selfie} onValider={(p) => { setPhotos((x) => ({ ...x, selfie: p })); setEtape("recto"); prechargerLecture(); }} />
           <button type="button" className="vi-retour" onClick={() => setEtape("accueil")}><ArrowLeft size={16} /> Annuler</button>
         </section>
       )}
 
       {etape === "recto" && (
         <section className="vi-carte">
-          <Capture key="recto" mode="carte" titre="Étape 2 · Pièce d'identité : RECTO" consigne="Posez la pièce à plat (face avec la photo), remplissez le cadre, sans reflet. Toute pièce officielle avec photo est acceptée."
+          <div className="vi-pieces-choix" role="radiogroup" aria-label="Pièce présentée">
+            <strong>Quelle pièce présentez-vous ?</strong>
+            <div>
+              {PIECES.map((p) => (
+                <button key={p.v} type="button" role="radio" aria-checked={infos.piece_type === p.v} className={infos.piece_type === p.v ? "is-on" : ""}
+                  onClick={() => { setInfos((x) => ({ ...x, piece_type: p.v })); typeChoisi.current = true; }}>
+                  {p.l}
+                </button>
+              ))}
+            </div>
+          </div>
+          <Capture key={`recto-${infos.piece_type}`} mode="carte" ratio={format} titre="Étape 2 · Pièce d'identité : RECTO"
+            consigne={infos.piece_type === "passeport" ? "Ouvrez le passeport à la page avec la photo, à plat, et remplissez le cadre." : "Posez la pièce à plat (face avec la photo), remplissez le cadre, sans reflet."}
             photo={photos.recto} onValider={(p) => { setPhotos((x) => ({ ...x, recto: p })); setEtape("verso"); }} />
           <button type="button" className="vi-retour" onClick={() => setEtape("selfie")}><ArrowLeft size={16} /> Revenir au selfie</button>
         </section>
@@ -247,15 +306,22 @@ export default function Portail({ code, jetonUrl }: { code: string; jetonUrl: st
 
       {etape === "verso" && (
         <section className="vi-carte">
-          <Capture key="verso" mode="carte" titre="Étape 3 · Pièce d'identité : VERSO" consigne="Retournez la pièce et photographiez l'arrière dans le cadre. Pour un passeport : la page des signatures ou la page suivante."
-            photo={photos.verso} onValider={(p) => { setPhotos((x) => ({ ...x, verso: p })); setEtape("infos"); }} />
+          <Capture key={`verso-${infos.piece_type}`} mode="carte" ratio={format} titre="Étape 3 · Pièce d'identité : VERSO" consigne="Retournez la pièce et photographiez l'arrière dans le cadre. Pour un passeport : la page des signatures ou la page suivante."
+            photo={photos.verso} onValider={(p) => { setPhotos((x) => ({ ...x, verso: p })); setEtape("infos"); if (photos.recto) lancerLecture(photos.recto, p); }} />
           <button type="button" className="vi-retour" onClick={() => setEtape("recto")}><ArrowLeft size={16} /> Revenir au recto</button>
         </section>
       )}
 
       {(etape === "infos" || etape === "envoi") && (
         <section className="vi-carte">
-          <h1>Étape 4 · Vos informations</h1>
+          <h1>Étape 4 · Vérifiez et complétez</h1>
+          {lecture.etat === "en_cours" && <div className="vi-lecture"><Loader2 size={18} className="spin" /> {lecture.texte} <small>Les cases se remplissent toutes seules.</small></div>}
+          {lecture.etat === "fini" && lecture.resultat && (lus.size > 0 ? (
+            <div className="vi-lecture is-ok"><ScanText size={18} /> <span><b>Informations lues sur votre pièce</b> (en vert) : vérifiez-les.{lecture.resultat.numeroSur ? " Numéro confirmé par la bande codée de la pièce." : ""}</span></div>
+          ) : (
+            <div className="vi-lecture is-ko"><CircleAlert size={18} /> <span>La pièce n&#39;a pas pu être lue automatiquement : complétez les cases en rouge.</span></div>
+          ))}
+          {signaler && manquants.length > 0 && <p className="vi-manquants">À compléter : {manquants.map((m) => m.l).join(", ")}</p>}
           <div className="vi-miniatures">
             {(["selfie", "recto", "verso"] as const).map((k) => photos[k] && (
               <button key={k} type="button" onClick={() => setEtape(k)} title="Reprendre cette photo">
@@ -266,29 +332,32 @@ export default function Portail({ code, jetonUrl }: { code: string; jetonUrl: st
           </div>
           <div className="vi-form">
             <div className="vi-ligne">
-              <label>Nom<input value={infos.nom} onChange={maj("nom")} autoComplete="family-name" autoCapitalize="characters" required /></label>
-              <label>Prénom(s)<input value={infos.prenom} onChange={maj("prenom")} autoComplete="given-name" required /></label>
+              <label className={classe("nom")}>Nom {etiquetteLu("nom")}<input value={infos.nom} onChange={maj("nom")} autoComplete="family-name" autoCapitalize="characters" required aria-invalid={classe("nom") === "vi-manque"} /></label>
+              <label className={classe("prenom")}>Prénom(s) {etiquetteLu("prenom")}<input value={infos.prenom} onChange={maj("prenom")} autoComplete="given-name" required aria-invalid={classe("prenom") === "vi-manque"} /></label>
             </div>
-            <label>Téléphone<input type="tel" inputMode="tel" value={infos.telephone} onChange={maj("telephone")} autoComplete="tel" placeholder="+228 90 00 00 00" required /></label>
+            <label className={classe("telephone")}>Téléphone<input type="tel" inputMode="tel" value={infos.telephone} onChange={maj("telephone")} autoComplete="tel" placeholder="+228 90 00 00 00" required aria-invalid={classe("telephone") === "vi-manque"} /></label>
             <div className="vi-ligne">
-              <label>Pièce présentée
+              <label className={classe("piece_type")}>Pièce présentée
                 <select value={infos.piece_type} onChange={maj("piece_type")}>{PIECES.map((p) => <option key={p.v} value={p.v}>{p.l}</option>)}</select>
               </label>
-              <label>Numéro de la pièce<input value={infos.piece_numero} onChange={maj("piece_numero")} autoCapitalize="characters" required /></label>
+              <label className={classe("piece_numero")}>Numéro de la pièce {etiquetteLu("piece_numero")}
+                <input value={infos.piece_numero} onChange={maj("piece_numero")} autoCapitalize="characters" required aria-invalid={classe("piece_numero") === "vi-manque"} placeholder={lecture.etat === "en_cours" ? "Lecture en cours…" : "Recopiez le numéro de la pièce"} />
+                {lecture.etat === "fini" && !infos.piece_numero && <small className="vi-aide-rouge">Aucun numéro lu : recopiez-le depuis la pièce.</small>}
+              </label>
             </div>
             <label>Motif de la visite
               <select value={infos.motif} onChange={maj("motif")}>{MOTIFS.map((m) => <option key={m}>{m}</option>)}</select>
             </label>
             <label>Personne ou service visité <small>(facultatif)</small><input value={infos.personne} onChange={maj("personne")} placeholder="Ex. : Secrétariat, M. le Directeur…" /></label>
             <label>Vous venez de la part de / entreprise <small>(facultatif)</small><input value={infos.provenance} onChange={maj("provenance")} /></label>
-            <label className="vi-case">
+            <label className={`vi-case ${signaler && !accord ? "vi-manque" : ""}`}>
               <input type="checkbox" checked={accord} onChange={(e) => setAccord(e.target.checked)} />
               <span>J&#39;accepte que ma photo et ma pièce d&#39;identité soient enregistrées pour la sécurité du centre. Elles ne sont visibles que par le personnel habilité.</span>
             </label>
           </div>
           <div className="vi-boutons">
             <button type="button" className="vi-btn is-clair" onClick={() => setEtape("verso")} disabled={travail}><ArrowLeft size={18} /> Retour</button>
-            <button type="button" className="vi-btn" onClick={inscrire} disabled={travail || !accord || !infos.nom || !infos.prenom || !infos.telephone || !infos.piece_numero}>
+            <button type="button" className="vi-btn" onClick={inscrire} disabled={travail || lecture.etat === "en_cours"}>
               {travail ? <><Loader2 size={18} className="spin" /> Envoi…</> : <><LogIn size={18} /> Valider mon arrivée</>}
             </button>
           </div>

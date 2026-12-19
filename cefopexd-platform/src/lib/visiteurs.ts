@@ -12,6 +12,11 @@ export const PIECES = [
   { v: "scolaire", l: "Carte d'élève ou d'étudiant" },
   { v: "autre", l: "Autre pièce avec photo" },
 ] as const;
+/* Format du cadre photo selon la pièce (largeur / hauteur) ; null = format libre */
+export const FORMAT_PIECE: Record<string, number | null> = {
+  cni: 85.6 / 54, permis: 85.6 / 54, electeur: 85.6 / 54, sejour: 85.6 / 54, professionnelle: 85.6 / 54, scolaire: 85.6 / 54,
+  passeport: 125 / 88, autre: null,
+};
 export const pieceLabel = (v: string | null | undefined) => PIECES.find((p) => p.v === v)?.l ?? "Pièce d'identité";
 
 export const MOTIFS = [
@@ -29,12 +34,12 @@ export const MOTIFS = [
 
 /* Le guide imprimé sous le QR code de l'affiche du portail */
 export const GUIDE_VISITEUR = [
-  { t: "Scannez ce QR code", d: "Ouvrez l'appareil photo de votre téléphone et visez le QR code. Touchez le lien qui apparaît. Aucun compte ni application à installer." },
-  { t: "Prenez votre selfie", d: "Visage bien en face, sans lunettes de soleil ni casquette. Le gardien peut aussi prendre la photo pour vous." },
-  { t: "Photographiez votre pièce", d: "Carte d'identité, passeport, permis… : le recto puis le verso, bien à plat dans le cadre." },
-  { t: "Complétez et validez", d: "Nom, téléphone, motif de la visite : votre arrivée est enregistrée avec la date et l'heure exactes." },
-  { t: "Gardez votre fiche", d: "Enregistrez votre fiche visiteur (PDF ou image). Elle contient votre QR code personnel." },
-  { t: "En repartant, scannez à nouveau", d: "Même QR code (ou votre QR personnel) : touchez « J'enregistre ma sortie ». C'est tout." },
+  { t: "Scannez ce QR code", d: "Ouvrez l'appareil photo de votre téléphone, visez le QR code et touchez le lien. Aucun compte, aucune application." },
+  { t: "Selfie guidé", d: "Visage dans l'ovale : il devient vert quand tout est bon et la photo se prend toute seule. Le gardien peut la prendre pour vous." },
+  { t: "Photographiez votre pièce", d: "Choisissez la pièce (carte, passeport, permis…), photographiez le recto puis le verso et ajustez les 4 coins." },
+  { t: "Tout se remplit seul", d: "Nom, prénom, type et numéro de la pièce sont lus automatiquement. Vérifiez, complétez seulement les cases en rouge." },
+  { t: "Validez et gardez votre fiche", d: "Votre arrivée est enregistrée à la minute près. Enregistrez votre fiche (PDF ou image) avec votre QR personnel." },
+  { t: "En repartant, scannez à nouveau", d: "Touchez « J'enregistre ma sortie ». À votre prochaine visite, seule l'arrivée vous est demandée." },
 ];
 
 export const DEJA_VENU = "Déjà venu ? Votre téléphone vous reconnaît : seule l'heure d'arrivée ou de sortie est enregistrée.";
