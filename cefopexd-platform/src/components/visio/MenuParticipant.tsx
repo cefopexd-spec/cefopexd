@@ -55,8 +55,7 @@ export default function MenuParticipant({ participant: p, x, y, fermer }: { part
 
   const agir = (fn: () => unknown) => async () => { fermer(); await fn(); };
   const demander = (quoi: "micro" | "camera") => agir(async () => {
-    if (!parle && !anim) await c.moderer("donner_parole", p.identity);
-    if (await c.envoyer({ t: "demande", quoi }, [p.identity])) c.notifier(`Demande envoyée à ${p.name || "ce participant"}.`);
+    if (await c.moderer("demander_media", p.identity, { valeur: quoi })) c.notifier(`Demande envoyée à ${p.name || "ce participant"}.`);
   });
 
   return (

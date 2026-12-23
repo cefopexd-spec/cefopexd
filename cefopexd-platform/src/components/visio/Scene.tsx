@@ -214,6 +214,10 @@ export default function Scene({ infos, role, chatActif, options, surTerminee, so
       const avant = precedents.current[p.identity] ?? {};
       precedents.current[p.identity] = { ...p.attributes };
       if (p.identity === moi.identity) {
+        if (changes.appel && changes.appel !== avant.appel) {
+          setDemande(changes.appel.startsWith("camera") ? "camera" : "micro");
+          try { navigator.vibrate?.([200, 100, 200]); } catch { /* ignoré */ }
+        }
         if (changes.attente === "0" && avant.attente === "1") notifier("L'animateur vous a admis(e) dans la salle.");
         if (changes.attente === "1" && avant.attente !== "1") notifier("L'animateur vous a renvoyé(e) en salle d'attente.");
         if (changes.parole === "1" && avant.parole !== "1") notifier("Vous avez la parole : vous pouvez activer votre micro.");
@@ -420,8 +424,11 @@ export default function Scene({ infos, role, chatActif, options, surTerminee, so
     try {
       if (quoi === "camera") await moi.setCameraEnabled(true);
       else await moi.setMicrophoneEnabled(true);
-    } catch {
-      notifier("Impossible d'activer l'appareil : vérifiez les autorisations du navigateur.");
+    } catch (e) {
+      const refus = /permission|NotAllowed|denied/i.test(e instanceof Error ? `${e.name} ${e.message}` : String(e));
+      notifier(refus
+        ? `Le navigateur bloque ${quoi === "camera" ? "la caméra" : "le micro"} : touchez le cadenas à côté de l'adresse du site, autorisez-${quoi === "camera" ? "la" : "le"}, puis réessayez.`
+        : "Impossible d'activer l'appareil : vérifiez qu'aucune autre application ne l'utilise.");
     }
   };
   const pleinEcran = () => {
@@ -785,7 +792,8 @@ export default function Scene({ infos, role, chatActif, options, surTerminee, so
           {menuCtx && <MenuParticipant participant={menuCtx.p} x={menuCtx.x} y={menuCtx.y} fermer={() => setMenuCtx(null)} />}
 
           {demande && (
-            <div className="lv-demande" role="alertdialog" aria-label="Demande de l'animateur">
+            <div className="lv-demande is-appel" role="alertdialog" aria-label="Demande de l'animateur">
+              <span className="lv-appel-ico">{demande === "camera" ? <Camera size={26} /> : <Mic size={26} />}</span>
               <p>L&#39;animateur vous demande d&#39;{demande === "camera" ? "activer votre caméra" : "ouvrir votre micro"}.</p>
               <div>
                 <button type="button" className="lv-mini-btn is-principal" onClick={accepterDemande}>{demande === "camera" ? "Activer la caméra" : "Ouvrir le micro"}</button>

@@ -12,7 +12,7 @@ type Action =
   | "baisser_main" | "baisser_toutes" | "promouvoir" | "terminer"
   | "projecteur" | "retirer_ecran" | "refuser_demande" | "mettre_attente" | "retirer_coanimateur" | "renommer"
   | "mode" | "chat" | "attente" | "ecran_tous" | "couper_cameras"
-  | "autoriser_enregistrement" | "retirer_enregistrement" | "affichage" | "reglage_camera";
+  | "autoriser_enregistrement" | "retirer_enregistrement" | "affichage" | "reglage_camera" | "demander_media";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -91,6 +91,17 @@ export async function POST(req: NextRequest) {
           await supabase.from("sessions_live").update({ exclus: [...new Set([...(s.exclus as string[]), compteDe(cible!.identity)])] }).eq("id", s.id);
         }
         break;
+      case "demander_media": {
+        // Demande d'activer la caméra ou le micro : passe par les attributs (toujours reçue),
+        // et donne la parole si besoin pour que le participant puisse accepter
+        const quoi = valeur === "camera" ? "camera" : "micro";
+        const parle = cible!.attributes.parole === "1" || cible!.attributes.role === "animateur";
+        await salles.updateParticipant(s.salle, cible!.identity, {
+          attributes: { appel: `${quoi}:${Date.now()}`, ...(parle ? {} : { parole: "1", main: "" }) },
+          ...(parle ? {} : { permission: permission(true) }),
+        });
+        break;
+      }
       case "donner_parole":
         await salles.updateParticipant(s.salle, cible!.identity, { attributes: { parole: "1", main: "" }, permission: permission(true) });
         break;
