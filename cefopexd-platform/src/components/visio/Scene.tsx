@@ -59,9 +59,10 @@ const CLE_AFFICHAGE = "cefolive-affichage";
    discussion publique et privée, documents, mains levées, réactions, demandes,
    modération complète par clic droit sur chaque participant.
    ============================================= */
-export default function Scene({ infos, role, chatActif, options, surTerminee }: {
+export default function Scene({ infos, role, chatActif, options, surTerminee, souhait }: {
   infos: InfosSalle; role: string; chatActif: boolean; surTerminee?: () => void;
-  options?: { attente: boolean; parole: boolean; ecranTous?: boolean };
+  options?: { attente: boolean; parole: boolean; ecranTous?: boolean; micro?: boolean; camera?: boolean };
+  souhait?: { camera: boolean; micro: boolean; cameraId?: string; microId?: string };
 }) {
   const room = useRoomContext();
   const { localParticipant } = useLocalParticipant();
@@ -98,6 +99,24 @@ export default function Scene({ infos, role, chatActif, options, surTerminee }: 
   const sources = permissions?.canPublishSources ?? [];
   const peutPartager = infos.mode === "appel" || animateur || sources.length === 0 || sources.includes(3 as never);
   const jaiDemande = attr(moi, "demande") === "ecran";
+
+  // Admis depuis la salle d'attente : la caméra (et le micro, si l'organisateur le permet)
+  // s'allument selon le choix fait avant d'entrer
+  const etaitEnAttente = useRef(!!options?.attente);
+  useEffect(() => {
+    if (enAttente) { etaitEnAttente.current = true; return; }
+    if (!etaitEnAttente.current || !permissions?.canPublish) return;
+    etaitEnAttente.current = false;
+    const allumer = async () => {
+      if ((souhait?.camera ?? true) && options?.camera !== false) {
+        await moi.setCameraEnabled(true, souhait?.cameraId ? { deviceId: souhait.cameraId } : undefined).catch(() => {});
+      }
+      if ((souhait?.micro ?? true) && options?.micro !== false) {
+        await moi.setMicrophoneEnabled(true, souhait?.microId ? { deviceId: souhait.microId } : undefined).catch(() => {});
+      }
+    };
+    void allumer();
+  }, [enAttente, permissions?.canPublish, moi, souhait?.camera, souhait?.micro, souhait?.cameraId, souhait?.microId, options?.camera, options?.micro]);
   const jaiDemandeEnreg = attr(moi, "demande") === "enregistrer";
   const peutEnregRef = useRef(false);
 

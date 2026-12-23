@@ -229,7 +229,8 @@ export default function Salle({ infos, directement = false, onFin }: { infos: In
       data-lk-theme="default"
       className="vz-room"
     >
-      <Scene surTerminee={() => { termineeRef.current = true; }} infos={infos} role={acces.role ?? "participant"} chatActif={infos.mode === "appel" || acces.role === "animateur" || !!o?.chat} options={o} />
+      <Scene surTerminee={() => { termineeRef.current = true; }} infos={infos} role={acces.role ?? "participant"} chatActif={infos.mode === "appel" || acces.role === "animateur" || !!o?.chat} options={o}
+        souhait={choix ? { camera: choix.videoEnabled, micro: choix.audioEnabled, cameraId: choix.videoDeviceId || undefined, microId: choix.audioDeviceId || undefined } : undefined} />
     </LiveKitRoom>
   );
 }
