@@ -52,6 +52,7 @@ function messageConnexion(e: unknown) {
   const m = e instanceof Error ? e.message : String(e ?? "");
   if (/invalid token|unauthorized|401/i.test(m)) return "La salle n'a pas pu s'ouvrir : le serveur de visioconférence refuse les clés du site. L'administrateur doit vérifier les clés LiveKit (clé et secret du même projet), puis redéployer.";
   if (/permission|NotAllowed/i.test(m)) return "Accès à la caméra ou au micro refusé : autorisez-les dans le navigateur, puis réessayez.";
+  if (/client initiated|aborted|cancel/i.test(m)) return "La connexion à la salle a été interrompue avant d'aboutir (page quittée ou rechargée, écran verrouillé, ou réseau coupé un instant). Appuyez sur « Réessayer ».";
   if (/network|fetch|signal connection|timeout/i.test(m)) return "Connexion impossible : vérifiez Internet, puis réessayez.";
   return m || "Connexion impossible.";
 }
@@ -66,6 +67,7 @@ export default function Salle({ infos, directement = false, onFin }: { infos: In
   const termineeRef = useRef(false);
   const [acces, setAcces] = useState<Reponse | null>(null);
   const [choix, setChoix] = useState<LocalUserChoices | null>(null);
+  const essais = useRef(0);
 
   const rejoindre = useCallback(async (c?: LocalUserChoices) => {
     setPhase("connexion");
@@ -86,6 +88,7 @@ export default function Salle({ infos, directement = false, onFin }: { infos: In
       if (!res.ok) throw new Error(r.erreur ?? "Connexion refusée.");
       setAcces(r);
       setPhase("salle");
+      essais.current += 1;
     } catch (e) {
       setErreur(messageConnexion(e));
       setPhase("erreur");
@@ -168,7 +171,11 @@ export default function Salle({ infos, directement = false, onFin }: { infos: In
         <AlertTriangle size={36} />
         <p>{erreur}</p>
         <div className="g-actions">
-          <button type="button" className="btn-hero-primary btn-sm" onClick={() => setPhase(directement ? "connexion" : formulaire ? "identite" : "preparation")}><RotateCcw size={15} /> Réessayer</button>
+          <button type="button" className="btn-hero-primary btn-sm" onClick={() => {
+            essais.current = 0;
+            if (directement || choix) rejoindre(choix ?? { username: infos.nom, audioEnabled: true, videoEnabled: !!infos.video, audioDeviceId: "", videoDeviceId: "" });
+            else setPhase(formulaire ? "identite" : "preparation");
+          }}><RotateCcw size={15} /> Réessayer</button>
           <Link href={infos.retour} className="btn-hero-ghost btn-sm">Retour</Link>
         </div>
       </div>
@@ -207,7 +214,15 @@ export default function Salle({ infos, directement = false, onFin }: { infos: In
         setPhase("fin");
         onFin?.();
       }}
+      onConnected={() => { essais.current = 0; }}
       onError={(e) => {
+        // Connexion coupée pendant son ouverture (coupure réseau, page en arrière-plan…) : on réessaie seul, 2 fois
+        const m = e instanceof Error ? e.message : String(e ?? "");
+        if (/client initiated|aborted|cancel/i.test(m) && essais.current < 3 && document.visibilityState === "visible") {
+          setAcces(null);
+          rejoindre(choix ?? undefined);
+          return;
+        }
         setErreur(messageConnexion(e));
         setPhase("erreur");
       }}
