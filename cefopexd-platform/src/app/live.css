@@ -2116,3 +2116,16 @@ a.cp-entree:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
 .vi-form label.vi-lu input, .vi-form label.vi-lu select { border: 2px solid #22C55E; background: #F3FBF1; }
 .vi-badge-lu { display: inline-flex; align-items: center; gap: 3px; margin-left: 6px; padding: 1px 7px; border-radius: 999px; background: #E7F6E4; color: #0E6B00; font-style: normal; font-size: 0.7rem; font-weight: 800; vertical-align: 1px; }
 .vi-aide-rouge { color: #B4232C !important; font-weight: 700 !important; }
+
+/* ---------- Mon téléphone (caméra ou contrôle de la salle) ---------- */
+.vz-tel { width: min(380px, calc(100vw - 32px)); max-height: calc(100dvh - 40px); overflow-y: auto; }
+.vz-tel header { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.vz-tel header strong { display: inline-flex; align-items: center; gap: 8px; }
+.vz-tel header button { background: none; border: 0; color: inherit; cursor: pointer; padding: 4px; }
+.vz-tel-onglets { display: flex; gap: 6px; margin: 12px 0; }
+.vz-tel-onglets button { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 6px; border-radius: 8px; border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.06); color: inherit; font-size: .8rem; cursor: pointer; }
+.vz-tel-onglets button.is-on { background: #0B22D6; border-color: #0B22D6; color: #fff; }
+.vz-tel-qr { display: block; width: min(260px, 100%); height: auto; margin: 6px auto; border-radius: 12px; background: #fff; }
+.vz-tel-charge { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 200px; }
+.vz-tel-etapes { margin: 10px 0 0; padding-left: 20px; font-size: .84rem; line-height: 1.55; }
+.vz-tel-etapes li + li { margin-top: 4px; }

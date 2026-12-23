@@ -63,6 +63,23 @@ export async function creerJetonCamera(salle: string, emplacement: number, propr
   return { jeton: await at.toJwt(), url: c.wss };
 }
 
+/* Téléphone d'un participant utilisé comme sa caméra (identité « camera-<participant> ») */
+export async function creerJetonCameraPerso(salle: string, identite: string, nom: string, dureeH: number) {
+  const c = livekitConfig();
+  if (!c) throw new Error(MESSAGE_LIVEKIT_MANQUANT);
+  const at = new AccessToken(c.cle, c.secret, {
+    identity: `camera-${identite}`,
+    name: `Caméra de ${nom}`.slice(0, 80),
+    ttl: `${dureeH}h`,
+    attributes: { role: "camera", attente: "0", parole: "1", perso: "1", proprietaire: identite },
+  });
+  at.addGrant({
+    room: salle, roomJoin: true, canSubscribe: false, canPublish: true, canPublishData: false,
+    canPublishSources: [TrackSource.CAMERA, TrackSource.MICROPHONE], canUpdateOwnMetadata: true,
+  });
+  return { jeton: await at.toJwt(), url: c.wss };
+}
+
 export function recepteurWebhook() {
   const c = livekitConfig();
   return c ? new WebhookReceiver(c.cle, c.secret) : null;

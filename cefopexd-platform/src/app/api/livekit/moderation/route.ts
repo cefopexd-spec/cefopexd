@@ -84,7 +84,9 @@ export async function POST(req: NextRequest) {
       case "exclure":
       case "refuser":
         // Le compte est retiré de tous ses appareils
-        for (const p of participants.filter((x) => compteDe(x.identity) === compteDe(cible!.identity))) await salles.removeParticipant(s.salle, p.identity);
+        // (et sa caméra personnelle, son téléphone) ; « refuser » une caméra ne retire qu’elle
+        if (action === "refuser" && cible!.identity.startsWith("camera-")) { await salles.removeParticipant(s.salle, cible!.identity); break; }
+        for (const p of participants.filter((x) => compteDe(x.identity.replace(/^camera-/, "")) === compteDe(cible!.identity))) await salles.removeParticipant(s.salle, p.identity);
         if (action === "exclure") {
           await supabase.from("sessions_live").update({ exclus: [...new Set([...(s.exclus as string[]), compteDe(cible!.identity)])] }).eq("id", s.id);
         }

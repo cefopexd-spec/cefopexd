@@ -19,8 +19,9 @@ function EtatConnexion() {
 import {
   Camera, ChevronLeft, Globe2, ChevronRight, Circle, Copy, Download, ImageUp, Type, FileText, Hand, Hourglass, Info, LayoutGrid, LogOut, Maximize, Megaphone, MessageSquare, MessageSquareOff,
   Mic, MicOff, MonitorUp, MoreVertical, PhoneOff, Presentation, Settings, ShieldCheck, Smile, Square, Users, VideoOff, X,
-  LayoutDashboard, PanelBottom, PanelLeft, PanelRight, PanelTop, Check, Lock, Pin, Loader2,
+  LayoutDashboard, PanelBottom, PanelLeft, PanelRight, PanelTop, Check, Lock, Pin, Loader2, Smartphone,
 } from "lucide-react";
+import Telephone from "./Telephone";
 import { createClient } from "@/lib/supabase/client";
 import { ouvrirAuxInvites } from "@/app/visio/actions";
 import { FORMATS_PRESENTABLES, lireFichier, presentationPossible, Presentateur, type EtatPresentation } from "./presentation";
@@ -78,6 +79,7 @@ export default function Scene({ infos, role, chatActif, options, surTerminee, so
   const [menuReac, setMenuReac] = useState(false);
   const [menuAff, setMenuAff] = useState(false);
   const [menuPlus, setMenuPlus] = useState(false);
+  const [tel, setTel] = useState<"camera" | "controle" | null>(null);
   const [menuCtx, setMenuCtx] = useState<{ x: number; y: number; p: Participant } | null>(null);
   const [bulles, setBulles] = useState<Bulle[]>([]);
   const [toasts, setToasts] = useState<Toast[]>([]);
@@ -693,6 +695,12 @@ export default function Scene({ infos, role, chatActif, options, surTerminee, so
                   {enregLocalActif ? <Square size={20} /> : <Circle size={20} />}<span>{enregLocalActif ? "Arrêter" : "Enregistrer"}</span>
                 </button>
               )}
+              {session && (peutPublier || infos.membre) && (
+                <button type="button" className={`vz-btn ${tel ? "is-on" : ""}`} onClick={() => setTel(peutPublier ? "camera" : "controle")} data-teinte="cameras"
+                  title={animateur ? "Mon téléphone : caméra, ou contrôle de la salle" : "Mon téléphone comme caméra"}>
+                  <Smartphone size={20} /><span>Téléphone</span>
+                </button>
+              )}
               {session && (
                 <button type="button" className={`vz-btn ${panneau === "documents" ? "is-on" : ""}`} onClick={() => basculer("documents")} data-teinte="docs" title="Documents">
                   <FileText size={20} /><span>Docs</span>
@@ -708,6 +716,8 @@ export default function Scene({ infos, role, chatActif, options, surTerminee, so
                     {peutPresenter && <button type="button" onClick={() => choixFichier.current?.click()}><ImageUp size={15} /> Présenter une image, une photo ou un PDF</button>}
                     {peutPresenter && <button type="button" onClick={() => setSaisieTexte("")}><Type size={15} /> Présenter un texte</button>}
                     {!peutPartager && session && <button type="button" onClick={demanderEcran}><MonitorUp size={15} /> {jaiDemande ? "Annuler ma demande pour présenter" : "Demander à présenter (écran, image, document)"}</button>}
+                    {session && peutPublier && <button type="button" onClick={() => setTel("camera")}><Smartphone size={15} /> Mon téléphone comme caméra (scanner un QR)</button>}
+                    {session && infos.membre && <button type="button" onClick={() => setTel("controle")}><Smartphone size={15} /> {animateur ? "Contrôler la salle depuis mon téléphone" : "Ouvrir la salle sur mon téléphone"}</button>}
                     {infos.code && <button type="button" onClick={copierInvitation}><Copy size={15} /> Copier l&#39;invitation</button>}
                     {!peutEnregistrer && session && (
                       <button type="button" onClick={demanderEnregistrement}><Circle size={15} /> {jaiDemandeEnreg ? "Annuler ma demande d'enregistrement" : "Demander à enregistrer la réunion"}</button>
@@ -813,6 +823,9 @@ export default function Scene({ infos, role, chatActif, options, surTerminee, so
               <button type="button" className="lv-mini-btn" onClick={() => choixFichier.current?.click()}><ImageUp size={14} /> Changer</button>
               <button type="button" className="lv-mini-btn is-stop" onClick={() => presentateur.current?.arreter()}><Square size={12} fill="currentColor" /> Arrêter</button>
             </div>
+          )}
+          {tel && session && (
+            <Telephone session={infos.id} identite={moi.identity} peutCamera={peutPublier} membre={infos.membre} animateur={animateur} ouvert={tel} onFermer={() => setTel(null)} />
           )}
           {saisieTexte !== null && (
             <div className="lv-menu-voile" onClick={() => setSaisieTexte(null)}>
