@@ -19,6 +19,8 @@ export async function GET(request: Request) {
   if (tokenHash) {
     const supabase = await createClient();
     const { data, error } = await supabase.auth.verifyOtp({ type, token_hash: tokenHash });
+    // Lien « mot de passe oublié » : la session est ouverte, on va choisir le nouveau mot de passe
+    if (!error && data.user && type === "recovery") return NextResponse.redirect(`${origin}${safeNext}`);
     if (!error && data.user) {
       const { data: profil } = await supabase.from("profils").select("profil_complet, role").eq("id", data.user.id).maybeSingle();
       const adhesion = lireAdhesion(data.user.user_metadata?.adhesion);

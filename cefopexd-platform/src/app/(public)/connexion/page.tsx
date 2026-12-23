@@ -53,6 +53,7 @@ export default async function ConnexionPage({ searchParams }: Props) {
               <Field label="E-mail ou pseudo" name="identifiant" required autoComplete="username" />
               <Field label="Mot de passe" name="mot_de_passe" type="password" required autoComplete="current-password" />
             </ActionForm>
+            <p className="auth-oublie"><Link href="/mot-de-passe-oublie">Mot de passe oublié ?</Link></p>
             <p className="auth-small">
               <KeyRound size={15} />
               <span>Personnel du centre : utilisez l&#39;e-mail ou le pseudo et le mot de passe reçus de la Direction.</span>
